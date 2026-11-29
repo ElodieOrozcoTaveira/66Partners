@@ -1,0 +1,119 @@
+@use "../../styles/variables/variables.scss";
+@use "../../styles/mixins/mixins.scss";
+
+.discovery-invite-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background-color: rgba(31, 41, 55, 0.4);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.discovery-invite {
+  @include mixins.carte;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  width: 100%;
+  max-width: 440px;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  padding: 2rem 1.5rem 1.5rem;
+  background: #ffffff;
+  box-shadow: 0 18px 48px rgba(variables.$nuit, 0.25);
+
+  &__close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: inline-flex;
+    padding: 0.35rem;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: variables.$texte2;
+    cursor: pointer;
+  }
+
+  &__icon {
+    @include mixins.gradient;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 18px;
+    color: #ffffff;
+  }
+
+  &__title {
+    @include mixins.display(clamp(1.35rem, 4vw, 1.6rem));
+    margin: 0;
+  }
+
+  &__text {
+    margin: 0;
+    line-height: 1.5;
+    color: variables.$texte2;
+  }
+
+  &__rules {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0.85rem;
+    border-radius: variables.$radius-sm;
+    background: variables.$fond2;
+    list-style: none;
+    font-size: 0.88rem;
+
+    li {
+      display: flex;
+      gap: 0.45rem;
+      line-height: 1.35;
+    }
+
+    svg {
+      flex-shrink: 0;
+      color: #2e7d32;
+    }
+  }
+
+  &__email {
+    display: flex;
+    gap: 0.55rem;
+    margin: 0;
+    padding: 0.8rem 0.85rem;
+    border-radius: variables.$radius-sm;
+    background: #fff4e5;
+    font-size: 0.88rem;
+    line-height: 1.4;
+    color: variables.$texte;
+
+    svg {
+      flex-shrink: 0;
+      color: #b45309;
+    }
+
+    strong {
+      word-break: break-all;
+    }
+  }
+
+  &__actions {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 0.4rem;
+
+    .btn {
+      justify-content: center;
+      width: 100%;
+    }
+  }
+}

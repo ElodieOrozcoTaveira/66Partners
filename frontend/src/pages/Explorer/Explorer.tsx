@@ -14,6 +14,8 @@ import { DATE_PRESET_LABELS, presetToRange, type DatePreset } from "../../lib/pa
 import "./Explorer.scss";
 import { useBranding } from "../../contexts/TerritoryContext";
 import { AUDIENCE_LABELS, AUDIENCE_OPTIONS, type ActivityAudience } from "../../lib/audience";
+import { useAuth } from "../../contexts/AuthContext";
+import DiscoveryInvite from "../../components/DiscoveryInvite/DiscoveryInvite";
 
 // Leaflet n'est chargé qu'à l'ouverture de la carte.
 const ActivitiesMap = lazy(() => import("../../components/ActivitiesMap/ActivitiesMap"));
@@ -59,6 +61,7 @@ interface ActivitiesResponse {
 
 export default function Explorer() {
   const { brandName, territoryOf } = useBranding();
+  const { user } = useAuth();
   // « Autour de moi » : position demandée seulement au clic (ou déjà accordée).
   const location = useUserLocation();
   const nearby = useNearbyCount(location.coords);
@@ -143,11 +146,29 @@ export default function Explorer() {
     if (coords) setAroundMe(true);
   }
 
+  function openMembersView() {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set("vue", "sportifs");
+      return next;
+    });
+    window.setTimeout(
+      () => document.querySelector(".explorer-view")?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      150,
+    );
+  }
+
+  // Invitation hors de la zone rechargée par les filtres : elle n'est
+  // proposée qu'une fois par arrivée sur l'Explorer.
+  const invite = user ? <DiscoveryInvite hidden={view === "members"} onAccept={openMembersView} /> : null;
+
   if (isLoading)
-    return <p className="explorer-state">Chargement des activités...</p>;
-  if (error) return <p className="explorer-state">{error}</p>;
+    return <>{invite}<p className="explorer-state">Chargement des activités...</p></>;
+  if (error) return <>{invite}<p className="explorer-state">{error}</p></>;
 
   return (
+    <>
+    {invite}
     <div className="container-explorer">
       <span className="eyebrow">{brandName}</span>
       <h1 className="container-explorer__titre">
@@ -371,5 +392,6 @@ export default function Explorer() {
         </div>
       )}
     </div>
+    </>
   );
 }
