@@ -224,7 +224,8 @@ export function PolitiqueConfidentialite() {
           vous l'activez, votre âge (jamais votre date de naissance). Vous
           pouvez vous retirer à tout moment depuis l'onglet « Sportifs » de la
           page Activités : votre commune et vos préférences sont alors
-          effacées.
+          effacées. Tant que vous êtes sur la carte, cette commune sert aussi à ne
+          vous annoncer que les nouvelles activités situées à 50 km au plus.
         </p>
 
         <p className="legal-text">
@@ -270,6 +271,7 @@ export function PolitiqueConfidentialite() {
             ['Activités, participations, covoiturage', 'Créer, gérer et rejoindre des activités sportives, organiser un trajet commun', 'Exécution du contrat'],
             ['Messages et photos d\'activité', 'Permettre aux participants d\'une activité d\'échanger et de partager leurs souvenirs', 'Exécution du contrat'],
             ['Notifications dans l\'application et rappels', 'Prévenir des demandes, réponses, messages et rappeler une activité la veille et 1 h avant', 'Exécution du contrat'],
+            ['Annonce des nouvelles activités', 'Vous prévenir (dans l\'application et par notification push si vous les avez activées) des nouvelles sorties de vos sports dans votre territoire ; désactivable à tout moment depuis « Modifier mon profil »', 'Intérêt légitime'],
             ['Emails de service', 'Bienvenue, vérification de l\'adresse email, réinitialisation du mot de passe, confirmation de liaison Strava, confirmation de suppression du compte', 'Exécution du contrat'],
             ['Connexion à Strava', 'Relier votre compte Strava et, à votre demande, renommer l\'activité Strava d\'une sortie avec vos partenaires', 'Consentement'],
             ['Genre déclaré', 'Accès aux activités réservées « entre femmes » / « entre hommes »', 'Consentement'],

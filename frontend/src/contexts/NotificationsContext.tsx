@@ -17,6 +17,7 @@ export interface AppNotification {
     | "NEW_MESSAGE"
     | "CARPOOL_REQUESTED"
     | "ACTIVITY_REMINDER"
+    | "NEW_ACTIVITY"
     | string;
   contenu: string | null;
   estLu: boolean | null;

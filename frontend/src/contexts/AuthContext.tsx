@@ -24,6 +24,8 @@ export type User = {
   gender?: Gender | null;
   /** Adresse email confirmée (absent si l'API ne le renvoie pas encore). */
   emailVerified?: boolean;
+  /** Prévenu des nouvelles activités de ses sports dans son territoire. */
+  notifyNewActivities?: boolean;
   createdAt: string;
 };
 

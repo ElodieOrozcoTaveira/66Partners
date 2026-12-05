@@ -61,6 +61,9 @@ export const users = pgTable("users", {
   // de rejoindre une activité réservée). Jamais exposé aux autres membres :
   // seul GET /users/me (son propre profil) le renvoie.
   gender: genderEnum("gender"),
+  // Être prévenu (in-app et push) des nouvelles activités de ses sports dans
+  // son territoire. Activé par défaut, désactivable depuis son profil.
+  notifyNewActivities: boolean("notify_new_activities").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

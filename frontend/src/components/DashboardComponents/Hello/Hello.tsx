@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { AlarmClock, Bell, Camera, Car, CheckCheck, MessageCircle, UserCheck2, UserPlus } from "lucide-react";
+import { AlarmClock, Bell, CalendarPlus, Camera, Car, CheckCheck, MessageCircle, UserCheck2, UserPlus } from "lucide-react";
 import { useAuth } from "../../../contexts/AuthContext";
 import { useNotifications, type AppNotification } from "../../../contexts/NotificationsContext";
 import api from "../../../lib/axios";
@@ -29,6 +29,7 @@ function notificationIcon(type: AppNotification["type"]) {
   if (type === "NEW_MESSAGE") return MessageCircle;
   if (type === "CARPOOL_REQUESTED") return Car;
   if (type === "ACTIVITY_REMINDER") return AlarmClock;
+  if (type === "NEW_ACTIVITY") return CalendarPlus;
   return Bell;
 }
 
