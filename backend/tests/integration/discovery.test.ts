@@ -5,9 +5,12 @@ import app from "../../src/app.js";
 import { ageFromBirthDate } from "../../src/services/discovery.services.js";
 import { closeTestDb, createSport, createUser, resetAll, testDb } from "../helpers/db.js";
 
-const COMMUNES: Record<string, { nom: string; centre: { coordinates: [number, number] } }> = {
-  "66136": { nom: "Perpignan", centre: { coordinates: [2.8956, 42.6986] } },
-  "66037": { nom: "Canet-en-Roussillon", centre: { coordinates: [3.0079, 42.7053] } },
+type Point = { coordinates: [number, number] };
+const COMMUNES: Record<string, { nom: string; centre: Point; mairie?: Point }> = {
+  "66136": { nom: "Perpignan", centre: { coordinates: [2.9045, 42.699] }, mairie: { coordinates: [2.8947, 42.6994] } },
+  // Centre géométrique dans l'étang : c'est la mairie qui doit servir.
+  "66037": { nom: "Canet-en-Roussillon", centre: { coordinates: [3.002, 42.6809] }, mairie: { coordinates: [3.0088, 42.7058] } },
+  // Sans mairie connue : repli sur le centre.
   "11069": { nom: "Carcassonne", centre: { coordinates: [2.3491, 43.213] } },
 };
 
@@ -80,13 +83,13 @@ describe("Sportifs autour de toi", () => {
     expect(res.body.code).toBe("COMMUNE_NOT_FOUND");
   });
 
-  it("n'enregistre que le centre officiel de la commune choisie", async () => {
+  it("n'enregistre que le point de la mairie de la commune choisie", async () => {
     const me = await createUser({ email: "moi@test.com" });
     await show(me.token, "66136");
     const rows = await testDb.execute(
       sql`select latitude, longitude from user_map_profiles where user_id = ${me.userId}`
     );
-    expect(rows.rows[0]).toEqual({ latitude: 42.6986, longitude: 2.8956 });
+    expect(rows.rows[0]).toEqual({ latitude: 42.6994, longitude: 2.8947 });
   });
 
   it("liste les membres dans le rayon, sans soi-même ni données privées", async () => {
@@ -116,9 +119,8 @@ describe("Sportifs autour de toi", () => {
     expect(Object.keys(member).sort()).toEqual(
       ["age", "avatar", "id", "latitude", "longitude", "lookingFor", "pseudo", "sectorName", "sports"].sort()
     );
-    expect(Math.abs(member.latitude - 42.7053)).toBeLessThanOrEqual(0.021);
-    expect(Math.abs(member.longitude - 3.0079)).toBeLessThanOrEqual(0.021);
-    expect(member.latitude).not.toBe(42.7053);
+    // Pin sur la mairie (à terre), pas sur le centre géométrique (dans l'étang).
+    expect(member).toMatchObject({ latitude: 42.7058, longitude: 3.0088 });
   });
 
   it("n'affiche l'âge que si le membre l'a choisi", async () => {

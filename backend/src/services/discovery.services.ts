@@ -1,5 +1,4 @@
 import "dotenv/config";
-import { createHash } from "node:crypto";
 import { and, asc, eq, inArray, isNotNull, ne, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { sports, userMapProfiles, users, userSports } from "../db/schema.js";
@@ -12,8 +11,6 @@ const db = drizzle(process.env.DATABASE_URL!);
 const GEO_COMMUNE_URL = "https://geo.api.gouv.fr/communes";
 const GEO_TIMEOUT_MS = 5000;
 const KM_PER_LATITUDE_DEGREE = 111.32;
-/** Décalage d'affichage maximal (~2 km) autour du centre de la commune. */
-const PIN_SPREAD_DEGREES = 0.02;
 const MAX_MEMBERS = 200;
 const MAX_UPCOMING_ACTIVITIES = 6;
 
@@ -23,7 +20,7 @@ const MAX_UPCOMING_ACTIVITIES = 6;
  * Carte des membres, sur consentement explicite (une ligne dans
  * user_map_profiles = visible ; aucune ligne = invisible).
  * - jamais de GPS : le membre choisit une commune, dont on ne conserve que le
- *   centre officiel, donnée publique (user_locations, qui sert au compteur,
+ *   point de sa mairie, donnée publique (user_locations, qui sert au compteur,
  *   n'est jamais lu ici) ;
  * - le centre de recherche est toujours la commune du membre, jamais un point
  *   choisi par l'appelant, pour empêcher de balayer la carte ;
@@ -61,15 +58,6 @@ export interface MapMember {
   sports: { id: string; name: string; level: string }[];
 }
 
-/**
- * Décalage stable, tiré de l'identifiant du membre : il sépare les pins d'une
- * même commune sans rien révéler de l'endroit où le membre habite.
- */
-function pinOffset(userId: string, axis: "lat" | "lng"): number {
-  const hash = createHash("sha256").update(`${axis}:${userId}`).digest();
-  return (hash.readUInt16BE(0) / 0xffff - 0.5) * 2 * PIN_SPREAD_DEGREES;
-}
-
 export function ageFromBirthDate(birthDate: string | null, now = new Date()): number | null {
   if (!birthDate) return null;
   const [year, month, day] = birthDate.split("-").map(Number);
@@ -82,7 +70,7 @@ export function ageFromBirthDate(birthDate: string | null, now = new Date()): nu
 async function fetchCommune(inseeCode: string) {
   let response: Response;
   try {
-    response = await fetch(`${GEO_COMMUNE_URL}/${inseeCode}?fields=nom,centre`, {
+    response = await fetch(`${GEO_COMMUNE_URL}/${inseeCode}?fields=nom,mairie,centre`, {
       signal: AbortSignal.timeout(GEO_TIMEOUT_MS),
     });
   } catch {
@@ -104,9 +92,12 @@ async function fetchCommune(inseeCode: string) {
   }
   const commune = (await response.json()) as {
     nom?: string;
+    mairie?: { coordinates?: [number, number] };
     centre?: { coordinates?: [number, number] };
   };
-  const [longitude, latitude] = commune.centre?.coordinates ?? [];
+  // La mairie plutôt que le centre géométrique : sur le littoral, ce dernier
+  // tombe souvent dans l'eau (étangs, marais, mer). Centre en secours.
+  const [longitude, latitude] = commune.mairie?.coordinates ?? commune.centre?.coordinates ?? [];
   if (!commune.nom || typeof latitude !== "number" || typeof longitude !== "number") {
     throw new DiscoveryError("Commune introuvable.", "COMMUNE_NOT_FOUND", 400);
   }
@@ -199,8 +190,8 @@ async function selectMembers(
     age: row.showAge ? ageFromBirthDate(row.birthDate) : null,
     sectorName: row.sectorName,
     lookingFor: row.lookingFor,
-    latitude: Number((row.latitude + pinOffset(row.id, "lat")).toFixed(3)),
-    longitude: Number((row.longitude + pinOffset(row.id, "lng")).toFixed(3)),
+    latitude: row.latitude,
+    longitude: row.longitude,
     sports: sportsByUser.get(row.id) ?? [],
   }));
 }

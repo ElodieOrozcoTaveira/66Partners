@@ -423,7 +423,7 @@ export const userLocations = pgTable("user_locations", {
 // Présence sur la carte « Sportifs autour de toi », sur consentement explicite :
 // une ligne = visible, aucune ligne = invisible (défaut). Distincte de
 // user_locations, dont la position n'est jamais montrée. Les coordonnées sont
-// le centre officiel de la commune choisie (donnée publique), jamais un GPS.
+// celles de la mairie de la commune choisie (donnée publique), jamais un GPS.
 export const userMapProfiles = pgTable("user_map_profiles", {
   userId: uuid("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
   inseeCode: varchar("insee_code", { length: 5 }).notNull(),
