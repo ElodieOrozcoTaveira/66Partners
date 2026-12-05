@@ -18,6 +18,7 @@ export const updateUserSchema = z
     coverPhoto: z.url("URL de couverture invalide").max(255).nullable(),
     // Facultatif ; null = "je préfère ne pas préciser".
     gender: z.enum(genderEnum.enumValues).nullable(),
+    notifyNewActivities: z.boolean(),
   })
   .partial()
   .refine((data) => Object.keys(data).length > 0, {

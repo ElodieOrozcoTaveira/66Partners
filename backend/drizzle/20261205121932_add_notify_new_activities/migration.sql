@@ -1,0 +1,1 @@
+ALTER TABLE "users" ADD COLUMN "notify_new_activities" boolean DEFAULT true NOT NULL;

@@ -45,6 +45,9 @@ export default function ModaleEditProfil({
   const [pushState, setPushState] = useState<PushSupportState | "checking">("checking");
   const [isPushBusy, setIsPushBusy] = useState(false);
   const [pushError, setPushError] = useState<string | null>(null);
+  const [notifyNew, setNotifyNew] = useState(true);
+  const [isNotifyBusy, setIsNotifyBusy] = useState(false);
+  const [notifyError, setNotifyError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -75,6 +78,23 @@ export default function ModaleEditProfil({
     }
   }
 
+  // Enregistré tout de suite, comme l'interrupteur des notifications push.
+  async function handleToggleNotifyNew() {
+    const next = !notifyNew;
+    setIsNotifyBusy(true);
+    setNotifyError(null);
+    setNotifyNew(next);
+    try {
+      await api.patch("/api/users/me", { notifyNewActivities: next });
+      await refreshUser();
+    } catch {
+      setNotifyNew(!next);
+      setNotifyError("Impossible d'enregistrer ce choix pour le moment. Réessaie plus tard.");
+    } finally {
+      setIsNotifyBusy(false);
+    }
+  }
+
   useEffect(() => {
     if (!isOpen) return;
 
@@ -96,6 +116,7 @@ export default function ModaleEditProfil({
       setError(null);
       setIsSubmitting(false);
       setPushError(null);
+      setNotifyError(null);
       return;
     }
 
@@ -103,6 +124,7 @@ export default function ModaleEditProfil({
     setCity(user?.city ?? "");
     setHeadline(user?.headline ?? "");
     setGender(user?.gender ?? null);
+    setNotifyNew(user?.notifyNewActivities ?? true);
   }, [isOpen, user]);
 
   if (!isOpen) return null;
@@ -269,6 +291,30 @@ export default function ModaleEditProfil({
               </button>
             </div>
           )}
+
+          <div className="container-modaleEditProfil__push">
+            <div className="container-modaleEditProfil__pushText">
+              <span className="container-modaleEditProfil__label">Nouvelles activités</span>
+              <p className="container-modaleEditProfil__pushHint">
+                Sois prévenu quand une sortie de tes sports est proposée {territoryIn}, près de chez toi.
+              </p>
+              {notifyError && <p className="container-modaleEditProfil__error">{notifyError}</p>}
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={notifyNew}
+              aria-label="Être prévenu des nouvelles activités"
+              className={
+                "container-modaleEditProfil__pushToggle" +
+                (notifyNew ? " container-modaleEditProfil__pushToggle--on" : "")
+              }
+              onClick={() => void handleToggleNotifyNew()}
+              disabled={isNotifyBusy}
+            >
+              <span className="container-modaleEditProfil__pushToggleKnob" />
+            </button>
+          </div>
         </div>
       </div>
     </div>,

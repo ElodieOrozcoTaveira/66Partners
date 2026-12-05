@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { and, eq, gte, lte, sql } from "drizzle-orm";
+import { and, eq, gte, lte, ne, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import {
   activities,
@@ -9,12 +9,16 @@ import {
   sportLevelEnum,
   sports,
   territories,
+  userMapProfiles,
   users,
+  userSports,
+  userTerritories,
 } from "../db/schema.js";
 import { notBlockedWith } from "./block.services.js";
+import { NotificationService } from "./notification.services.js";
 import { PushService } from "./push.services.js";
 import { TerritoryService } from "./territory.services.js";
-import { checkAudience, type ActivityAudience } from "../utils/audience.js";
+import { checkAudience, requiredGender, type ActivityAudience } from "../utils/audience.js";
 import { deleteUploadedFileIfUnreferenced } from "../utils/uploadedFiles.js";
 
 const db = drizzle(process.env.DATABASE_URL!);
@@ -140,6 +144,82 @@ async function notifyAdminsOfNewActivity(activity: Activity): Promise<void> {
   }
 }
 
+/** Rayon autour de l'activité pour les membres dont on connaît la commune. */
+const NEW_ACTIVITY_RADIUS_KM = 50;
+const MAX_NEW_ACTIVITY_RECIPIENTS = 500;
+
+const whenFormatter = new Intl.DateTimeFormat("fr-FR", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Europe/Paris",
+});
+
+/**
+ * Prévient les membres concernés d'une nouvelle activité (in-app + push) :
+ * même territoire, sport pratiqué, public compatible, ni l'organisateur ni
+ * un membre bloqué, préférence activée, et à 50 km au plus quand leur
+ * commune est connue (carte « Sportifs autour de toi »). Ne lève jamais.
+ */
+async function notifyMembersOfNewActivity(activity: Activity): Promise<void> {
+  try {
+    const [details] = await db
+      .select({ pseudo: users.pseudo, sportName: sports.name })
+      .from(activities)
+      .innerJoin(sports, eq(sports.id, activities.sportId))
+      .leftJoin(users, eq(users.id, activities.creatorId))
+      .where(eq(activities.id, activity.id))
+      .limit(1);
+    if (!details) return;
+
+    const gender = requiredGender(activity.audience);
+    const { latitude: lat, longitude: lon } = activity;
+    const withinRadius =
+      lat !== null && lon !== null
+        ? sql`not exists (
+            select 1 from ${userMapProfiles} m
+            where m.user_id = ${users.id}
+              and 2 * 6371 * asin(sqrt(
+                power(sin(radians(m.latitude - ${lat}) / 2), 2)
+                + cos(radians(${lat})) * cos(radians(m.latitude))
+                * power(sin(radians(m.longitude - ${lon}) / 2), 2)
+              )) > ${NEW_ACTIVITY_RADIUS_KM}
+          )`
+        : undefined;
+
+    const recipients = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(
+        and(
+          activity.creatorId ? ne(users.id, activity.creatorId) : undefined,
+          eq(users.notifyNewActivities, true),
+          sql`exists (select 1 from ${userTerritories} ut where ut.user_id = ${users.id} and ut.territory_id = ${activity.territoryId})`,
+          sql`exists (select 1 from ${userSports} us where us.user_id = ${users.id} and us.sport_id = ${activity.sportId})`,
+          activity.creatorId ? notBlockedWith(activity.creatorId, users.id) : undefined,
+          gender ? eq(users.gender, gender) : undefined,
+          withinRadius
+        )
+      )
+      .limit(MAX_NEW_ACTIVITY_RECIPIENTS);
+    if (recipients.length === 0) return;
+
+    const when = whenFormatter.format(activity.startDate);
+    await NotificationService.createMany(
+      recipients.map((recipient) => recipient.id),
+      {
+        type: "NEW_ACTIVITY",
+        activityId: activity.id,
+        contenu: `Nouvelle sortie ${details.sportName} : « ${activity.title} » à ${activity.city}, ${when}. Proposée par ${details.pseudo ?? "un membre"}.`,
+      }
+    );
+  } catch (error) {
+    console.error("Erreur notification nouvelle activité:", error);
+  }
+}
+
 export class ActivityService {
   /**
    * Création d'une nouvelle activité
@@ -213,6 +293,7 @@ export class ActivityService {
     }
 
     await notifyAdminsOfNewActivity(newActivity);
+    await notifyMembersOfNewActivity(newActivity);
 
     return newActivity;
   }

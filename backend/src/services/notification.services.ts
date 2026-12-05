@@ -23,7 +23,8 @@ function pushUrlFor(input: CreateNotificationInput): string | undefined {
   if (
     input.type === "PARTICIPATION_ACCEPTED" ||
     input.type === "PARTICIPATION_REQUESTED" ||
-    input.type === "ACTIVITY_REMINDER"
+    input.type === "ACTIVITY_REMINDER" ||
+    input.type === "NEW_ACTIVITY"
   ) {
     return `/activities/${input.activityId}`;
   }
@@ -45,7 +46,8 @@ export type NotificationType =
   | "PARTICIPATION_REQUESTED"
   | "NEW_MESSAGE"
   | "CARPOOL_REQUESTED"
-  | "ACTIVITY_REMINDER";
+  | "ACTIVITY_REMINDER"
+  | "NEW_ACTIVITY";
 
 export interface CreateNotificationInput {
   usersId: string;
@@ -60,6 +62,22 @@ export interface CreateNotificationInput {
 // Une notification est considérée non lue si `estLu` est false ou absent (legacy).
 const unreadCondition = or(isNull(notifications.estLu), eq(notifications.estLu, false));
 
+// L'envoi push est un canal en plus de la notification in-app, jamais un
+// prérequis : un utilisateur non abonné (ou un échec d'envoi) ne doit jamais
+// faire échouer l'action qui a déclenché la notification.
+function sendPush(input: CreateNotificationInput): void {
+  const url = pushUrlFor(input);
+  TerritoryService.getBrandForUser(input.usersId)
+    .then((brand) =>
+      PushService.sendToUser(input.usersId, {
+        title: brand.brandName,
+        body: input.contenu,
+        ...(url ? { url } : {}),
+      })
+    )
+    .catch((error) => console.error("Erreur envoi notification push:", error));
+}
+
 export class NotificationService {
   static async create(input: CreateNotificationInput): Promise<void> {
     await db.insert(notifications).values({
@@ -70,19 +88,22 @@ export class NotificationService {
       estLu: false,
     });
 
-    // L'envoi push est un canal en plus de la notification in-app ci-dessus,
-    // jamais un prérequis : un utilisateur non abonné (ou un échec d'envoi)
-    // ne doit jamais faire échouer l'action qui a déclenché la notification.
-    const url = pushUrlFor(input);
-    TerritoryService.getBrandForUser(input.usersId)
-      .then((brand) =>
-        PushService.sendToUser(input.usersId, {
-          title: brand.brandName,
-          body: input.contenu,
-          ...(url ? { url } : {}),
-        })
-      )
-      .catch((error) => console.error("Erreur envoi notification push:", error));
+    sendPush(input);
+  }
+
+  /** Même notification pour plusieurs membres : une seule écriture en base. */
+  static async createMany(usersIds: string[], input: Omit<CreateNotificationInput, "usersId">): Promise<void> {
+    if (usersIds.length === 0) return;
+    await db.insert(notifications).values(
+      usersIds.map((usersId) => ({
+        usersId,
+        type: input.type,
+        contenu: input.contenu,
+        activityId: input.activityId ?? null,
+        estLu: false,
+      }))
+    );
+    for (const usersId of usersIds) sendPush({ ...input, usersId });
   }
 
   static async listMine(userId: string, limit = 30): Promise<Notification[]> {

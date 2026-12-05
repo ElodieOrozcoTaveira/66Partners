@@ -26,6 +26,8 @@ function iconFor(type: string): IconName {
       return "car";
     case "ACTIVITY_REMINDER":
       return "alarm";
+    case "NEW_ACTIVITY":
+      return "add-circle";
     default:
       return "notifications";
   }
