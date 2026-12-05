@@ -214,8 +214,8 @@ export function PolitiqueConfidentialite() {
           Cette fonctionnalité est désactivée par défaut et repose sur votre
           consentement. Si vous l'activez, vous choisissez une commune : aucune
           position GPS n'est utilisée et votre position approximative décrite
-          ci-dessus n'est jamais reprise. Votre repère est placé à environ 2 km
-          autour du centre de cette commune, jamais à votre adresse. Vous
+          ci-dessus n'est jamais reprise. Votre repère est placé sur la mairie
+          de cette commune, jamais à votre adresse. Vous
           apparaissez alors, dans un rayon de 50 km, auprès des membres
           connectés dont l'email est confirmé et qui ont eux-mêmes activé la
           carte, à l'exception des membres bloqués. Ils voient votre pseudo,
@@ -616,7 +616,7 @@ export function PolitiqueConfidentialite() {
 
       <hr className="legal-divider" />
 
-      <p className="legal-update">Dernière mise à jour : 26 novembre 2026</p>
+      <p className="legal-update">Dernière mise à jour : 5 décembre 2026</p>
     </div>
   );
 }

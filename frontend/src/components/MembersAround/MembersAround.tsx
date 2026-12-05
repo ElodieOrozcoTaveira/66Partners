@@ -116,7 +116,7 @@ function VisibilityForm({
 
       <ul className="members-optin__rules">
         <li><ShieldCheck size={16} /> Visible uniquement par les membres connectés qui sont aussi sur la carte</li>
-        <li><ShieldCheck size={16} /> Pin placé autour du centre de ta commune : jamais ton adresse</li>
+        <li><ShieldCheck size={16} /> Pin placé sur la mairie de ta commune : jamais ton adresse</li>
         <li><ShieldCheck size={16} /> Les membres que tu bloques ne te voient pas</li>
       </ul>
 
@@ -190,6 +190,54 @@ function VisibilityForm({
 
 const sportIconMarkup = new Map<string, string>();
 
+interface MemberGroup {
+  key: string;
+  latitude: number;
+  longitude: number;
+  members: MapMember[];
+}
+
+/**
+ * Les membres d'une même commune partagent le point de sa mairie : un seul
+ * pin par commune, jamais déplacé (ni dans l'eau), avec le nombre de sportifs.
+ */
+function groupMembers(members: MapMember[]): MemberGroup[] {
+  const groups = new Map<string, MemberGroup>();
+  for (const member of members) {
+    const key = `${member.latitude},${member.longitude}`;
+    const group = groups.get(key) ?? { key, latitude: member.latitude, longitude: member.longitude, members: [] };
+    group.members.push(member);
+    groups.set(key, group);
+  }
+  return [...groups.values()];
+}
+
+/** Pin d'une commune où plusieurs sportifs sont visibles. */
+function groupPin(group: MemberGroup, selected: boolean, fallbackAvatar: string): HTMLElement {
+  const [first] = group.members;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = `members-pin members-pin--group${selected ? " members-pin--selected" : ""}`;
+  const label = `${group.members.length} sportifs à ${first?.sectorName ?? ""}`;
+  button.setAttribute("aria-label", `Voir les ${label}`);
+  button.title = label;
+
+  const image = document.createElement("img");
+  image.alt = "";
+  image.src = first?.avatar || fallbackAvatar;
+  image.onerror = () => {
+    image.onerror = null;
+    image.src = fallbackAvatar;
+  };
+  button.appendChild(image);
+
+  const count = document.createElement("span");
+  count.className = "members-pin__count";
+  count.textContent = String(group.members.length);
+  button.appendChild(count);
+  return button;
+}
+
 /** Construit en DOM (pas d'innerHTML pour les données d'un membre). */
 function memberPin(member: MapMember, selected: boolean, fallbackAvatar: string): HTMLElement {
   const button = document.createElement("button");
@@ -231,9 +279,15 @@ function MembersMap({ members, territoryCode }: { members: MapMember[]; territor
   const mapRef = useRef<MapLibreMap | null>(null);
   const markersRef = useRef<Marker[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedGroupKey, setSelectedGroupKey] = useState<string | null>(null);
+  const groups = useMemo(() => groupMembers(members), [members]);
   const selected = useMemo(
     () => members.find((member) => member.id === selectedId) ?? null,
     [members, selectedId],
+  );
+  const selectedGroup = useMemo(
+    () => groups.find((group) => group.key === selectedGroupKey) ?? null,
+    [groups, selectedGroupKey],
   );
 
   const bounds = useMemo<LngLatBoundsLike>(() => {
@@ -266,7 +320,10 @@ function MembersMap({ members, territoryCode }: { members: MapMember[]; territor
     });
     map.touchZoomRotate.disableRotation();
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
-    map.on("click", () => setSelectedId(null));
+    map.on("click", () => {
+      setSelectedId(null);
+      setSelectedGroupKey(null);
+    });
     mapRef.current = map;
     return () => {
       markersRef.current.forEach((marker) => marker.remove());
@@ -286,19 +343,23 @@ function MembersMap({ members, territoryCode }: { members: MapMember[]; territor
     const map = mapRef.current;
     if (!map) return;
     markersRef.current.forEach((marker) => marker.remove());
-    markersRef.current = members.map((member) => {
-      const isSelected = member.id === selectedId;
-      const element = memberPin(member, isSelected, fallbackAvatar);
+    markersRef.current = groups.map((group) => {
+      const single = group.members.length === 1 ? group.members[0]! : null;
+      const isSelected = single ? single.id === selectedId : group.key === selectedGroupKey;
+      const element = single
+        ? memberPin(single, isSelected, fallbackAvatar)
+        : groupPin(group, isSelected, fallbackAvatar);
       element.addEventListener("click", (event) => {
         event.stopPropagation();
-        setSelectedId(member.id);
+        setSelectedId(single ? single.id : null);
+        setSelectedGroupKey(single ? null : group.key);
       });
       if (isSelected) element.style.zIndex = "2";
       return new maplibregl.Marker({ element, anchor: "center" })
-        .setLngLat([member.longitude, member.latitude])
+        .setLngLat([group.longitude, group.latitude])
         .addTo(map);
     });
-  }, [members, selectedId, fallbackAvatar]);
+  }, [groups, selectedId, selectedGroupKey, fallbackAvatar]);
 
   return (
     <div className="activities-map">
@@ -308,17 +369,69 @@ function MembersMap({ members, territoryCode }: { members: MapMember[]; territor
         <p className="activities-map__notice">Personne d'autre n'est encore visible autour de toi.</p>
       )}
 
-      {selected && (
+      {selectedGroup && !selected && (
         <div className="activities-map__sheet">
           <button
             type="button"
             className="activities-map__sheet-close"
-            onClick={() => setSelectedId(null)}
+            onClick={() => setSelectedGroupKey(null)}
             aria-label="Fermer"
           >
             <X size={16} strokeWidth={2.6} />
           </button>
           <article className="member-sheet">
+            <h3 className="member-sheet__group-title">
+              {selectedGroup.members.length} sportifs
+              <span>
+                <MapPin size={13} /> À proximité de {selectedGroup.members[0]?.sectorName}
+              </span>
+            </h3>
+            <ul className="member-sheet__list">
+              {selectedGroup.members.map((member) => (
+                <li key={member.id}>
+                  <button type="button" onClick={() => setSelectedId(member.id)}>
+                    <img
+                      src={member.avatar || fallbackAvatar}
+                      alt=""
+                      onError={(event) => {
+                        event.currentTarget.onerror = null;
+                        event.currentTarget.src = fallbackAvatar;
+                      }}
+                    />
+                    <span>
+                      <strong>
+                        {member.pseudo}
+                        {member.age !== null ? `, ${member.age} ans` : ""}
+                      </strong>
+                      <small>{member.sports.map((sport) => sport.name).join(" · ") || "Sports non renseignés"}</small>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </article>
+        </div>
+      )}
+
+      {selected && (
+        <div className="activities-map__sheet">
+          <button
+            type="button"
+            className="activities-map__sheet-close"
+            onClick={() => {
+              setSelectedId(null);
+              setSelectedGroupKey(null);
+            }}
+            aria-label="Fermer"
+          >
+            <X size={16} strokeWidth={2.6} />
+          </button>
+          <article className="member-sheet">
+            {selectedGroup && (
+              <button type="button" className="member-sheet__back" onClick={() => setSelectedId(null)}>
+                ← Retour à la liste
+              </button>
+            )}
             <header className="member-sheet__head">
               <img
                 src={selected.avatar || fallbackAvatar}
