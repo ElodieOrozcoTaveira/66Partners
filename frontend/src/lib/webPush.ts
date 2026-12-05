@@ -47,7 +47,9 @@ function readyServiceWorker(): Promise<ServiceWorkerRegistration> {
   );
 }
 
-export async function getPushSupportState(): Promise<PushSupportState> {
+// État de l'abonnement du navigateur, partagé par les notifications membre
+// et les alertes admin sur un même appareil.
+async function browserPushState(): Promise<PushSupportState> {
   if (!isPushSupported()) return "unsupported";
   if (Notification.permission === "denied") return "denied";
 
@@ -63,6 +65,34 @@ export async function getPushSupportState(): Promise<PushSupportState> {
   }
 
   return "available";
+}
+
+// Notifications membre coupées sur cet appareil alors que l'abonnement du
+// navigateur est gardé pour les alertes admin (cf. unsubscribeFromPush).
+const MEMBER_PUSH_OFF_KEY = "66p_member_push_off";
+
+function isMemberPushOff(): boolean {
+  try {
+    return localStorage.getItem(MEMBER_PUSH_OFF_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function setMemberPushOff(off: boolean): void {
+  try {
+    if (off) localStorage.setItem(MEMBER_PUSH_OFF_KEY, "1");
+    else localStorage.removeItem(MEMBER_PUSH_OFF_KEY);
+  } catch {
+    // stockage indisponible (navigation privée) : seul l'affichage en pâtit
+  }
+}
+
+/** État des notifications MEMBRE sur cet appareil. */
+export async function getPushSupportState(): Promise<PushSupportState> {
+  const state = await browserPushState();
+  if (state === "subscribed" && isMemberPushOff()) return "available";
+  return state;
 }
 
 // Le VAPID public key est en base64url ; PushManager.subscribe veut un Uint8Array.
@@ -108,6 +138,7 @@ export async function subscribeToPush(): Promise<boolean> {
     endpoint: json.endpoint,
     keys: json.keys,
   });
+  setMemberPushOff(false);
 
   return true;
 }
@@ -136,7 +167,7 @@ function setAdminPushFlag(enabled: boolean): void {
 }
 
 export async function getAdminPushState(): Promise<PushSupportState> {
-  const state = await getPushSupportState();
+  const state = await browserPushState();
   if (state === "subscribed" && !isAdminPushFlagSet()) return "available";
   if (state === "available" && isAdminPushFlagSet()) setAdminPushFlag(false);
   return state;
@@ -167,6 +198,8 @@ export async function unsubscribeAdminFromPush(): Promise<void> {
   if (!subscription) return;
 
   await adminApi.post("/api/admin/push/unsubscribe", { endpoint: subscription.endpoint });
+  // Plus personne ne s'en sert sur cet appareil : on peut le révoquer.
+  if (isMemberPushOff()) await subscription.unsubscribe().catch(() => undefined);
 }
 
 export async function unsubscribeFromPush(): Promise<void> {
@@ -177,7 +210,15 @@ export async function unsubscribeFromPush(): Promise<void> {
   if (!subscription) return;
 
   const endpoint = subscription.endpoint;
-  await subscription.unsubscribe();
+  // Les alertes admin utilisent le même abonnement sur cet appareil : le
+  // révoquer les couperait aussi, sans que le serveur le sache. On ne retire
+  // alors que l'abonnement membre côté serveur.
+  if (isAdminPushFlagSet()) {
+    setMemberPushOff(true);
+  } else {
+    setMemberPushOff(false);
+    await subscription.unsubscribe();
+  }
 
   await api.post("/api/push/unsubscribe", { endpoint }).catch(() => {
     // L'abonnement est de toute façon révoqué côté navigateur ; l'entrée
