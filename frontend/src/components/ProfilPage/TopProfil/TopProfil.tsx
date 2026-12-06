@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { MapPin } from "lucide-react";
 import type { User } from "../../../contexts/AuthContext";
+import ModaleEditProfil from "../ModaleEditProfil/ModaleEditProfil";
 import "./TopProfil.scss";
 
 interface TopProfileProps {
@@ -10,22 +11,41 @@ interface TopProfileProps {
   badges?: ReactNode;
 }
 
-export default function TopProfile({ user, badges }: TopProfileProps) {
-  const pseudo = user?.pseudo || "Nom";
-  const city = user?.city || "Ville";
+/** Nom et ville (sur son propre profil, lien « Ajoute ta ville » si vide). */
+export default function TopProfile({ user, isOwnProfile = true, badges }: TopProfileProps) {
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const city = user?.city?.trim();
 
   return (
     <div className="container-topProfile">
-      <div className="container-topProfile__info">
-        <h1 className="container-topProfile__h1">{pseudo}</h1>
-        <div className="container-topProfile__pills">
-          <h2 className="container-topProfile__h2">
-            <MapPin size={12} strokeWidth={2.4} />
-            {city}
-          </h2>
+      <h1 className="container-topProfile__h1">{user?.pseudo || "Profil"}</h1>
+
+      {(city || badges || isOwnProfile) && (
+        <div className="container-topProfile__meta">
+          {city ? (
+            <span className="container-topProfile__city">
+              <MapPin size={15} strokeWidth={2.4} />
+              {city}
+            </span>
+          ) : isOwnProfile ? (
+            <button
+              type="button"
+              className="container-topProfile__city container-topProfile__city--add"
+              onClick={() => setIsEditOpen(true)}
+            >
+              <MapPin size={15} strokeWidth={2.4} />
+              Ajoute ta ville
+            </button>
+          ) : null}
           {badges}
         </div>
-      </div>
+      )}
+
+      {/* Seulement pour « Ajoute ta ville » : le crayon de la couverture
+          ouvre la même fenêtre (cf. HeroProfile). */}
+      {isOwnProfile && !city && (
+        <ModaleEditProfil isOpen={isEditOpen} onClose={() => setIsEditOpen(false)} />
+      )}
     </div>
   );
 }

@@ -189,43 +189,37 @@
 // le décalage ici doit donc au moins compenser ce chevauchement pour ne pas
 // se retrouver superposé à la photo de profil.
 .hero-profile__editRow {
-  display: flex;
-  justify-content: center;
-  margin-top: 56px;
-  padding: 0 1.5rem;
+  margin-top: 22px;
 
-  @media (min-width: variables.$tablet) {
-    margin-top: 66px;
-  }
-
-  @media (min-width: variables.$desktop) {
-    margin-top: 76px;
+  @media (min-width: variables.$laptop) {
+    margin-top: -10px;
   }
 }
 
-.hero-profile__editProfile {
-  display: flex;
+// Crayon « Modifier le profil », en bas à droite de la couverture.
+.hero-profile__edit {
+  position: absolute;
+  z-index: 2;
+  right: 0.85rem;
+  bottom: 0.85rem;
+  display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.45rem 0.9rem;
-  border: 1px solid rgba(31, 41, 55, 0.12);
-  border-radius: 999px;
-  background: #ffffff;
-  color: variables.$nuit;
-  font-family: "Inter", sans-serif;
-  font-size: 0.8rem;
-  font-weight: 700;
-  white-space: nowrap;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  color: variables.$rouge;
+  box-shadow: 0 4px 14px rgba(17, 19, 24, 0.22);
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  transition: background-color 0.15s ease;
-
-  svg {
-    color: variables.$rouge2;
-  }
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
 
   &:hover {
-    background: #f4f4f5;
+    background: variables.$rouge;
+    color: #ffffff;
+    transform: scale(1.05);
   }
 }
 

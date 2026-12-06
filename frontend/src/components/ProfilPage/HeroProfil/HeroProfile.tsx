@@ -1,17 +1,21 @@
 import { useRef, useState, type ChangeEvent } from "react";
-import { Camera, Pen } from "lucide-react";
+import { Camera, Pencil } from "lucide-react";
 import { useAuth, type User } from "../../../contexts/AuthContext";
 import api from "../../../lib/axios";
 import ImageCropModal from "../ImageCropModal/ImageCropModal";
-import ModaleEditProfil from "../ModaleEditProfil/ModaleEditProfil";
 import Hamburger from "../../BurgerComponent/Hamburger/Hamburger";
 import "./HeroProfile.scss";
-import { useBranding } from "../../../contexts/TerritoryContext";
+import { useBranding, useTerritory } from "../../../contexts/TerritoryContext";
+import { useTerritoryAvatar } from "../../../hooks/useTerritoryAvatar";
+import ModaleEditProfil from "../ModaleEditProfil/ModaleEditProfil";
 import { toast } from "../../../lib/toast";
 
 interface HeroProfileProps {
   user: Pick<User, "avatar" | "pseudo" | "coverPhoto"> | null;
   isOwnProfile?: boolean;
+  /** Territoire principal du membre (son avatar par défaut). Sur son propre
+   *  profil, déduit de ses territoires. */
+  territoryCode?: string | null;
 }
 
 type CropTarget = "avatar" | "cover";
@@ -39,8 +43,12 @@ const CROP_CONFIG: Record<
   },
 };
 
-export default function HeroProfile({ user, isOwnProfile = true }: HeroProfileProps) {
+export default function HeroProfile({ user, isOwnProfile = true, territoryCode }: HeroProfileProps) {
   const { asset } = useBranding();
+  const { territories } = useTerritory();
+  const territoryAvatar = useTerritoryAvatar();
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const ownTerritoryCode = territories.find((territory) => territory.isDefault)?.code;
   const { refreshUser } = useAuth();
   const avatarInputRef = useRef<HTMLInputElement>(null);
   // Modification de la photo de couverture désactivée pour l'instant (cf. plus bas).
@@ -49,9 +57,11 @@ export default function HeroProfile({ user, isOwnProfile = true }: HeroProfilePr
   const [pendingCrop, setPendingCrop] = useState<{ target: CropTarget; src: string } | null>(
     null,
   );
-  const [isEditOpen, setIsEditOpen] = useState(false);
 
-  const avatarSrc = user?.avatar || asset("avatarDefault");
+  // Sans photo : l'avatar du territoire du membre, pas celui du territoire
+  // affiché à l'écran.
+  const avatarSrc =
+    user?.avatar || territoryAvatar(isOwnProfile ? ownTerritoryCode : territoryCode);
   const coverSrc = user?.coverPhoto || asset("cover");
   // Le cadrage "center" reste la seule option sûre pour une photo perso (on
   // ne sait pas où se trouve le sujet) : le recadrage spécifique laptop/desktop
@@ -134,6 +144,18 @@ export default function HeroProfile({ user, isOwnProfile = true }: HeroProfilePr
         )}
       */}
 
+      {isOwnProfile && (
+        <button
+          type="button"
+          className="hero-profile__edit"
+          onClick={() => setIsEditOpen(true)}
+          aria-label="Modifier le profil"
+          title="Modifier le profil"
+        >
+          <Pencil size={17} strokeWidth={2.4} />
+        </button>
+      )}
+
       <div className="hero-profile__avatar-wrap">
         <img
           src={avatarSrc}
@@ -166,22 +188,11 @@ export default function HeroProfile({ user, isOwnProfile = true }: HeroProfilePr
     </section>
 
     {/*
-      Toujours rendu (même sans le bouton) : sa margin-top compense le
-      chevauchement de l'avatar sur la couverture, donc TopProfile en a
-      besoin dans les deux cas pour ne pas se retrouver sous la photo.
+      Espace sous la couverture : compense le chevauchement de la photo de
+      profil, pour que le nom (TopProfile) ne se retrouve pas dessous. On
+      modifie le profil avec le crayon, en bas à droite de la couverture.
     */}
-    <div className="hero-profile__editRow">
-      {isOwnProfile && (
-        <button
-          type="button"
-          className="hero-profile__editProfile"
-          onClick={() => setIsEditOpen(true)}
-        >
-          <Pen size={13} strokeWidth={2.2} />
-          Modifier le profil
-        </button>
-      )}
-    </div>
+    <div className="hero-profile__editRow" />
 
     {isOwnProfile && (
       <ModaleEditProfil isOpen={isEditOpen} onClose={() => setIsEditOpen(false)} />
