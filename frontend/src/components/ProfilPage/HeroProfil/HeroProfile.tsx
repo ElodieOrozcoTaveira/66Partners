@@ -152,7 +152,7 @@ export default function HeroProfile({ user, isOwnProfile = true, territoryCode }
           aria-label="Modifier le profil"
           title="Modifier le profil"
         >
-          <Pencil size={17} strokeWidth={2.4} />
+          <Pencil size={14} strokeWidth={2.4} />
         </button>
       )}
 
