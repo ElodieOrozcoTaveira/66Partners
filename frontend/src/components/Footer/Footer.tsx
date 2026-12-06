@@ -66,6 +66,12 @@ export default function Footer({ hideOnMobile = false }: FooterProps) {
       </div>
       <p className="container-footer__copy">
         © {new Date().getFullYear()} {brandName} · Tous droits réservés
+        {/* Accès discret à l'espace admin : indispensable depuis l'app
+            installée sur téléphone, qui n'a pas de barre d'adresse. */}
+        {" · "}
+        <NavLink to="/admin" className="container-footer__admin">
+          Admin
+        </NavLink>
       </p>
       <Fleche />
     </footer>

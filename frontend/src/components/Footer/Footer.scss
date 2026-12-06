@@ -130,4 +130,13 @@
     font-size: 0.8rem;
     color: variables.$texte3;
   }
+
+  &__admin {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
 }
