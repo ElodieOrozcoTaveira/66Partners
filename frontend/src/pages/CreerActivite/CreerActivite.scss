@@ -9,9 +9,16 @@
   display: flex;
   flex-direction: column;
 
+  // Ordinateur : carte posée sur la page, boutons juste sous le formulaire
+  // (et non plus en bas de l'écran, avec un grand vide au milieu).
   @media (min-width: variables.$laptop) {
     max-width: 560px;
-    margin: 0 auto;
+    min-height: 0;
+    margin: calc(var(--header-height) + 2rem) auto 3rem;
+    padding: 2rem;
+    border: 1px solid variables.$bordure;
+    border-radius: variables.$radius-lg;
+    box-shadow: variables.$ombre-carte;
   }
 }
 
@@ -80,6 +87,10 @@
 .creer-activite__content {
   flex: 1;
   margin-top: 1.6rem;
+
+  @media (min-width: variables.$laptop) {
+    flex: none;
+  }
 }
 
 .creer-activite__error {

@@ -125,51 +125,37 @@
     }
   }
 
-  // Les 7 jours : pastille colorée les jours où il y a au moins un créneau.
+  // Les 7 jours en petites pastilles (aperçu de la semaine), colorées les
+  // jours où il y a au moins un créneau.
   &__week {
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 0.4rem;
+    display: flex;
+    gap: 0.35rem;
 
     li {
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
-      height: 44px;
-      border-radius: 14px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
       background: variables.$fond2;
       color: variables.$texte3;
       font-family: "Manrope", sans-serif;
-      font-size: 0.95rem;
+      font-size: 0.78rem;
       font-weight: 800;
 
       &.is-active {
         @include mixins.gradient;
         color: #ffffff;
-        box-shadow: 0 6px 14px variables.alpha(variables.$rouge, 25%);
       }
 
+      // Le nombre de créneaux par jour se lit déjà dans la liste.
       em {
-        position: absolute;
-        top: -5px;
-        right: -5px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 18px;
-        height: 18px;
-        padding: 0 4px;
-        box-sizing: border-box;
-        border-radius: 999px;
-        background: variables.$encre;
-        color: #ffffff;
-        font-style: normal;
-        font-size: 0.65rem;
-        font-weight: 800;
+        display: none;
       }
     }
   }
@@ -178,15 +164,6 @@
     display: none;
   }
 
-  @media (min-width: variables.$tablet) {
-    &__letter {
-      display: none;
-    }
-
-    &__short {
-      display: inline;
-    }
-  }
 
   &__days {
     list-style: none;
@@ -194,23 +171,23 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.35rem;
   }
 }
 
 .dispo-day {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.6rem 0.75rem;
-  border-radius: 16px;
+  gap: 0.6rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 12px;
   background: variables.$fond2;
 
   &__name {
     flex-shrink: 0;
-    width: 6.5rem;
+    width: 5.5rem;
     font-family: "Manrope", sans-serif;
-    font-size: 0.92rem;
+    font-size: 0.88rem;
     font-weight: 800;
     color: variables.$encre;
 
@@ -233,7 +210,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.38rem 0.7rem 0.38rem 0.55rem;
+  padding: 0.25rem 0.6rem 0.25rem 0.45rem;
   border-radius: 999px;
   background: #ffffff;
   border: 1px solid color-mix(in srgb, var(--slot) 30%, white);
@@ -263,7 +240,12 @@
     white-space: nowrap;
   }
 
+  // L'icône indique déjà le moment de la journée : libellé masqué sur téléphone.
   &__period {
+    @media (max-width: (variables.$tablet - 1px)) {
+      display: none;
+    }
+
     font-size: 0.72rem;
     font-weight: 600;
     color: variables.$texte3;

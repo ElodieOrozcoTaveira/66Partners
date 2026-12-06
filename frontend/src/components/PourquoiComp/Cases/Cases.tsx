@@ -1,95 +1,55 @@
-import { useState } from "react";
-import { ArrowRight, Calendar, MapPin, ShieldCheck, Users } from "lucide-react";
+import { Calendar, MapPin, ShieldCheck, Users } from "lucide-react";
+import JoinCta from "../../JoinCta/JoinCta";
 import "./Cases.scss";
-import ModaleContent from "../../ModaleConnexion/ModaleContent/ModaleContent";
-import ModaleRegisterContent from "../../ModaleRegister/ModaleRegisteContent/ModaleRegisterContent";
 
-const JAUNE = "var(--brand-accent, #F4A61D)";
-const ROUGE = "var(--brand-primary, #E6392E)";
-const JAUNE_CLAIR = "#FDECD1";
-const ROUGE_CLAIR = "#FBE0DD";
+const CASES = [
+  {
+    icone: Users,
+    titre: "Une communauté active",
+    paragraphe: "Rencontre des passionnés, partage tes expériences et participe à des sorties près de chez toi.",
+  },
+  {
+    icone: ShieldCheck,
+    titre: "Sécurité et confiance",
+    paragraphe: "Emails confirmés, signalement et blocage en un clic, et une modération attentive.",
+  },
+  {
+    icone: MapPin,
+    titre: "Des activités pour tous",
+    paragraphe: "Trouve ou propose des activités adaptées à tous les niveaux et à toutes les envies.",
+  },
+  {
+    icone: Calendar,
+    titre: "Organisation simplifiée",
+    paragraphe: "Gère tes sorties facilement : discussion de groupe, rappels et covoiturage.",
+  },
+];
 
 export default function Cases() {
-  const cases = [
-    {
-      id: 1,
-      logo: Users,
-      color: JAUNE,
-      circleColor: JAUNE_CLAIR,
-      titre: "Une communauté active",
-      paragraphe:
-        "Rencontre des passionnés, partage tes expériences et participe à des événements près de chez toi.",
-    },
-    {
-      id: 2,
-      logo: ShieldCheck,
-      color: ROUGE,
-      circleColor: ROUGE_CLAIR,
-      titre: "Sécurité et Confiance",
-      paragraphe:
-        "Des profils vérifiés, une modération active et des échanges en tout sérénité.",
-    },
-    {
-      id: 3,
-      logo: MapPin,
-      color: JAUNE,
-      circleColor: JAUNE_CLAIR,
-      titre: "Des activité pour tous",
-      paragraphe:
-        "Trouvez ou proposez des activités adaptées à tous les niveaux et à toutes les envies.",
-    },
-    {
-      id: 4,
-      logo: Calendar,
-      color: ROUGE,
-      circleColor: ROUGE_CLAIR,
-      titre: "Organisation simplifiée",
-      paragraphe:
-        "Gère tes sorties et événements facilement grâce à des outils pensés pour toi.",
-    },
-  ];
-  const [activeModal, setActiveModal] = useState<"login" | "register" | null>(null);
-
   return (
     <>
-      <div className="container-cases__grid">
-        {cases.map((item) => {
-          const Icon = item.logo;
+      <section className="cases page-container">
+        <ul className="cases__grid">
+          {CASES.map((item) => {
+            const Icon = item.icone;
+            return (
+              <li key={item.titre} className="cases__card">
+                <span className="cases__icon">
+                  <Icon size={22} />
+                </span>
+                <div>
+                  <h2 className="cases__titre">{item.titre}</h2>
+                  <p className="cases__p">{item.paragraphe}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
 
-          return (
-            <div key={item.id} className="container-cases">
-              <span className="container-cases__circle" style={{ backgroundColor: item.circleColor }}>
-                <Icon className="container-cases__img" color={item.color} size={28} />
-              </span>
-              <section className="container-cases__section">
-                <h2 className="container-cases__h2">{item.titre}</h2>
-                <p className="container-cases__p">{item.paragraphe}</p>
-              </section>
-            </div>
-          );
-        })}
-      </div>
-
-      <div className="container-cases__rejoindre">
-        <h3 className="container-cases__h3">Prêt à vivre l'aventure avec nous?</h3>
-        <button
-          type="button"
-          className="container-cases__link"
-          onClick={() => setActiveModal("register")}
-        >
-          Rejoins la communauté <ArrowRight size={12} color="#ff4500" />
-        </button>
-      </div>
-
-      <ModaleContent
-        isOpen={activeModal === "login"}
-        onClose={() => setActiveModal(null)}
-        onSwitchToRegister={() => setActiveModal("register")}
-      />
-      <ModaleRegisterContent
-        isOpen={activeModal === "register"}
-        onClose={() => setActiveModal(null)}
-        onSwitchToLogin={() => setActiveModal("login")}
+      <JoinCta
+        title="Prêt à vivre l'aventure avec nous ?"
+        text="Rejoins la communauté : c'est gratuit et ça prend moins d'une minute."
       />
     </>
   );

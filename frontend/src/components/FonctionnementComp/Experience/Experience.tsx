@@ -1,65 +1,31 @@
 import { Handshake, MapPin, Star, Trophy } from "lucide-react";
 import "./Experience.scss";
 
-const ROUGE = "var(--brand-primary, #E6392E)";
-const JAUNE = "var(--brand-accent, #F4A61D)";
+const POINTS = [
+  { icone: MapPin, titre: "100 % local", description: "Des activités près de chez toi." },
+  { icone: Trophy, titre: "Communauté", description: "Active et bienveillante." },
+  { icone: Handshake, titre: "Confiance", description: "Signalement et blocage en un clic." },
+  { icone: Star, titre: "Partage", description: "Rencontres et dépassement de soi." },
+];
 
 export default function Experience() {
-  const exp = [
-    {
-      id: 1,
-      icone: MapPin,
-      titre: "100% local",
-      description: "Activités près de chez toi.",
-      iconeColor: ROUGE,
-    },
-    {
-      id: 2,
-      icone: Trophy,
-      titre: "Communauté",
-      description: "Active et bienveillante.",
-      iconeColor: JAUNE,
-    },
-    {
-      id: 3,
-      icone: Handshake,
-      titre: "Confiance",
-      description: "Des sportifs vérifiés.",
-      iconeColor: ROUGE,
-    },
-    {
-      id: 4,
-      icone: Star,
-      titre: "Partage",
-      description: "Rencontres et dépassement.",
-      iconeColor: JAUNE,
-    },
-  ];
-
   return (
-    <>
-      <h3 className="container-experience__h3">
-        Une expérience 100 % locale et conviviale
-      </h3>
-      <div className="container-experience">
-        {exp.map((experience) => {
-          const Icon = experience.icone;
-
+    <section className="experience page-container">
+      <h2 className="experience__titre">Une expérience 100 % locale et conviviale</h2>
+      <ul className="experience__grid">
+        {POINTS.map((point) => {
+          const Icon = point.icone;
           return (
-            <>
-              <div key={experience.id} className="container-experience__item">
-                <Icon size={30} color={experience.iconeColor} className="container-experience__icon" />
-                <div className="container-experience__titre">
-                  {experience.titre}
-                </div>
-                <div className="container-experience__description">
-                  {experience.description}
-                </div>
-              </div>
-            </>
+            <li key={point.titre} className="experience__item">
+              <span className="experience__icon">
+                <Icon size={22} />
+              </span>
+              <strong>{point.titre}</strong>
+              <span>{point.description}</span>
+            </li>
           );
         })}
-      </div>
-    </>
+      </ul>
+    </section>
   );
 }

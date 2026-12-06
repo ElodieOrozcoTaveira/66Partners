@@ -57,6 +57,21 @@
         &::-webkit-scrollbar {
             display: none;
         }
+
+        // Téléphone : dates et public passent à la ligne (rien de coupé
+        // par le bord de l'écran) ; seule la longue rangée des sports
+        // défile, avec un fondu qui le signale.
+        @media (max-width: (variables.$tablet - 1px)) {
+            flex-wrap: wrap;
+            overflow-x: visible;
+
+            &--scroll {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                padding-right: 2.5rem;
+                mask-image: linear-gradient(90deg, #000 82%, transparent);
+            }
+        }
     }
 
     &__grid {

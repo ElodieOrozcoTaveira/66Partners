@@ -167,7 +167,7 @@ export default function MesSports({ userId, isOwnProfile = true }: MesSportsProp
                     {isOwnProfile && (
                         <NavLink to="/sports" className="mesSports-tile mesSports-tile--add">
                             <span className="mesSports-tile__plus">
-                                <Plus size={20} strokeWidth={2.4} />
+                                <Plus size={17} strokeWidth={2.4} />
                             </span>
                             <span>Ajouter</span>
                         </NavLink>

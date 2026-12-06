@@ -11,7 +11,9 @@ interface PageHeroProps {
   as?: "h1" | "h2";
   /** Contenu sous le texte (boutons…). */
   children?: ReactNode;
-  /** Photo du territoire : alterner d'une page à l'autre évite la même image partout. */
+  /** Photo du territoire. Attention : plusieurs « cover » ont le logo du
+   *  territoire incrusté en haut à gauche (faites pour les profils) — à
+   *  n'utiliser ici qu'avec des photos sans logo. */
   image?: "hero" | "cover";
 }
 
