@@ -39,7 +39,7 @@ export default function Experience() {
   return (
     <>
       <h3 className="container-experience__h3">
-        Une experience 100% locale et conviviale
+        Une expérience 100 % locale et conviviale
       </h3>
       <div className="container-experience">
         {exp.map((experience) => {

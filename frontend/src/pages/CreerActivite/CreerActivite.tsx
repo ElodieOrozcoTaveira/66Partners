@@ -56,7 +56,7 @@ const STEP_META = [
   { title: "Infos principales", subtitle: "De quel type d'activité s'agit-il ?" },
   { title: "Lieu & date", subtitle: "Où et quand aura lieu l'activité ?" },
   { title: "Détails", subtitle: "Ajoutez le niveau, le nombre de participants" },
-  { title: "Aperçu", subtitle: "Vérifiez avant de publier votre activité" },
+  { title: "Aperçu", subtitle: "Vérifie avant de publier ton activité" },
 ] as const;
 
 const TOTAL_STEPS = STEP_META.length;

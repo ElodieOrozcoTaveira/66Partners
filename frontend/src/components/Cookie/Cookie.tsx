@@ -61,7 +61,7 @@ export default function CookieBanner() {
       </span>
       <span className="cookie-banner__text">
         <strong>Tes données, ton choix</strong>
-        Nous utilisons des cookies de mesure d'audience pour améliorer le site.{" "}
+        On utilise des cookies de mesure d'audience pour améliorer le site.{" "}
         <NavLink to="/confidentialite">En savoir plus</NavLink>
       </span>
     </CookieConsent>

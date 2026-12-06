@@ -11,14 +11,12 @@ export default function FooterBurger() {
         2026 <span className="container-footerburger__span">{brandName}</span>  - Tous droits réservés
       </p>
       <ul className="container-footerburger__docs">
+        {/* Les conditions d'utilisation font partie des mentions légales. */}
         <li>
-          <a href="/MentionsLegales">Mentions Légales</a>
+          <a href="/mentionslegales">Mentions légales et CGU</a>
         </li>
         <li>
-          <a href="/CGU">CGU</a>
-        </li>
-        <li>
-          <a href="/confidentialité">Confidentialité</a>
+          <a href="/confidentialite">Confidentialité</a>
         </li>
       </ul>
     </div>

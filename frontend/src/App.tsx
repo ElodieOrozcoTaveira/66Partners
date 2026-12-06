@@ -4,6 +4,7 @@ import { AuthProvider } from "./contexts/AuthContext";
 import { NotificationsProvider } from "./contexts/NotificationsContext";
 import { TerritoryProvider } from "./contexts/TerritoryContext";
 import Layout from "./components/Layout";
+import PageTitle from "./components/PageTitle";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminAccessGate from "./components/AdminAccessGate";
 import UpdateBanner from "./components/UpdateBanner/UpdateBanner";
@@ -79,6 +80,7 @@ export default function App() {
         <TerritoryProvider>
         <NotificationsProvider>
         <UpdateBanner />
+        <PageTitle />
         <Toaster />
         <ErrorBoundary>
         <Routes>

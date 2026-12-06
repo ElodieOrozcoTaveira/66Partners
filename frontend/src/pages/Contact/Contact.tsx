@@ -44,7 +44,7 @@ export default function Contact() {
         // Pas de réponse du serveur : timeout ou requête jamais partie
         // (réseau mobile instable, tunnel coupé...), pas une erreur métier.
         setErrorMessage(
-          "Connexion impossible. Vérifiez votre réseau et réessayez.",
+          "Connexion impossible. Vérifie ton réseau et réessaie.",
         );
       } else {
         setErrorMessage(null);
@@ -64,10 +64,10 @@ export default function Contact() {
 
       <div className="container-contact">
         <h1 className="container-contact__titre">
-          <Send size={20} color="var(--brand-primary-dark, #C62828)" /> Envoyez-nous un message
+          <Send size={20} color="var(--brand-primary-dark, #C62828)" /> Envoie-nous un message
         </h1>
         <p className="container-contact__soustitre">
-          Une question ? Écrivez-nous, on vous répond au plus vite.
+          Une question ? Écris-nous, on te répond au plus vite.
         </p>
 
         <form className="container-contact__form" onSubmit={handleSubmit}>

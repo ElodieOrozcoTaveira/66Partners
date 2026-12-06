@@ -18,7 +18,7 @@ export default function Cases() {
       circleColor: JAUNE_CLAIR,
       titre: "Une communauté active",
       paragraphe:
-        "Rencontrez des passionés, partagez vos expériences et participez à des évenements près de chez vous.",
+        "Rencontre des passionnés, partage tes expériences et participe à des événements près de chez toi.",
     },
     {
       id: 2,
@@ -45,7 +45,7 @@ export default function Cases() {
       circleColor: ROUGE_CLAIR,
       titre: "Organisation simplifiée",
       paragraphe:
-        "Gérez vos sorties et évènements facilement grâce à des outils pensés pour vous.",
+        "Gère tes sorties et événements facilement grâce à des outils pensés pour toi.",
     },
   ];
   const [activeModal, setActiveModal] = useState<"login" | "register" | null>(null);
@@ -77,7 +77,7 @@ export default function Cases() {
           className="container-cases__link"
           onClick={() => setActiveModal("register")}
         >
-          Rejoignez la communauté <ArrowRight size={12} color="#ff4500" />
+          Rejoins la communauté <ArrowRight size={12} color="#ff4500" />
         </button>
       </div>
 

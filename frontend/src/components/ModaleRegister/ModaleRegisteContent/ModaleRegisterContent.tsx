@@ -227,7 +227,7 @@ export default function ModaleRegisterContent({
       const message =
         isAxiosError<{ message?: string }>(err) && err.response?.data?.message
           ? err.response.data.message
-          : "Impossible de créer le compte. Vérifiez vos informations.";
+          : "Impossible de créer le compte. Vérifie tes informations.";
       setError(message);
     } finally {
       setIsSubmitting(false);
@@ -332,7 +332,7 @@ export default function ModaleRegisterContent({
             <img className="modal-brand" src={previewLogo} alt="" />
             <h3 className="container-modaleRegister__h3">Créer un compte</h3>
             <h4 className="container-modaleRegister__h4">
-              Rejoignez la communauté {brandName} et vivez l'aventure avec nous !
+              Rejoins la communauté {brandName} et vis l'aventure avec nous !
             </h4>
 
             <section className="container-modaleRegister__section">
