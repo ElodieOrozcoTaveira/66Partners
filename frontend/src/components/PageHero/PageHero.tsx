@@ -11,6 +11,8 @@ interface PageHeroProps {
   as?: "h1" | "h2";
   /** Contenu sous le texte (boutons…). */
   children?: ReactNode;
+  /** Photo du territoire : alterner d'une page à l'autre évite la même image partout. */
+  image?: "hero" | "cover";
 }
 
 /**
@@ -18,12 +20,12 @@ interface PageHeroProps {
  * marche, Pourquoi…) : couverture du territoire arrondie, teintée à ses
  * couleurs, titre en blanc (même famille que la photo de l'accueil).
  */
-export default function PageHero({ eyebrow, title, text, as = "h1", children }: PageHeroProps) {
+export default function PageHero({ eyebrow, title, text, as = "h1", children, image = "hero" }: PageHeroProps) {
   const { asset } = useBranding();
   const Heading = as;
   return (
     <section className="page-hero page-container">
-      <img className="page-hero__bg" src={asset("hero")} alt="" />
+      <img className={`page-hero__bg page-hero__bg--${image}`} src={asset(image)} alt="" />
       <div className="page-hero__overlay" />
       <div className="page-hero__content">
         {eyebrow ? <span className="eyebrow eyebrow--light">{eyebrow}</span> : null}

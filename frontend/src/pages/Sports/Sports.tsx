@@ -133,7 +133,10 @@ export default function Sports() {
   return (
     <>
       <HeroSport />
-      <Recherche value={query} onChange={setQuery} />
+      {/* Marge sur les côtés, comme le reste de la page (collée aux bords sur mobile sinon). */}
+      <div className="page-container">
+        <Recherche value={query} onChange={setQuery} />
+      </div>
       <div className="container-sports">
         {filteredSports.length === 0 ? (
           <p className="sports-state">
@@ -172,17 +175,30 @@ export default function Sports() {
 
                     <h3 className="sport-card__name">{sport.name}</h3>
 
+                    {/* Pas de « 0 sortie · 0 participant » : un sport sans
+                        sortie invite plutôt à lancer la première. */}
                     <div className="sport-card__stats">
-                      <span className="sport-card__stat">
-                        <Calendar size={13} />
-                        {sport.activitiesCount} sortie
-                        {sport.activitiesCount === 1 ? "" : "s"}
-                      </span>
-                      <span className="sport-card__stat">
-                        <Users size={13} />
-                        {sport.participantsCount} participant
-                        {sport.participantsCount === 1 ? "" : "s"}
-                      </span>
+                      {sport.activitiesCount === 0 ? (
+                        <span className="sport-card__stat sport-card__stat--first">
+                          <Calendar size={13} />
+                          Lance la 1re sortie
+                        </span>
+                      ) : (
+                        <>
+                          <span className="sport-card__stat">
+                            <Calendar size={13} />
+                            {sport.activitiesCount} sortie
+                            {sport.activitiesCount === 1 ? "" : "s"}
+                          </span>
+                          {sport.participantsCount > 0 && (
+                            <span className="sport-card__stat">
+                              <Users size={13} />
+                              {sport.participantsCount} participant
+                              {sport.participantsCount === 1 ? "" : "s"}
+                            </span>
+                          )}
+                        </>
+                      )}
                     </div>
                   </NavLink>
 
