@@ -96,7 +96,7 @@ export default function EtapeDetails({ form, onChange }: EtapeDetailsProps) {
           <span className="carpool-toggle__text">
             <span className="carpool-toggle__title">🚗 Proposer du covoiturage</span>
             <span className="carpool-toggle__hint">
-              Permettre aux participants de vous contacter pour organiser un covoiturage.
+              Permettre aux participants de te contacter pour organiser un covoiturage.
             </span>
           </span>
         </label>

@@ -241,15 +241,14 @@ export function TerritoryProvider({ children }: { children: ReactNode }) {
     };
   }, [activeTerritory?.assetsPath]);
 
-  // Branding runtime : couleurs (variables CSS) et titre de l'onglet suivent
-  // le territoire actif. Une seule PWA / un seul manifeste : seul le contenu
-  // change, jamais l'URL ni l'application installée.
+  // Branding runtime : les couleurs (variables CSS) suivent le territoire
+  // actif ; le titre de l'onglet est géré par page (cf. PageTitle). Une seule
+  // PWA / un seul manifeste : seul le contenu change, jamais l'URL ni
+  // l'application installée.
   useEffect(() => {
     if (!activeTerritory) return;
     let cancelled = false;
     const root = document.documentElement;
-
-    document.title = activeTerritory.brandName;
 
     loadTerritoryTheme(activeTerritory.assetsPath).then((theme) => {
       if (cancelled) return;

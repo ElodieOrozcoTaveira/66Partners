@@ -7,7 +7,7 @@ export default function Satisfaction() {
             <div className="container-satisfaction">
                 <h2 className="container-satisfaction__icon"><ShieldCheck color='var(--brand-primary, #E6392E)' size={30}/></h2>
                 <h3 className="container-satisfaction__h3">Votre satisfaction est notre priorité.</h3>
-                <p className="container-satisfaction__p">Nous mettons tout en oeuvre pour vous apporter une réponse claire et rapide</p>
+                <p className="container-satisfaction__p">On met tout en œuvre pour t'apporter une réponse claire et rapide.</p>
                 
                 <div className="container-satisfaction__underline"></div>
             </div>

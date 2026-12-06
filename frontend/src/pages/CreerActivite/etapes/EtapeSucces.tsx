@@ -42,7 +42,7 @@ export default function EtapeSucces({ title }: EtapeSuccesProps) {
 
       <h1 className="etape-succes__title">Votre activité est créée avec succès !</h1>
       <p className="etape-succes__subtitle">
-        Les participants seront notifiés et pourront vous rejoindre.
+        Les participants seront notifiés et pourront te rejoindre.
       </p>
 
       <div className="etape-succes__actions">
