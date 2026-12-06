@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, lazy, Suspense } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CalendarPlus } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useBranding, useTerritory } from "../../../contexts/TerritoryContext";
 import ActivityCard from "../../ActivityCard/ActivityCard";
@@ -118,6 +118,18 @@ export default function ActivitésProche() {
           {upcoming.map((activity) => (
             <ActivityCard key={activity.id} activity={activity} onClick={handleExplorerClick} />
           ))}
+          {/* Moins de 3 sorties : la rangée se termine par une invitation
+              plutôt que par un vide. */}
+          {upcoming.length < 3 && (
+            <NavLink to="/mesactivités/nouvelle" className="nearby__invite" onClick={handleExplorerClick}>
+              <span className="nearby__invite-icon">
+                <CalendarPlus size={26} />
+              </span>
+              <strong>Il manque ta sortie !</strong>
+              <span>Footing, rando, padel… Propose la prochaine, d'autres sportifs te rejoindront.</span>
+              <span className="btn btn--primary">Proposer une sortie</span>
+            </NavLink>
+          )}
         </div>
       )}
 

@@ -120,10 +120,14 @@
         display: flex;
         align-items: center;
         gap: 0.3rem;
-        font-size: 0.62rem;
+        font-size: 0.72rem;
         font-weight: 600;
         color: rgba(31, 41, 55, 0.7);
         white-space: nowrap;
+
+        &--first {
+            color: variables.$rouge;
+        }
     }
 
     &__favorite {
@@ -206,7 +210,7 @@
         }
 
         &__stat {
-            font-size: 0.68rem;
+            font-size: 0.74rem;
         }
 
         &__favorite {

@@ -84,6 +84,11 @@ export default function DashboardStats({
   }, [user, activities, myActivities, loading]);
 
   if (!user) return null;
+  // Nouveau membre (tout à zéro) : pas de compteurs vides, les cartes
+  // « Créer une activité » du tableau de bord prennent le relais.
+  if (!loading && joinedThisMonth + rencontresThisMonth + organizedThisMonth + activeDaysThisWeek === 0) {
+    return null;
+  }
 
   const value = (n: number) => (loading ? "…" : n);
   const monthName = new Intl.DateTimeFormat("fr-FR", { month: "long" }).format(new Date());
