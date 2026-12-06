@@ -78,7 +78,7 @@ export default function UserProfil() {
 
   return (
     <div className="profil-page">
-      <HeroProfile user={profileUser} isOwnProfile={false} />
+      <HeroProfile user={profileUser} isOwnProfile={false} territoryCode={profileUser.territory?.code} />
       <div className="profil-page__body">
         <TopProfile user={profileUser} isOwnProfile={false} />
         <AproposProfile

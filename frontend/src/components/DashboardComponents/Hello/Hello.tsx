@@ -7,7 +7,8 @@ import api from "../../../lib/axios";
 import { formatRelativeTime } from "../../../lib/dateFormat";
 import ImageCropModal from "../../ProfilPage/ImageCropModal/ImageCropModal";
 import "./Hello.scss";
-import { useBranding } from "../../../contexts/TerritoryContext";
+import { useBranding, useTerritory } from "../../../contexts/TerritoryContext";
+import { useTerritoryAvatar } from "../../../hooks/useTerritoryAvatar";
 import { toast } from "../../../lib/toast";
 
 function greeting(now = new Date()): string {
@@ -35,6 +36,10 @@ function notificationIcon(type: AppNotification["type"]) {
 
 export default function Hello({ pseudo, avatar, coverPhoto, children }: HelloProps) {
   const { asset } = useBranding();
+  const { territories } = useTerritory();
+  const territoryAvatar = useTerritoryAvatar();
+  // Sans photo : l'avatar du territoire principal du membre.
+  const defaultAvatar = territoryAvatar(territories.find((territory) => territory.isDefault)?.code);
   const { refreshUser } = useAuth();
   const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications();
   const [isOpen, setIsOpen] = useState(false);
@@ -116,7 +121,7 @@ export default function Hello({ pseudo, avatar, coverPhoto, children }: HelloPro
           <div className="container-hello__row">
             <div className="container-hello__avatar-wrap">
               <img
-                src={avatar || asset("avatarDefault")}
+                src={avatar || defaultAvatar}
                 alt={`Photo de profil de ${pseudo}`}
                 className="container-hello__avatar"
               />
