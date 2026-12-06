@@ -32,6 +32,13 @@ function periodOf(startTime: string): Period {
   return { key: "evening", label: "Soir", icon: Moon };
 }
 
+const PERIODS: Period[] = [
+  { key: "morning", label: "Matin", icon: Sunrise },
+  { key: "noon", label: "Midi", icon: Sun },
+  { key: "afternoon", label: "Après-midi", icon: Sunset },
+  { key: "evening", label: "Soir", icon: Moon },
+];
+
 function formatTime(time: string): string {
   const [hours, minutes] = time.split(":");
   return minutes === "00" ? `${Number(hours)}h` : `${Number(hours)}h${minutes}`;
@@ -75,6 +82,8 @@ export default function Dispo({ userId, isOwnProfile = true }: DispoProps) {
       .sort((a, b) => a.startTime.localeCompare(b.startTime)),
   }));
   const activeDays = byDay.filter((day) => day.slots.length > 0);
+  // Lundi = 0 … dimanche = 6 (getDay renvoie 0 pour dimanche).
+  const todayIndex = (new Date().getDay() + 6) % 7;
 
   return (
     <section className="container-dispo" aria-labelledby="dispo-titre">
@@ -121,42 +130,53 @@ export default function Dispo({ userId, isOwnProfile = true }: DispoProps) {
         </div>
       ) : (
         <>
-          <ol className="container-dispo__week" aria-label="Jours disponibles">
-            {byDay.map(({ weekday, slots: daySlots }) => (
-              <li
-                key={weekday}
-                className={daySlots.length > 0 ? "is-active" : undefined}
-                aria-label={`${weekdayLabel(weekday)} : ${daySlots.length > 0 ? "disponible" : "pas de créneau"}`}
-              >
-                <span className="container-dispo__letter">{weekdayLabel(weekday).charAt(0)}</span>
-                <span className="container-dispo__short">{weekdayLabel(weekday).slice(0, 3)}</span>
-                {daySlots.length > 1 && <em>{daySlots.length}</em>}
-              </li>
-            ))}
-          </ol>
-
-          <ul className="container-dispo__days">
-            {activeDays.map(({ weekday, slots: daySlots }) => (
-              <li key={weekday} className="dispo-day">
-                <span className="dispo-day__name">{weekdayLabel(weekday as Weekday)}</span>
-                <span className="dispo-day__slots">
-                  {daySlots.map((slot) => {
-                    const period = periodOf(slot.startTime);
-                    const Icon = period.icon;
+          {/* Grille de la semaine : un coup d'œil suffit pour voir quand la
+              personne est libre ; la colonne du jour est mise en avant. */}
+          <div className="dispo-grid" role="table" aria-label="Disponibilités de la semaine">
+            <div className="dispo-grid__row" role="row">
+              <span className="dispo-grid__corner" aria-hidden="true" />
+              {WEEKDAYS.map((weekday, index) => (
+                <span
+                  key={weekday}
+                  role="columnheader"
+                  aria-label={weekdayLabel(weekday)}
+                  className={`dispo-grid__day${index === todayIndex ? " is-today" : ""}`}
+                >
+                  <span className="dispo-grid__letter">{weekdayLabel(weekday).charAt(0)}</span>
+                  <span className="dispo-grid__short">{weekdayLabel(weekday).slice(0, 3)}</span>
+                </span>
+              ))}
+            </div>
+            {PERIODS.map((period) => {
+              const Icon = period.icon;
+              return (
+                <div key={period.key} className="dispo-grid__row" role="row">
+                  <span className="dispo-grid__period" role="rowheader">
+                    <Icon size={14} strokeWidth={2.4} aria-hidden="true" />
+                    <span>{period.label}</span>
+                  </span>
+                  {byDay.map(({ weekday, slots: daySlots }, index) => {
+                    const on = daySlots.some((slot) => periodOf(slot.startTime).key === period.key);
                     return (
                       <span
-                        key={slot.id}
-                        className={`dispo-slot dispo-slot--${period.key}`}
-                        title={period.label}
-                      >
-                        <Icon size={14} strokeWidth={2.4} aria-hidden="true" />
-                        <span className="dispo-slot__time">
-                          {formatTime(slot.startTime)} – {formatTime(slot.endTime)}
-                        </span>
-                        <span className="dispo-slot__period">{period.label}</span>
-                      </span>
+                        key={weekday}
+                        role="cell"
+                        aria-label={`${weekdayLabel(weekday)}, ${period.label.toLowerCase()} : ${on ? "disponible" : "non"}`}
+                        className={`dispo-grid__cell dispo-grid__cell--${period.key}${on ? " is-on" : ""}${index === todayIndex ? " is-today" : ""}`}
+                      />
                     );
                   })}
+                </div>
+              );
+            })}
+          </div>
+
+          <ul className="dispo-hours">
+            {activeDays.map(({ weekday, slots: daySlots }) => (
+              <li key={weekday}>
+                <strong>{weekdayLabel(weekday as Weekday)}</strong>
+                <span>
+                  {daySlots.map((slot) => `${formatTime(slot.startTime)} – ${formatTime(slot.endTime)}`).join("  ·  ")}
                 </span>
               </li>
             ))}
