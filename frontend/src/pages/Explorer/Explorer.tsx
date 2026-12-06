@@ -258,7 +258,7 @@ export default function Explorer() {
           </div>
 
           {availableSports.length > 0 && (
-            <div className="container-explorer__filters">
+            <div className="container-explorer__filters container-explorer__filters--scroll">
               <button
                 type="button"
                 className={`filter-chip${selectedSportId === null ? " filter-chip--active" : ""}`}

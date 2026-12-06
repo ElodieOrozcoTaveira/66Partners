@@ -1,0 +1,36 @@
+@use "../../styles/variables/variables.scss";
+@use "../../styles/mixins/mixins.scss";
+
+.join-cta {
+  padding: 2rem 0 4rem;
+
+  &__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    padding: 3rem 1.5rem;
+    border-radius: 32px;
+    background: linear-gradient(120deg, variables.$rouge2 0%, variables.$rouge 55%, variables.alpha(variables.$rouge, 75%) 100%);
+    box-shadow: 0 24px 60px variables.alpha(variables.$rouge, 18%);
+    color: #ffffff;
+    text-align: center;
+
+    @media (min-width: variables.$tablet) {
+      padding: 3.5rem 2rem;
+    }
+  }
+
+  &__title {
+    @include mixins.display(clamp(1.7rem, 4vw, 2.6rem));
+    margin: 0;
+    color: #ffffff;
+  }
+
+  &__text {
+    max-width: 32rem;
+    margin: 0 0 0.5rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.88);
+  }
+}

@@ -3,7 +3,6 @@ import PageHero from "../../PageHero/PageHero";
 export default function HeroComponent() {
   return (
     <PageHero
-      image="cover"
       as="h2"
       eyebrow="Contact"
       title="Une question ? Écris-nous."

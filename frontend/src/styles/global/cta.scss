@@ -1,13 +1,11 @@
 @use "../variables/variables.scss";
 @use "../mixins/mixins.scss";
 
-// Encarts d'appel en bas des pages secondaires (Sports, FAQ, Comment ça
-// marche, Pourquoi, Contact) : un seul style pour toute la refonte, au
+// Encarts d'appel en bas des pages secondaires (Sports, FAQ, Contact ;
+// Comment ça marche et Pourquoi utilisent JoinCta) : un seul style pour toute la refonte, au
 // dégradé du territoire, bouton jaune de l'accent.
 .container-contactsport,
 .container-reponse,
-.container-prêt,
-.container-cases__rejoindre,
 .container-question {
   width: min(1120px, calc(100% - 2.5rem)) !important;
   max-width: none !important;

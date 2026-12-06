@@ -1,64 +1,63 @@
-@use '../../../styles/variables/variables.scss';
-@use '../../../styles/mixins/mixins.scss';
+@use "../../../styles/variables/variables.scss";
+@use "../../../styles/mixins/mixins.scss";
 
-.container-experience{
-    position: relative;
-    isolation: isolate;
-    display: flex;
-    flex-direction: column;
-    justify-content:center;
-    align-items: center;
-    gap:1rem;
-    margin-bottom: 3rem;
+.experience {
+  padding: 3rem 0 1rem;
+
+  &__titre {
+    @include mixins.display(clamp(1.6rem, 3.6vw, 2.4rem));
+    margin: 0 auto 1.75rem;
+    max-width: 30rem;
+    text-align: center;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.8rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
 
     @media (min-width: variables.$laptop) {
-        flex-direction: row;
-        justify-content: center;
-        align-items: stretch;
-        gap: 0;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+  }
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 1.25rem 0.9rem;
+    border-radius: variables.$radius;
+    background: variables.$fond2;
+    text-align: center;
+
+    strong {
+      font-family: "Manrope", sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      color: variables.$encre;
     }
 
-    &::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        z-index: 0;
-        background-image: url('/66partners/montagne1.webp');
-        background-position: top 20% right 60%;
-        background-repeat: no-repeat;
-        background-size: cover;
-        opacity: 0.08;
+    > span:last-child {
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: variables.$texte2;
     }
+  }
 
-    &__h3{
-        text-align: center;
-        font-size: 18px;
-        color: variables.$nuit;
-        letter-spacing: -0.5px;
-    }
-    &__item{
-        position: relative;
-        z-index: 1;
-        display: flex;
-        flex-direction: column;
-        width: 15rem;
-        padding: 1.5rem;
-        text-align: center;
-        border-bottom: 1.5px solid rgb(204, 200, 200);
-
-        @media (min-width: variables.$laptop) {
-            border-bottom: none;
-            border-right: 1.5px solid rgb(204, 200, 200);
-
-            &:last-child {
-                border-right: none;
-            }
-        }
-    }
-    &__icon{
-        display: block;
-        margin-left: auto;
-        margin-right: auto;
-        margin-bottom: 1rem;
-    }
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 0.3rem;
+    border-radius: 14px;
+    background: variables.alpha(variables.$rouge, 10%);
+    color: variables.$rouge;
+  }
 }

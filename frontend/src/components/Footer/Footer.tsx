@@ -56,7 +56,6 @@ export default function Footer({ hideOnMobile = false }: FooterProps) {
             <p className="container-footer__coltitle">Aide</p>
             <NavLink to="/FAQ">Questions fréquentes</NavLink>
             <NavLink to="/contact">Contact</NavLink>
-            <NavLink to="/admin">Administrateur</NavLink>
           </div>
           <div>
             <p className="container-footer__coltitle">Légal</p>

@@ -70,14 +70,12 @@
     }
   }
 
+  // Pastilles compactes (photo ronde + nom) plutôt que grandes vignettes :
+  // 6 sports tiennent sur deux lignes, même sur téléphone.
   &__grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-    gap: 0.75rem;
-
-    @media (min-width: variables.$tablet) {
-      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    }
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
 
   &__empty {
@@ -105,114 +103,86 @@
 
 .mesSports-tile {
   position: relative;
-  aspect-ratio: 1 / 1;
-  border-radius: 18px;
-  overflow: hidden;
-  background: variables.$fond2;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid variables.$bordure;
+  transition: border-color 0.15s ease;
+
+  &:hover {
+    border-color: variables.alpha(variables.$rouge, 45%);
+  }
 
   &--skeleton {
-    display: block;
+    width: 120px;
+    height: 44px;
+    border: none;
+    background: variables.$fond2;
   }
 
   &__link {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 0.6rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0.85rem 0.3rem 0.3rem;
+    color: variables.$encre;
     text-decoration: none;
 
     img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: 50%;
       object-fit: cover;
-      transition: transform 0.35s ease;
-    }
-
-    &:hover img {
-      transform: scale(1.06);
     }
   }
 
-  &__shade {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.65) 100%);
-  }
-
+  // Remplacés par la photo ronde dans la version compacte.
+  &__shade,
   &__badge {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    border: 2px solid #ffffff;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    display: none;
   }
 
   &__name {
-    position: relative;
-    color: #ffffff;
     font-family: "Manrope", sans-serif;
-    font-size: 0.95rem;
+    font-size: 0.88rem;
     font-weight: 800;
     letter-spacing: -0.01em;
-    line-height: 1.15;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    white-space: nowrap;
   }
 
   &__remove {
-    position: absolute;
-    top: 0.5rem;
-    right: 0.5rem;
-    z-index: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
+    margin: 0 0.35rem 0 -0.45rem;
     padding: 0;
     border: none;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.92);
-    color: variables.$encre;
+    background: variables.$fond2;
+    color: variables.$texte2;
     cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+    transition: background-color 0.15s ease, color 0.15s ease;
 
-    &:hover {
+    &:hover,
+    &:focus-visible {
       background: variables.$rouge;
       color: #ffffff;
     }
-
-    // Sur ordinateur : visible au survol de la vignette (toujours visible au toucher).
-    @media (hover: hover) {
-      opacity: 0;
-    }
-  }
-
-  &:hover &__remove,
-  &__remove:focus-visible {
-    opacity: 1;
   }
 
   &--add {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    border: 2px dashed variables.alpha(variables.$rouge, 35%);
+    gap: 0.4rem;
+    padding: 0.3rem 0.9rem 0.3rem 0.3rem;
+    border: 1.5px dashed variables.alpha(variables.$rouge, 40%);
     background: variables.alpha(variables.$rouge, 4%);
     color: variables.$rouge;
+    font-size: 0.88rem;
     font-weight: 700;
-    font-size: 0.9rem;
     text-decoration: none;
-    transition: background-color 0.18s ease, border-color 0.18s ease;
 
     &:hover {
       background: variables.alpha(variables.$rouge, 9%);
@@ -224,8 +194,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 42px;
-    height: 42px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
     color: #ffffff;
     @include mixins.gradient;
