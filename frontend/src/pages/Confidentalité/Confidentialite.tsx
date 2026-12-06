@@ -401,11 +401,18 @@ export function PolitiqueConfidentialite() {
             carte sur l'application iPhone (Plans).
           </li>
           <li>
-            <span className="legal-label">OpenFreeMap :</span> fonds de la
-            carte des activités sur le site. Votre navigateur charge les
-            images de la carte depuis leurs serveurs, qui reçoivent donc votre
-            adresse IP ; aucun cookie n'est déposé et aucune information de
-            compte n'est transmise.
+            <span className="legal-label">OpenFreeMap :</span> fonds des
+            cartes du site (activités et « Sportifs autour de toi »). Votre
+            navigateur charge les images de la carte depuis leurs serveurs, qui
+            reçoivent donc votre adresse IP ; aucun cookie n'est déposé et
+            aucune information de compte n'est transmise.
+          </li>
+          <li>
+            <span className="legal-label">Amazon Web Services (Terrain Tiles) :</span>{' '}
+            relief des cartes du site (altitudes ouvertes, hébergées par
+            Amazon). Votre navigateur charge ces données depuis leurs serveurs,
+            qui reçoivent donc votre adresse IP ; aucun cookie n'est déposé et
+            aucune information de compte n'est transmise.
           </li>
           <li>
             <span className="legal-label">Strava, Inc. (États-Unis) :</span>{' '}
@@ -429,7 +436,7 @@ export function PolitiqueConfidentialite() {
         </ul>
 
         <p className="legal-text">
-          Certains de ces prestataires (Google, Apple, Strava) peuvent traiter
+          Certains de ces prestataires (Google, Apple, Strava, Amazon Web Services) peuvent traiter
           des données aux États-Unis. Ces transferts sont encadrés par la
           décision d'adéquation de la Commission européenne
           (Data Privacy Framework) ou par des clauses contractuelles types.
@@ -618,7 +625,7 @@ export function PolitiqueConfidentialite() {
 
       <hr className="legal-divider" />
 
-      <p className="legal-update">Dernière mise à jour : 5 décembre 2026</p>
+      <p className="legal-update">Dernière mise à jour : 6 décembre 2026</p>
     </div>
   );
 }
