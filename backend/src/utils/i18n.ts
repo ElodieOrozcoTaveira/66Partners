@@ -97,7 +97,86 @@ const ES: Record<string, string> = {
   Roller: "Patinaje",
 };
 
-const DICTIONARIES: Record<Language, Record<string, string>> = { fr: {}, es: ES };
+const EN: Record<string, string> = {
+  // Participation
+  '{{name}} veut rejoindre "{{title}}"': '{{name}} wants to join "{{title}}"',
+  'Ta demande pour rejoindre "{{title}}" a été acceptée !': 'Your request to join "{{title}}" has been accepted!',
+  '{{name}} souhaite covoiturer pour "{{title}}"': '{{name}} would like to carpool for "{{title}}"',
+  "Quelqu'un": "Someone",
+  "Un participant": "A participant",
+  "un membre": "a member",
+  // Messages
+  '{{name}} a envoyé un message dans "{{title}}"': '{{name}} sent a message in "{{title}}"',
+  '{{name}} a envoyé un message (covoiturage) pour "{{title}}"': '{{name}} sent a message (carpool) for "{{title}}"',
+  // Nouvelle activité
+  "Nouvelle sortie {{sport}} : « {{title}} » à {{city}}, {{when}}. Proposée par {{name}}.":
+    'New {{sport}} outing: "{{title}}" in {{city}}, {{when}}. Organised by {{name}}.',
+  // Rappels
+  "« {{title}} » commence bientôt, à {{time}}{{place}}.": '"{{title}}" starts soon, at {{time}}{{place}}.',
+  "Rappel : « {{title}} » {{when}}{{place}}.": 'Reminder: "{{title}}" {{when}}{{place}}.',
+  "aujourd'hui à {{time}}": "today at {{time}}",
+  "demain à {{time}}": "tomorrow at {{time}}",
+  "le {{day}} à {{time}}": "on {{day}} at {{time}}",
+  // E-mails : objets
+  "Bienvenue sur {{brand}} 🎉": "Welcome to {{brand}} 🎉",
+  "Bienvenue sur {{brand}} : confirme ton adresse email": "Welcome to {{brand}}: confirm your email address",
+  "Réinitialise ton mot de passe {{brand}}": "Reset your {{brand}} password",
+  "Votre compte {{brand}} a été supprimé": "Your {{brand}} account has been deleted",
+  "Ton compte Strava est relié à {{brand}}": "Your Strava account is linked to {{brand}}",
+  // E-mails : contenu
+  "Une question ? Écris-nous à": "Any questions? Write to us at",
+  "Bienvenue {{name}} 👋": "Welcome, {{name}} 👋",
+  "Merci de rejoindre la communauté <strong>{{brand}}</strong>. Tu peux dès maintenant créer ou rejoindre des activités sportives près de chez toi{{territory}}.":
+    "Thanks for joining the <strong>{{brand}}</strong> community. You can now create or join sports activities near you{{territory}}.",
+  "Prêt à trouver ton prochain partenaire de sport ?": "Ready to find your next sports partner?",
+  "Découvrir les activités": "Discover activities",
+  "Merci de rejoindre la communauté <strong>{{brand}}</strong>. Il ne reste qu'une étape : confirme ton adresse email pour pouvoir organiser tes premières sorties.":
+    "Thanks for joining the <strong>{{brand}}</strong> community. Just one more step: confirm your email address so you can organise your first outings.",
+  "Le lien est valable 48 heures.": "The link is valid for 48 hours.",
+  "Confirmer mon adresse": "Confirm my address",
+  "Réinitialise ton mot de passe": "Reset your password",
+  "Bonjour {{name}}, tu as demandé à réinitialiser le mot de passe de ton compte <strong>{{brand}}</strong>. Clique sur le bouton ci-dessous pour choisir un nouveau mot de passe.":
+    "Hi {{name}}, you asked to reset the password for your <strong>{{brand}}</strong> account. Click the button below to choose a new password.",
+  "Ce lien est valable 1 heure. Si tu n'es pas à l'origine de cette demande, ignore simplement cet email : ton mot de passe restera inchangé.":
+    "This link is valid for 1 hour. If you didn't make this request, just ignore this email: your password will stay the same.",
+  "Choisir un nouveau mot de passe": "Choose a new password",
+  "Ton compte a été supprimé": "Your account has been deleted",
+  "Bonjour {{name}},": "Hi {{name}},",
+  "Nous confirmons que ton compte {{brand}} et les données personnelles associées ont bien été supprimés. Si tu n'es pas à l'origine de cette demande, contacte-nous dès que possible.":
+    "We confirm that your {{brand}} account and the associated personal data have been deleted. If you didn't make this request, please contact us as soon as possible.",
+  "Ton compte Strava est relié ✅": "Your Strava account is linked ✅",
+  "Bonne nouvelle {{name}} : ton compte {{brand}} est maintenant connecté à Strava{{athlete}}. Tes rencontres sportives vont pouvoir laisser une trace sur tes activités.":
+    "Good news, {{name}}: your {{brand}} account is now connected to Strava{{athlete}}. Your sports meet-ups can now leave a mark on your activities.",
+  "Comment ça marche": "How it works",
+  "Pars en sortie": "Head out",
+  "Rejoins ou organise une activité sur {{brand}} et enregistre-la sur Strava comme d'habitude.":
+    "Join or organise an activity on {{brand}} and record it on Strava as usual.",
+  "Valide votre rencontre": "Confirm your meet-up",
+  "Après la sortie, ouvre l'activité et appuie sur « Valider notre rencontre ».":
+    'After the outing, open the activity and tap "Confirm our meet-up".',
+  "Ton activité est mise à jour": "Your activity gets updated",
+  "Elle est renommée avec tes partenaires de sortie, et une petite mention est ajoutée à sa description.":
+    "It's renamed with your outing partners, and a short note is added to its description.",
+  "Voir mon profil": "View my profile",
+  "Rien n'est jamais modifié sur Strava sans ton action. Tu peux délier Strava à tout moment depuis ton profil.":
+    "Nothing is ever changed on Strava without your action. You can unlink Strava at any time from your profile.",
+  "Ce n'est pas toi qui as relié ce compte ? Délie-le depuis ton profil et change ton mot de passe.":
+    "Didn't link this account yourself? Unlink it from your profile and change your password.",
+  // Sports (noms en base)
+  Boxe: "Boxing",
+  Cyclisme: "Cycling",
+  Escalade: "Climbing",
+  Marche: "Walking",
+  Musculation: "Weight training",
+  Natation: "Swimming",
+  Paddle: "Stand-up paddle",
+  "Pétanque": "Pétanque",
+  "Randonnée": "Hiking",
+  VTT: "Mountain biking",
+  Roller: "Inline skating",
+};
+
+const DICTIONARIES: Record<Language, Record<string, string>> = { fr: {}, es: ES, en: EN };
 
 export function isLanguage(value: unknown): value is Language {
   return (LANGUAGES as readonly unknown[]).includes(value);
@@ -111,9 +190,11 @@ export function tr(language: Language, key: string, params: Record<string, strin
   );
 }
 
+const LOCALES: Record<Language, string> = { fr: "fr-FR", es: "es-ES", en: "en-GB" };
+
 /** Locale Intl de la langue (dates et heures). */
 export function localeOf(language: Language): string {
-  return language === "es" ? "es-ES" : "fr-FR";
+  return LOCALES[language];
 }
 
 /** Langue de chaque membre (français par défaut, ex. compte introuvable). */

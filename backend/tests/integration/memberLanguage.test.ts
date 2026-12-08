@@ -55,13 +55,17 @@ describe("Notifications et e-mails dans la langue du membre", () => {
     const rando = await createSport("Randonnée");
     const orga = await createUser({ pseudo: "Camille" });
     const lucia = await createUser({ language: "es" });
+    const emma = await createUser({ language: "en" });
     const paul = await createUser();
-    for (const user of [orga, lucia, paul]) await practice(user.userId, rando);
+    for (const user of [orga, lucia, emma, paul]) await practice(user.userId, rando);
 
     await createActivity(orga.token, rando);
 
     expect(await notificationFor(lucia.userId, "NEW_ACTIVITY")).toMatch(
       /^Nueva salida de Senderismo: «Rando du Canigou» en Prades, .+\. Propuesta por Camille\.$/,
+    );
+    expect(await notificationFor(emma.userId, "NEW_ACTIVITY")).toMatch(
+      /^New Hiking outing: "Rando du Canigou" in Prades, .+\. Organised by Camille\.$/,
     );
     expect(await notificationFor(paul.userId, "NEW_ACTIVITY")).toMatch(
       /^Nouvelle sortie Randonnée : « Rando du Canigou » à Prades, .+\. Proposée par Camille\.$/,
@@ -80,11 +84,12 @@ describe("Notifications et e-mails dans la langue du membre", () => {
     expect(await notificationFor(orga.userId, "PARTICIPATION_REQUESTED")).toBe("Marc quiere unirse a «Rando du Canigou»");
   });
 
-  it("rédige les rappels en espagnol avec l'heure au format espagnol", () => {
+  it("rédige les rappels dans la langue du membre, avec l'heure à son format", () => {
     const now = new Date("2026-06-10T08:00:00Z");
     const start = new Date("2026-06-11T04:00:00Z"); // 06:00 à Paris, le lendemain
     const activity = { title: "Sortie trail", city: "Toulouse", startDate: start };
     expect(reminderMessage("DAY", activity, now, "es")).toBe("Recordatorio: «Sortie trail» mañana a las 06:00 (Toulouse).");
+    expect(reminderMessage("DAY", activity, now, "en")).toBe('Reminder: "Sortie trail" tomorrow at 06:00 (Toulouse).');
     expect(reminderMessage("DAY", activity, now)).toBe("Rappel : « Sortie trail » demain à 06h00 (Toulouse).");
   });
 
@@ -94,6 +99,11 @@ describe("Notifications et e-mails dans la langue du membre", () => {
     expect(es).toContain("Bienvenido/a, Lucía 👋");
     expect(es).toContain("Descubrir las actividades");
     expect(es).not.toContain("Découvrir les activités");
+
+    const en = resetPasswordEmailTemplate("Emma", "https://exemple.test/reset", brand, "en");
+    expect(en).toContain('<html lang="en">');
+    expect(en).toContain("Choose a new password");
+    expect(en).toContain("Hi Emma, you asked to reset the password");
 
     const fr = resetPasswordEmailTemplate("Paul", "https://exemple.test/reset", brand);
     expect(fr).toContain('<html lang="fr">');

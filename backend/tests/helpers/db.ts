@@ -3,6 +3,7 @@ import { eq, sql } from "drizzle-orm";
 import { users, sports, territories, userTerritories } from "../../src/db/schema.js";
 import { signToken } from "../../src/utils/jwt.js";
 import { TerritoryService } from "../../src/services/territory.services.js";
+import type { Language } from "../../src/utils/languages.js";
 
 export const testDb = drizzle(process.env.DATABASE_URL!);
 
@@ -38,7 +39,7 @@ export async function createUser(overrides: {
   /** false : adresse email non confirmée (vérifiée par défaut). */
   emailVerified?: boolean;
   /** Langue de l'interface (français par défaut). */
-  language?: "fr" | "es";
+  language?: Language;
 } = {}): Promise<{ userId: string; token: string }> {
   userCounter++;
   const [user] = await testDb

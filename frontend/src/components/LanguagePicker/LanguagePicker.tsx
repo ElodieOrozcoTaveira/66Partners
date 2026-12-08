@@ -5,6 +5,23 @@ import "./LanguagePicker.scss";
 
 /** Drapeaux dessinés (les émojis drapeaux ne s'affichent pas sous Windows). */
 function Flag({ code }: { code: Language }) {
+  if (code === "en") {
+    // Union Jack simplifié (lisible à 22 px).
+    return (
+      <svg viewBox="0 0 60 40" aria-hidden="true">
+        <clipPath id="flag-en-clip">
+          <rect width="60" height="40" />
+        </clipPath>
+        <g clipPath="url(#flag-en-clip)">
+          <rect width="60" height="40" fill="#012169" />
+          <path d="M0 0 60 40M60 0 0 40" stroke="#FFFFFF" strokeWidth="8" />
+          <path d="M0 0 60 40M60 0 0 40" stroke="#C8102E" strokeWidth="3" />
+          <path d="M30 0v40M0 20h60" stroke="#FFFFFF" strokeWidth="12" />
+          <path d="M30 0v40M0 20h60" stroke="#C8102E" strokeWidth="7" />
+        </g>
+      </svg>
+    );
+  }
   if (code === "es") {
     return (
       <svg viewBox="0 0 30 20" aria-hidden="true">
