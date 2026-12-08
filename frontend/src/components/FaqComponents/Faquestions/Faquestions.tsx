@@ -32,7 +32,7 @@ export default function Faquestions() {
     {
       id: 4,
       icone: HandCoins,
-      question: "Est ce que l'application est gratuite ?",
+      question: "Est-ce que l'application est gratuite ?",
       reponse:
         "Oui, l'inscription et la plupart des fonctionnalités sont gratuites. Certaines fonctionnalités premium seront proposées prochainement.",
     },
@@ -53,9 +53,9 @@ export default function Faquestions() {
     {
       id: 7,
       icone: Star,
-      question: "Puis-je organier ma propre activité ?",
+      question: "Puis-je organiser ma propre activité ?",
       reponse:
-        "Oui! Clique sur 'Créer une activité' depuis ton espace et renseigne les informations necessaires. Les autres membres de la plateforme pourront ensuite la rejoindre.",
+        "Oui ! Clique sur 'Créer une activité' depuis ton espace et renseigne les informations nécessaires. Les autres membres de la plateforme pourront ensuite la rejoindre.",
     },
     {
       id: 8,
