@@ -1,18 +1,21 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
+import en from "./en.json";
 import es from "./es.json";
 
 /**
  * Traductions de l'interface.
  *
  * Le texte français sert de clé : `t("Créer mon compte")` affiche le texte
- * tel quel en français, et sa traduction si elle existe dans `es.json`. Un
+ * tel quel en français, et sa traduction si elle existe dans `es.json` /
+ * `en.json`. Un
  * texte pas encore traduit reste donc en français (jamais vide), ce qui
  * permet de traduire le site page par page. Variables : `{{brand}}`, etc.
  */
 export const LANGUAGES = [
   { code: "fr", label: "Français" },
   { code: "es", label: "Español" },
+  { code: "en", label: "English" },
 ] as const;
 
 export type Language = (typeof LANGUAGES)[number]["code"];
@@ -35,7 +38,7 @@ function initialLanguage(): Language {
 }
 
 void i18n.use(initReactI18next).init({
-  resources: { es: { translation: es } },
+  resources: { es: { translation: es }, en: { translation: en } },
   lng: initialLanguage(),
   fallbackLng: false,
   // Clés = phrases françaises : pas de séparateurs (« . » et « : » y sont courants).
@@ -63,9 +66,11 @@ export function currentLanguage(): Language {
   return isLanguage(i18n.language) ? i18n.language : "fr";
 }
 
+const LOCALES: Record<Language, string> = { fr: "fr-FR", es: "es-ES", en: "en-GB" };
+
 /** Locale Intl de la langue actuelle (dates, heures, nombres). */
 export function currentLocale(): string {
-  return currentLanguage() === "es" ? "es-ES" : "fr-FR";
+  return LOCALES[currentLanguage()];
 }
 
 export default i18n;

@@ -3,7 +3,7 @@ import { and, eq, gt, inArray, lte } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { activities, activityReminders, participations } from "../db/schema.js";
 import { localeOf, tr } from "../utils/i18n.js";
-import type { Language } from "../utils/languages.js";
+import { LANGUAGES, type Language } from "../utils/languages.js";
 import { NotificationService } from "./notification.services.js";
 
 const db = drizzle(process.env.DATABASE_URL!);
@@ -31,17 +31,21 @@ const RULES: ReminderRule[] = [
 
 // Heures affichées à l'heure de France, quel que soit le fuseau du serveur.
 const TIME_ZONE = "Europe/Paris";
-const timeFormats: Record<Language, Intl.DateTimeFormat> = {
-  fr: new Intl.DateTimeFormat("fr-FR", { timeZone: TIME_ZONE, hour: "2-digit", minute: "2-digit" }),
-  es: new Intl.DateTimeFormat(localeOf("es"), { timeZone: TIME_ZONE, hour: "2-digit", minute: "2-digit" }),
-};
+const timeFormats = Object.fromEntries(
+  LANGUAGES.map((language) => [
+    language,
+    new Intl.DateTimeFormat(localeOf(language), { timeZone: TIME_ZONE, hour: "2-digit", minute: "2-digit" }),
+  ]),
+) as Record<Language, Intl.DateTimeFormat>;
 const dayKeyFormat = new Intl.DateTimeFormat("fr-CA", { timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" });
-const longDayFormats: Record<Language, Intl.DateTimeFormat> = {
-  fr: new Intl.DateTimeFormat("fr-FR", { timeZone: TIME_ZONE, weekday: "long", day: "numeric", month: "long" }),
-  es: new Intl.DateTimeFormat(localeOf("es"), { timeZone: TIME_ZONE, weekday: "long", day: "numeric", month: "long" }),
-};
+const longDayFormats = Object.fromEntries(
+  LANGUAGES.map((language) => [
+    language,
+    new Intl.DateTimeFormat(localeOf(language), { timeZone: TIME_ZONE, weekday: "long", day: "numeric", month: "long" }),
+  ]),
+) as Record<Language, Intl.DateTimeFormat>;
 
-/** 18h30 en français, 18:30 en espagnol. */
+/** 18h30 en français, 18:30 en espagnol et en anglais. */
 function formatTime(date: Date, language: Language = "fr"): string {
   const time = timeFormats[language].format(date);
   return language === "fr" ? time.replace(":", "h") : time;
