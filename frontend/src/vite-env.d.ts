@@ -28,6 +28,8 @@ interface Window {
             shape?: "rectangular" | "pill" | "circle" | "square";
             width?: number;
             text?: "signin_with" | "signup_with" | "continue_with" | "signin";
+            /** Langue du texte du bouton (ex. "fr", "es"). */
+            locale?: string;
           }
         ) => void;
       };
