@@ -129,5 +129,7 @@
   "Nouveau mot de passe": "Nueva contraseña",
   "Confirmer le mot de passe": "Confirmar la contraseña",
   "Mise à jour...": "Actualizando...",
-  "Réinitialiser le mot de passe": "Restablecer la contraseña"
+  "Réinitialiser le mot de passe": "Restablecer la contraseña",
+  "Trop de tentatives de connexion. Réessaie dans quelques minutes.": "Demasiados intentos de inicio de sesión. Inténtalo de nuevo en unos minutos.",
+  "Connexion impossible pour le moment. Vérifie ta connexion internet et réessaie.": "No se puede iniciar sesión por ahora. Comprueba tu conexión a internet e inténtalo de nuevo."
 }

@@ -5,6 +5,7 @@ import { HandMetal, X } from "lucide-react";
 import BirthDateField from "../../BirthDateField/BirthDateField";
 import TerritoryPicker, { useSignupTerritory } from "../../TerritoryPicker/TerritoryPicker";
 import PasswordInput from "../../PasswordInput/PasswordInput";
+import { isAxiosError } from "axios";
 import api from "../../../lib/axios";
 import { useAuth } from "../../../contexts/AuthContext";
 import { useGoogleAuth, useGoogleButton } from "../../../hooks/useGoogleAuth";
@@ -122,14 +123,17 @@ export default function ModaleContent({
       } else {
         setError(t("Impossible de récupérer le profil. Réessaie plus tard."));
       }
-    } catch {
-      setError(t("Email ou mot de passe incorrect."));
-      // Si échec de connexion (mot de passe erroné ou compte inexistant),
-      // basculer vers la modale d'inscription au lieu de la page — sauf si
-      // on est justement en train d'associer Google à un compte
-      // qui, lui, existe déjà : rester ici pour laisser réessayer le mot de passe.
-      if (googleAuth.state.step !== "linkPending") {
-        onSwitchToRegister();
+    } catch (err) {
+      // On reste sur la connexion pour laisser réessayer (une faute de frappe
+      // ne doit pas envoyer vers l'inscription) ; « Pas encore de compte ? »
+      // reste juste en dessous pour s'inscrire.
+      const status = isAxiosError(err) ? err.response?.status : undefined;
+      if (status === 401) {
+        setError(t("Email ou mot de passe incorrect."));
+      } else if (status === 429) {
+        setError(t("Trop de tentatives de connexion. Réessaie dans quelques minutes."));
+      } else {
+        setError(t("Connexion impossible pour le moment. Vérifie ta connexion internet et réessaie."));
       }
     } finally {
       setIsSubmitting(false);
