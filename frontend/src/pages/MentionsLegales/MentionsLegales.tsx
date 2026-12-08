@@ -1,9 +1,11 @@
 import '../../styles/legal/legal.scss';
+import LegalLanguageNotice from '../../components/LegalLanguageNotice/LegalLanguageNotice';
 
 export function MentionsLegales() {
   return (
-    <div className="legal-container">
+    <div className="legal-container" lang="fr">
       <h1 className="legal-title">Mentions légales</h1>
+      <LegalLanguageNotice />
 
       <p className="legal-intro">
         Conformément aux dispositions de la loi n°2004-575 du 21 juin 2004

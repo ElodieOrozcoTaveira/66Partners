@@ -1,4 +1,5 @@
 import '../../styles/legal/legal.scss';
+import LegalLanguageNotice from '../../components/LegalLanguageNotice/LegalLanguageNotice';
 
 // Déclinaisons territoriales couvertes par cette politique (même service,
 // même base de données, même responsable de traitement).
@@ -34,8 +35,9 @@ function Table({ head, rows }: { head: string[]; rows: string[][] }) {
 
 export function PolitiqueConfidentialite() {
   return (
-    <div className="legal-container">
+    <div className="legal-container" lang="fr">
       <h1 className="legal-title">Politique de confidentialité</h1>
+      <LegalLanguageNotice />
 
       <p className="legal-intro">
         La plateforme 66Partners et ses déclinaisons territoriales accordent

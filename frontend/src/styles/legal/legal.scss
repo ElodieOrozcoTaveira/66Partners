@@ -168,3 +168,15 @@
   font-style: italic;
   color: rgba(31, 41, 55, 0.55);
 }
+
+// Encadré « document disponible uniquement en français » (autres langues).
+.legal-language-notice {
+  margin: 0 0 1.5rem;
+  padding: 0.85rem 1rem;
+  border-left: 4px solid variables.$nuit;
+  border-radius: 8px;
+  background: rgba(31, 41, 55, 0.06);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.5;
+}

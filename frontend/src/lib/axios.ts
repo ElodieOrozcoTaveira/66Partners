@@ -1,4 +1,5 @@
 import axios from "axios";
+import i18n from "../i18n";
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "", // chaîne vide = requêtes relatives
@@ -15,12 +16,36 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+/**
+ * Le serveur répond en français : ses messages (`message`, et ceux des
+ * champs dans `errors`) sont traduits ici dans la langue de l'interface,
+ * pour tous les écrans à la fois. Un message sans traduction reste tel quel.
+ */
+function translateServerMessages(data: unknown): void {
+  if (!data || typeof data !== "object") return;
+  const body = data as { message?: unknown; errors?: unknown };
+  if (typeof body.message === "string" && body.message) {
+    body.message = i18n.t(body.message);
+  }
+  if (Array.isArray(body.errors)) {
+    for (const item of body.errors) {
+      if (item && typeof item === "object" && typeof (item as { message?: unknown }).message === "string") {
+        (item as { message: string }).message = i18n.t((item as { message: string }).message);
+      }
+    }
+  }
+}
+
 api.interceptors.response.use(
-  (res) => res,
+  (res) => {
+    translateServerMessages(res.data);
+    return res;
+  },
   (error) => {
     if (error.response?.status === 401) {
       localStorage.removeItem("token");
     }
+    translateServerMessages(error.response?.data);
     return Promise.reject(error);
   },
 );
