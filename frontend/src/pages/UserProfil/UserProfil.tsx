@@ -10,6 +10,7 @@ import { useAuth, type User } from "../../contexts/AuthContext";
 import api from "../../lib/axios";
 import ModerationCard from "../../components/Moderation/ModerationCard";
 import MemberDiscovery from "../../components/ProfilPage/MemberDiscovery/MemberDiscovery";
+import { useTranslation } from "react-i18next";
 import "../Profil/Profil.scss";
 
 // Réponse du profil PUBLIC (GET /api/users/:id) : superset local de `User`
@@ -27,6 +28,7 @@ interface UserResponse {
 }
 
 export default function UserProfil() {
+  const { t } = useTranslation();
   const { userId } = useParams<{ userId: string }>();
   const { user: currentUser } = useAuth();
   const navigate = useNavigate();
@@ -49,7 +51,7 @@ export default function UserProfil() {
       })
       .catch(() => {
         if (!mounted) return;
-        setError("Ce profil est introuvable.");
+        setError(t("Ce profil est introuvable."));
       })
       .finally(() => {
         if (mounted) setIsLoading(false);
@@ -65,13 +67,13 @@ export default function UserProfil() {
   }
 
   if (isLoading) {
-    return <p className="profil-page__state">Chargement...</p>;
+    return <p className="profil-page__state">{t("Chargement...")}</p>;
   }
 
   if (error || !profileUser) {
     return (
       <p className="profil-page__state">
-        {error ?? "Ce profil est introuvable."}
+        {error ?? t("Ce profil est introuvable.")}
       </p>
     );
   }
@@ -92,7 +94,7 @@ export default function UserProfil() {
         <Dispo userId={profileUser.id} isOwnProfile={false} />
         <MesSports userId={profileUser.id} isOwnProfile={false} />
         <ModerationCard
-          report={{ context: "PROFILE", targetId: profileUser.id, label: "Signaler ce membre" }}
+          report={{ context: "PROFILE", targetId: profileUser.id, label: t("Signaler ce membre") }}
           block={{ userId: profileUser.id, pseudo: profileUser.pseudo }}
           onBlocked={() => navigate("/dashboard", { replace: true })}
         />

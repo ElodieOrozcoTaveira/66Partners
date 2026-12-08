@@ -1,5 +1,6 @@
 import { CalendarDays, Flame, MapPin, UserRound } from "lucide-react";
 import { formatMonthYear } from "../../../lib/dateFormat";
+import { useTranslation } from "react-i18next";
 import './Apropos.scss';
 
 interface AproposProfileTerritory {
@@ -25,6 +26,7 @@ export default function AproposProfile({
     isOwnProfile = true,
     territory,
 }: AproposProfileProps) {
+  const { t } = useTranslation();
     const lines = [
         { key: "headline", icon: Flame, label: "Présentation", text: headline },
     ].filter((line) => line.text);
@@ -33,7 +35,7 @@ export default function AproposProfile({
         <section className="container-aproposProfile" aria-labelledby="apropos-titre">
             <h2 id="apropos-titre" className="container-aproposProfile__title">
                 <UserRound size={18} strokeWidth={2.2} />
-                À propos
+                {t("À propos")}
             </h2>
 
             {lines.length > 0 ? (
@@ -44,7 +46,7 @@ export default function AproposProfile({
                                 <Icon size={17} strokeWidth={2.2} />
                             </span>
                             <span className="container-aproposProfile__body">
-                                <span className="container-aproposProfile__label">{label}</span>
+                                <span className="container-aproposProfile__label">{t(label)}</span>
                                 <span className="container-aproposProfile__text">{text}</span>
                             </span>
                         </li>
@@ -53,8 +55,8 @@ export default function AproposProfile({
             ) : (
                 <p className="container-aproposProfile__empty">
                     {isOwnProfile
-                        ? "Présente-toi en quelques mots depuis « Modifier le profil »."
-                        : "Aucune information renseignée pour l'instant."}
+                        ? t("Présente-toi en quelques mots depuis « Modifier le profil ».")
+                        : t("Aucune information renseignée pour l'instant.")}
                 </p>
             )}
 
@@ -63,7 +65,7 @@ export default function AproposProfile({
                     {createdAt && (
                         <span className="container-aproposProfile__chip">
                             <CalendarDays size={15} strokeWidth={2.2} />
-                            Membre depuis {formatMonthYear(new Date(createdAt)).toLowerCase()}
+                            {t("Membre depuis")} {formatMonthYear(new Date(createdAt)).toLowerCase()}
                         </span>
                     )}
                     {territory && (

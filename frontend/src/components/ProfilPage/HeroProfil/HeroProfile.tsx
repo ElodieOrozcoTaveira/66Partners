@@ -10,6 +10,7 @@ import { useTerritoryAvatar } from "../../../hooks/useTerritoryAvatar";
 import ModaleEditProfil from "../ModaleEditProfil/ModaleEditProfil";
 import { toast } from "../../../lib/toast";
 
+import { useTranslation } from "react-i18next";
 interface HeroProfileProps {
   user: Pick<User, "avatar" | "pseudo" | "coverPhoto"> | null;
   isOwnProfile?: boolean;
@@ -44,6 +45,7 @@ const CROP_CONFIG: Record<
 };
 
 export default function HeroProfile({ user, isOwnProfile = true, territoryCode }: HeroProfileProps) {
+  const { t } = useTranslation();
   const { asset } = useBranding();
   const { territories } = useTerritory();
   const territoryAvatar = useTerritoryAvatar();
@@ -102,7 +104,7 @@ export default function HeroProfile({ user, isOwnProfile = true, territoryCode }
         `Impossible d'envoyer la photo (${target})`,
         error instanceof Error ? error.message : "Erreur inconnue",
       );
-      toast.error("La photo n'a pas pu être envoyée.");
+      toast.error(t("La photo n'a pas pu être envoyée."));
     } finally {
       setIsUploading(null);
     }
@@ -129,7 +131,7 @@ export default function HeroProfile({ user, isOwnProfile = true, territoryCode }
               className="hero-profile__coverEdit"
               onClick={() => coverInputRef.current?.click()}
               disabled={isUploading !== null}
-              aria-label="Modifier la photo de couverture"
+              aria-label={t("Modifier la photo de couverture")}
             >
               <Camera size={15} strokeWidth={2.2} />
             </button>
@@ -149,8 +151,8 @@ export default function HeroProfile({ user, isOwnProfile = true, territoryCode }
           type="button"
           className="hero-profile__edit"
           onClick={() => setIsEditOpen(true)}
-          aria-label="Modifier le profil"
-          title="Modifier le profil"
+          aria-label={t("Modifier le profil")}
+          title={t("Modifier le profil")}
         >
           <Pencil size={14} strokeWidth={2.4} />
         </button>
@@ -159,7 +161,7 @@ export default function HeroProfile({ user, isOwnProfile = true, territoryCode }
       <div className="hero-profile__avatar-wrap">
         <img
           src={avatarSrc}
-          alt={user ? `Photo de profil de ${user.pseudo}` : "Photo de profil"}
+          alt={user ? t("Photo de profil de {{name}}", { name: user.pseudo }) : t("Photo de profil")}
           className="hero-profile__img"
         />
         {isOwnProfile && (
@@ -169,7 +171,7 @@ export default function HeroProfile({ user, isOwnProfile = true, territoryCode }
               className="hero-profile__avatarEdit"
               onClick={() => avatarInputRef.current?.click()}
               disabled={isUploading !== null}
-              aria-label="Modifier la photo de profil"
+              aria-label={t("Modifier la photo de profil")}
             >
               <Camera size={14} strokeWidth={2.2} />
             </button>
@@ -204,7 +206,7 @@ export default function HeroProfile({ user, isOwnProfile = true, territoryCode }
         aspect={CROP_CONFIG[pendingCrop.target].aspect}
         cropShape={CROP_CONFIG[pendingCrop.target].cropShape}
         outputSize={CROP_CONFIG[pendingCrop.target].outputSize}
-        title={CROP_CONFIG[pendingCrop.target].title}
+        title={t(CROP_CONFIG[pendingCrop.target].title)}
         isSaving={isUploading !== null}
         onCancel={closeCropModal}
         onValidate={handleCropValidate}

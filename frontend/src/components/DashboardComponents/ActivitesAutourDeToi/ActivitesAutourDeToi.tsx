@@ -4,6 +4,7 @@ import { ArrowRight, CalendarX } from "lucide-react";
 import { useAuth } from "../../../contexts/AuthContext";
 import ActivityCard, { type ActivityCardData } from "../../ActivityCard/ActivityCard";
 import type { Coordinates } from "../../../lib/geo";
+import { useTranslation } from "react-i18next";
 import "./ActivitesAutourDeToi.scss";
 
 // Les prochaines à venir (comme l'accueil de l'app mobile).
@@ -27,6 +28,7 @@ interface ActivitesAutourDeToiProps {
 
 /** « À venir autour de toi » : carrousel de cartes, sans les sorties déjà miennes. */
 export default function ActivitesAutourDeToi({ activities, myActivities, isLoading, from }: ActivitesAutourDeToiProps) {
+  const { t } = useTranslation();
   const { user } = useAuth();
 
   const joinedIds = useMemo(() => new Set(myActivities.map((activity) => activity.id)), [myActivities]);
@@ -44,9 +46,9 @@ export default function ActivitesAutourDeToi({ activities, myActivities, isLoadi
   return (
     <section className="dash-section" aria-labelledby="dash-autour">
       <div className="dash-section__head">
-        <h2 id="dash-autour" className="dash-section__title">À venir autour de toi</h2>
+        <h2 id="dash-autour" className="dash-section__title">{t("À venir autour de toi")}</h2>
         <NavLink to="/explorer" className="dash-section__link">
-          Voir tout <ArrowRight size={15} />
+          {t("Voir tout")} <ArrowRight size={15} />
         </NavLink>
       </div>
 
@@ -61,10 +63,10 @@ export default function ActivitesAutourDeToi({ activities, myActivities, isLoadi
           <span className="dash-empty__icon">
             <CalendarX size={24} />
           </span>
-          <h3>Aucune activité à venir</h3>
-          <p>Lance la première sortie de ton territoire : d'autres sportifs pourront te rejoindre.</p>
+          <h3>{t("Aucune activité à venir")}</h3>
+          <p>{t("Lance la première sortie de ton territoire : d'autres sportifs pourront te rejoindre.")}</p>
           <NavLink to="/mesactivités/nouvelle" className="btn btn--primary">
-            Créer une activité
+            {t("Créer une activité")}
           </NavLink>
         </div>
       ) : (

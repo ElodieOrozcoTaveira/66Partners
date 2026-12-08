@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import Cropper, { type Area, type Point } from "react-easy-crop";
 import { X, ZoomIn, ZoomOut } from "lucide-react";
 import { getCroppedImageBlob } from "./cropImage";
+import { useTranslation } from "react-i18next";
 import "./ImageCropModal.scss";
 
 interface ImageCropModalProps {
@@ -26,6 +27,7 @@ export default function ImageCropModal({
   onCancel,
   onValidate,
 }: ImageCropModalProps) {
+  const { t } = useTranslation();
   const [crop, setCrop] = useState<Point>({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
@@ -47,7 +49,7 @@ export default function ImageCropModal({
           type="button"
           className="image-crop-content__close"
           onClick={onCancel}
-          aria-label="Annuler"
+          aria-label={t("Annuler")}
           disabled={isSaving}
         >
           <X size={20} />
@@ -78,7 +80,7 @@ export default function ImageCropModal({
             step={0.01}
             value={zoom}
             onChange={(event) => setZoom(Number(event.target.value))}
-            aria-label="Zoom"
+            aria-label={t("Zoom")}
           />
           <ZoomIn size={16} />
         </div>
@@ -90,7 +92,7 @@ export default function ImageCropModal({
             onClick={onCancel}
             disabled={isSaving}
           >
-            Annuler
+            {t("Annuler")}
           </button>
           <button
             type="button"
@@ -98,7 +100,7 @@ export default function ImageCropModal({
             onClick={handleValidate}
             disabled={isSaving || !croppedAreaPixels}
           >
-            {isSaving ? "Enregistrement..." : "Valider"}
+            {isSaving ? t("Enregistrement...") : t("Valider")}
           </button>
         </div>
       </div>

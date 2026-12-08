@@ -5,10 +5,16 @@ import { isAxiosError } from "axios";
 import { deleteMyAccount } from "../../../api/accountDeletion";
 import { useAuth } from "../../../contexts/AuthContext";
 import ConfirmDialog from "../../ConfirmDialog/ConfirmDialog";
+import LanguagePicker from "../../LanguagePicker/LanguagePicker";
+import api from "../../../lib/axios";
+import { toast } from "../../../lib/toast";
+import i18n from "../../../i18n";
+import { useTranslation } from "react-i18next";
 import "./CompteDanger.scss";
 
 export default function CompteDanger() {
-  const { logout } = useAuth();
+  const { t } = useTranslation();
+  const { logout, refreshUser } = useAuth();
   const navigate = useNavigate();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -24,22 +30,39 @@ export default function CompteDanger() {
     } catch (err) {
       const message =
         isAxiosError<{ message?: string }>(err) && err.response?.data?.message
-          ? err.response.data.message
-          : "Impossible de supprimer le compte pour le moment. Réessaie plus tard.";
+          ? t(err.response.data.message)
+          : t("Impossible de supprimer le compte pour le moment. Réessaie plus tard.");
       setError(message);
       setIsSubmitting(false);
     }
   }
 
+  // La langue s'applique tout de suite ; on l'enregistre sur le compte pour
+  // la retrouver sur les autres appareils.
+  async function saveLanguage(language: string) {
+    try {
+      await api.patch("/api/users/me", { language });
+      await refreshUser();
+    } catch {
+      toast.error(i18n.t("Impossible d'enregistrer la langue sur ton compte pour le moment."));
+    }
+  }
+
   return (
     <div className="container-compteDanger">
-      <h2>Compte</h2>
+      <h2>{t("Compte")}</h2>
+      <div className="compteDanger-card compteDanger-card--neutral">
+        <LanguagePicker
+          id="profile-language"
+          label={t("Langue de l'interface")}
+          onChange={(language) => void saveLanguage(language)}
+        />
+      </div>
       <div className="compteDanger-card">
         <div className="compteDanger-card__text">
-          <h3>Supprimer mon compte</h3>
+          <h3>{t("Supprimer mon compte")}</h3>
           <p>
-            Cette action est irréversible. Ton compte et tes données personnelles seront
-            définitivement supprimés.
+            {t("Cette action est irréversible. Ton compte et tes données personnelles seront définitivement supprimés.")}
           </p>
         </div>
         <button
@@ -48,14 +71,14 @@ export default function CompteDanger() {
           onClick={() => setIsDialogOpen(true)}
         >
           <Trash2 size={16} strokeWidth={2.2} />
-          Supprimer mon compte
+          {t("Supprimer mon compte")}
         </button>
       </div>
 
       <ConfirmDialog
         isOpen={isDialogOpen}
-        title="Supprimer définitivement ton compte ?"
-        description="Cette action est irréversible. Ton compte et les données personnelles associées seront supprimés. Les activités que tu as créées resteront visibles pour les autres participants, sans toi comme organisateur."
+        title={t("Supprimer définitivement ton compte ?")}
+        description={t("Cette action est irréversible. Ton compte et les données personnelles associées seront supprimés. Les activités que tu as créées resteront visibles pour les autres participants, sans toi comme organisateur.")}
         isSubmitting={isSubmitting}
         errorMessage={error}
         onConfirm={handleConfirmDelete}

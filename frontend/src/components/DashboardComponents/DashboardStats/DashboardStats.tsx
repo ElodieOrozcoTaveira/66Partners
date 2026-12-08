@@ -1,6 +1,8 @@
+import { currentLocale } from "../../../i18n";
 import { useEffect, useState, type ReactNode } from "react";
 import { CalendarDays, Flame, Trophy, Users } from "lucide-react";
 import { useAuth } from "../../../contexts/AuthContext";
+import { useTranslation } from "react-i18next";
 import "./DashboardStats.scss";
 
 interface Activity {
@@ -34,6 +36,7 @@ export default function DashboardStats({
   myActivities,
   isLoading: loading,
 }: DashboardStatsProps) {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [joinedThisMonth, setJoinedThisMonth] = useState(0);
   const [rencontresThisMonth, setRencontresThisMonth] = useState(0);
@@ -73,7 +76,7 @@ export default function DashboardStats({
       if (date >= weekAgo && date <= now) activeDays.add(dayKey(date));
     });
     setActiveDaysThisWeek(activeDays.size);
-    const formatter = new Intl.DateTimeFormat("fr-FR", { weekday: "narrow" });
+    const formatter = new Intl.DateTimeFormat(currentLocale(), { weekday: "narrow" });
     setWeekDays(
       Array.from({ length: 7 }, (_, index) => {
         const day = new Date(weekAgo);
@@ -91,37 +94,37 @@ export default function DashboardStats({
   }
 
   const value = (n: number) => (loading ? "…" : n);
-  const monthName = new Intl.DateTimeFormat("fr-FR", { month: "long" }).format(new Date());
+  const monthName = new Intl.DateTimeFormat(currentLocale(), { month: "long" }).format(new Date());
 
   return (
-    <section className="dash-stats" aria-label="Mon activité">
+    <section className="dash-stats" aria-label={t("Mon activité")}>
       <StatCard
         tone="brand"
         icon={<CalendarDays size={20} strokeWidth={2.2} />}
         value={value(joinedThisMonth)}
-        label={joinedThisMonth > 1 ? "Activités rejointes" : "Activité rejointe"}
-        sub={`En ${monthName}`}
+        label={joinedThisMonth > 1 ? t("Activités rejointes", { count: joinedThisMonth }) : t("Activité rejointe", { count: joinedThisMonth })}
+        sub={t("En {{month}}", { month: monthName })}
       />
       <StatCard
         tone="accent"
         icon={<Users size={20} strokeWidth={2.2} />}
         value={value(rencontresThisMonth)}
-        label={rencontresThisMonth > 1 ? "Rencontres" : "Rencontre"}
-        sub="Sportifs à tes sorties"
+        label={rencontresThisMonth > 1 ? t("Rencontres", { count: rencontresThisMonth }) : t("Rencontre", { count: rencontresThisMonth })}
+        sub={t("Sportifs à tes sorties")}
       />
       <StatCard
         tone="violet"
         icon={<Trophy size={20} strokeWidth={2.2} />}
         value={value(organizedThisMonth)}
-        label={organizedThisMonth > 1 ? "Activités organisées" : "Activité organisée"}
-        sub={`En ${monthName}`}
+        label={organizedThisMonth > 1 ? t("Activités organisées", { count: organizedThisMonth }) : t("Activité organisée", { count: organizedThisMonth })}
+        sub={t("En {{month}}", { month: monthName })}
       />
       <StatCard
         tone="green"
         icon={<Flame size={20} strokeWidth={2.2} />}
         value={value(activeDaysThisWeek)}
-        label={activeDaysThisWeek > 1 ? "Jours actifs" : "Jour actif"}
-        sub="Sur 7 jours"
+        label={activeDaysThisWeek > 1 ? t("Jours actifs", { count: activeDaysThisWeek }) : t("Jour actif", { count: activeDaysThisWeek })}
+        sub={t("Sur 7 jours")}
       >
         <div className="dash-stats__week" aria-hidden="true">
           {weekDays.map((day, index) => (

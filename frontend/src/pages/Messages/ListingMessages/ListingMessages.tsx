@@ -6,6 +6,7 @@ import { useNotifications } from "../../../contexts/NotificationsContext";
 import { useTerritory } from "../../../contexts/TerritoryContext";
 import { getIconColor, getSportVisual } from "../../../lib/sportVisuals";
 import { formatMonth, formatTime } from "../../../lib/dateFormat";
+import { useTranslation } from "react-i18next";
 import "./ListingMessages.scss";
 
 interface LastMessage {
@@ -54,6 +55,7 @@ function formatRelativeDay(dateInput: string): string {
 }
 
 export default function ListingMessages({ search }: ListingMessagesProps) {
+  const { t } = useTranslation();
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const { notifications } = useNotifications();
@@ -94,15 +96,15 @@ export default function ListingMessages({ search }: ListingMessagesProps) {
 
   return (
     <div className="container-listingmessages">
-      <h2 className="container-listingmessages__h2">Discussions par activité</h2>
+      <h2 className="container-listingmessages__h2">{t("Discussions par activité")}</h2>
 
       {isLoading ? (
-        <p className="container-listingmessages__empty">Chargement...</p>
+        <p className="container-listingmessages__empty">{t("Chargement...")}</p>
       ) : filtered.length === 0 ? (
         <p className="container-listingmessages__empty">
           {conversations.length === 0
-            ? "Rejoins ou organise une activité pour démarrer une discussion."
-            : "Aucune discussion ne correspond à ta recherche."}
+            ? t("Rejoins ou organise une activité pour démarrer une discussion.")
+            : t("Aucune discussion ne correspond à ta recherche.")}
         </p>
       ) : (
         <div className="container-listingmessages__list">
@@ -137,8 +139,8 @@ export default function ListingMessages({ search }: ListingMessagesProps) {
                   </h3>
                   <p className="listingmessages-item__meta">
                     {conversation.isCarpool
-                      ? `🚗 Covoiturage avec ${conversation.carpoolWithPseudo ?? "un participant"}`
-                      : `${conversation.participantsCount} participants`}
+                      ? `🚗 ${t("Covoiturage avec {{name}}", { name: conversation.carpoolWithPseudo ?? t("un participant") })}`
+                      : (conversation.participantsCount > 1 ? t("{{count}} participants", { count: conversation.participantsCount }) : t("{{count}} participant", { count: conversation.participantsCount }))}
                   </p>
                   {conversation.lastMessage ? (
                     <p
@@ -150,7 +152,7 @@ export default function ListingMessages({ search }: ListingMessagesProps) {
                     </p>
                   ) : (
                     <p className="listingmessages-item__preview listingmessages-item__preview--empty">
-                      Aucun message pour l'instant
+                      {t("Aucun message pour l'instant")}
                     </p>
                   )}
                 </div>

@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { MapPin } from "lucide-react";
 import type { User } from "../../../contexts/AuthContext";
 import ModaleEditProfil from "../ModaleEditProfil/ModaleEditProfil";
+import { useTranslation } from "react-i18next";
 import "./TopProfil.scss";
 
 interface TopProfileProps {
@@ -13,6 +14,7 @@ interface TopProfileProps {
 
 /** Nom et ville (sur son propre profil, lien « Ajoute ta ville » si vide). */
 export default function TopProfile({ user, isOwnProfile = true, badges }: TopProfileProps) {
+  const { t } = useTranslation();
   const [isEditOpen, setIsEditOpen] = useState(false);
   const city = user?.city?.trim();
 
@@ -34,7 +36,7 @@ export default function TopProfile({ user, isOwnProfile = true, badges }: TopPro
               onClick={() => setIsEditOpen(true)}
             >
               <MapPin size={15} strokeWidth={2.4} />
-              Ajoute ta ville
+              {t("Ajoute ta ville")}
             </button>
           ) : null}
           {badges}

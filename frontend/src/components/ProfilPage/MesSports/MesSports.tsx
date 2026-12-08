@@ -4,6 +4,7 @@ import { Heart, Plus, Settings2, X } from "lucide-react";
 import api from "../../../lib/axios";
 import { getIconColor, getSportVisual } from "../../../lib/sportVisuals";
 import { getSportPhoto } from "../../../lib/sportPhotos";
+import { useTranslation } from "react-i18next";
 import "./MesSports.scss";
 
 interface Sport {
@@ -27,6 +28,7 @@ interface MesSportsProps {
 }
 
 export default function MesSports({ userId, isOwnProfile = true }: MesSportsProps) {
+  const { t } = useTranslation();
     const [favoriteSports, setFavoriteSports] = useState<Sport[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
@@ -97,12 +99,11 @@ export default function MesSports({ userId, isOwnProfile = true }: MesSportsProp
                     </span>
                     <div>
                         <h2 id="mes-sports-titre" className="container-mesSports__h2">
-                            {isOwnProfile ? "Mes sports" : "Ses sports"}
+                            {isOwnProfile ? t("Mes sports") : t("Ses sports")}
                         </h2>
                         {!isLoading && favoriteSports.length > 0 ? (
                             <p className="container-mesSports__count">
-                                {favoriteSports.length} sport{favoriteSports.length > 1 ? "s" : ""} favori
-                                {favoriteSports.length > 1 ? "s" : ""}
+                                {(favoriteSports.length > 1 ? t("{{count}} sports favoris", { count: favoriteSports.length }) : t("{{count}} sport favori", { count: favoriteSports.length }))}
                             </p>
                         ) : null}
                     </div>
@@ -110,7 +111,7 @@ export default function MesSports({ userId, isOwnProfile = true }: MesSportsProp
                 {isOwnProfile && favoriteSports.length > 0 && (
                     <NavLink to="/sports" className="container-mesSports__manage">
                         <Settings2 size={15} strokeWidth={2.2} />
-                        Gérer
+                        {t("Gérer")}
                     </NavLink>
                 )}
             </div>
@@ -125,15 +126,14 @@ export default function MesSports({ userId, isOwnProfile = true }: MesSportsProp
                 isOwnProfile ? (
                     <div className="container-mesSports__empty">
                         <p>
-                            Ajoute tes sports favoris : on te montrera les sorties qui te correspondent
-                            et les autres sportifs sauront ce que tu pratiques.
+                            {t("Ajoute tes sports favoris : on te montrera les sorties qui te correspondent et les autres sportifs sauront ce que tu pratiques.")}
                         </p>
                         <NavLink to="/sports" className="btn btn--primary">
-                            <Plus size={17} /> Ajouter mes sports
+                            <Plus size={17} /> {t("Ajouter mes sports")}
                         </NavLink>
                     </div>
                 ) : (
-                    <p className="container-mesSports__none">Aucun sport favori pour le moment.</p>
+                    <p className="container-mesSports__none">{t("Aucun sport favori pour le moment.")}</p>
                 )
             ) : (
                 <div className="container-mesSports__grid">
@@ -141,21 +141,21 @@ export default function MesSports({ userId, isOwnProfile = true }: MesSportsProp
                         const { icon: Icon, color } = getSportVisual(sport.name);
                         return (
                             <div key={sport.id} className="mesSports-tile">
-                                <NavLink to="/sports" className="mesSports-tile__link" aria-label={sport.name}>
+                                <NavLink to="/sports" className="mesSports-tile__link" aria-label={t(sport.name)}>
                                     <img src={getSportPhoto(sport.name)} alt="" loading="lazy" />
                                     <span className="mesSports-tile__shade" />
                                     <span className="mesSports-tile__badge" style={{ backgroundColor: color }}>
                                         <Icon size={16} color={getIconColor(color)} strokeWidth={2.2} />
                                     </span>
-                                    <span className="mesSports-tile__name">{sport.name}</span>
+                                    <span className="mesSports-tile__name">{t(sport.name)}</span>
                                 </NavLink>
                                 {isOwnProfile && (
                                     <button
                                         type="button"
                                         className="mesSports-tile__remove"
                                         onClick={() => handleRemove(sport.id)}
-                                        aria-label={`Retirer ${sport.name} des favoris`}
-                                        title="Retirer des favoris"
+                                        aria-label={t("Retirer {{sport}} des favoris", { sport: t(sport.name) })}
+                                        title={t("Retirer des favoris")}
                                     >
                                         <X size={13} strokeWidth={2.6} />
                                     </button>
@@ -169,7 +169,7 @@ export default function MesSports({ userId, isOwnProfile = true }: MesSportsProp
                             <span className="mesSports-tile__plus">
                                 <Plus size={17} strokeWidth={2.4} />
                             </span>
-                            <span>Ajouter</span>
+                            <span>{t("Ajouter")}</span>
                         </NavLink>
                     )}
                 </div>

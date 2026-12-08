@@ -14,6 +14,7 @@ import BlockDialog from "../../../components/Moderation/BlockDialog";
 import type { ReportTarget } from "../../../api/moderation";
 import { useBranding, useTerritory } from "../../../contexts/TerritoryContext";
 
+import { useTranslation } from "react-i18next";
 interface MessageItem {
   id: string;
   contenu: string | null;
@@ -29,6 +30,7 @@ interface ActivityInfo {
 }
 
 export default function PrivateMessage() {
+  const { t } = useTranslation();
   const { asset } = useBranding();
   const { activityId } = useParams<{ activityId: string }>();
   const [searchParams] = useSearchParams();
@@ -164,26 +166,26 @@ export default function PrivateMessage() {
         <NavLink
           to="/messages"
           className="privatemessage-page__back"
-          aria-label="Retour aux messages"
+          aria-label={t("Retour aux messages")}
         >
           <ArrowLeft size={18} strokeWidth={2.2} />
         </NavLink>
         <h1 className="privatemessage-page__title">
-          {carpoolParticipantId && "🚗 Covoiturage — "}
-          {activity?.title ?? "Discussion"}
+          {carpoolParticipantId && `🚗 ${t("Covoiturage")} — `}
+          {activity?.title ?? t("Discussion")}
         </h1>
       </header>
 
       <div className="privatemessage-page__body">
         {isLoading ? (
-          <p className="privatemessage-page__empty">Chargement...</p>
+          <p className="privatemessage-page__empty">{t("Chargement...")}</p>
         ) : notFound ? (
           <p className="privatemessage-page__empty">
-            Cette conversation n'est pas (encore) disponible.
+            {t("Cette conversation n'est pas (encore) disponible.")}
           </p>
         ) : messages.length === 0 ? (
           <p className="privatemessage-page__empty">
-            Aucun message pour l'instant. Lance la discussion !
+            {t("Aucun message pour l'instant. Lance la discussion !")}
           </p>
         ) : (
           messages.map((message) => {
@@ -225,8 +227,8 @@ export default function PrivateMessage() {
                     onClick={() =>
                       setModeration({ messageId: message.id, userId: message.usersId, pseudo: message.authorPseudo })
                     }
-                    aria-label={`Signaler ce message ou bloquer ${message.authorPseudo}`}
-                    title="Signaler ou bloquer"
+                    aria-label={t("Signaler ce message ou bloquer {{name}}", { name: message.authorPseudo })}
+                    title={t("Signaler ou bloquer")}
                   >
                     <Flag size={13} strokeWidth={2.2} />
                   </button>
@@ -242,7 +244,7 @@ export default function PrivateMessage() {
       {moderation && (
         <div className="confirm-dialog-overlay" onClick={() => setModeration(null)}>
           <div className="confirm-dialog" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-            <h3 className="confirm-dialog__title">Message de {moderation.pseudo}</h3>
+            <h3 className="confirm-dialog__title">{t("Message de")} {moderation.pseudo}</h3>
             <div className="confirm-dialog__actions moderation-choice">
               <button
                 type="button"
@@ -252,7 +254,7 @@ export default function PrivateMessage() {
                   setModeration(null);
                 }}
               >
-                Signaler ce message
+                {t("Signaler ce message")}
               </button>
               <button
                 type="button"
@@ -262,7 +264,7 @@ export default function PrivateMessage() {
                   setModeration(null);
                 }}
               >
-                Bloquer {moderation.pseudo}
+                {t("Bloquer")} {moderation.pseudo}
               </button>
             </div>
           </div>
@@ -285,13 +287,13 @@ export default function PrivateMessage() {
           type="text"
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
-          placeholder="Écrire un message..."
+          placeholder={t("Écrire un message...")}
           disabled={!conversationId || isSending}
         />
         <button
           type="submit"
           disabled={!draft.trim() || !conversationId || isSending}
-          aria-label="Envoyer"
+          aria-label={t("Envoyer")}
         >
           <Send size={18} strokeWidth={2.2} />
         </button>

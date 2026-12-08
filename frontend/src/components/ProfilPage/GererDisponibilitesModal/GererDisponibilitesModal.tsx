@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import { isAxiosError } from "axios";
 import api from "../../../lib/axios";
 import { WEEKDAYS, weekdayLabel, type Weekday } from "../../../lib/weekdayLabels";
+import { useTranslation } from "react-i18next";
 import "./GererDisponibilitesModal.scss";
 
 export interface AvailabilitySlot {
@@ -26,6 +27,7 @@ export default function GererDisponibilitesModal({
   slots,
   onChange,
 }: GererDisponibilitesModalProps) {
+  const { t } = useTranslation();
   const [weekday, setWeekday] = useState<Weekday>("MONDAY");
   const [startTime, setStartTime] = useState("18:00");
   const [endTime, setEndTime] = useState("20:00");
@@ -66,8 +68,8 @@ export default function GererDisponibilitesModal({
     } catch (err) {
       const message =
         isAxiosError<{ message?: string }>(err) && err.response?.data?.message
-          ? err.response.data.message
-          : "Impossible d'ajouter ce créneau.";
+          ? t(err.response.data.message)
+          : t("Impossible d'ajouter ce créneau.");
       setError(message);
     } finally {
       setIsSubmitting(false);
@@ -101,16 +103,16 @@ export default function GererDisponibilitesModal({
           type="button"
           className="modale-dispo-content__close"
           onClick={onClose}
-          aria-label="Fermer"
+          aria-label={t("Fermer")}
         >
           <X size={20} />
         </button>
 
         <div className="container-gererDispo">
-          <h3 className="container-gererDispo__h3">Mes disponibilités</h3>
+          <h3 className="container-gererDispo__h3">{t("Mes disponibilités")}</h3>
 
           {slots.length === 0 ? (
-            <p className="container-gererDispo__empty">Aucun créneau pour l'instant.</p>
+            <p className="container-gererDispo__empty">{t("Aucun créneau pour l'instant.")}</p>
           ) : (
             <ul className="container-gererDispo__list">
               {slots.map((slot) => (
@@ -122,7 +124,7 @@ export default function GererDisponibilitesModal({
                     type="button"
                     onClick={() => handleRemove(slot.id)}
                     disabled={removingId === slot.id}
-                    aria-label={`Supprimer le créneau du ${weekdayLabel(slot.weekday)}`}
+                    aria-label={t("Supprimer le créneau du {{day}}", { day: weekdayLabel(slot.weekday) })}
                   >
                     <X size={14} strokeWidth={2.4} />
                   </button>
@@ -132,7 +134,7 @@ export default function GererDisponibilitesModal({
           )}
 
           <form className="container-gererDispo__form" onSubmit={handleSubmit}>
-            <h4 className="container-gererDispo__formTitle">Ajouter un créneau</h4>
+            <h4 className="container-gererDispo__formTitle">{t("Ajouter un créneau")}</h4>
 
             <div className="container-gererDispo__row">
               <select value={weekday} onChange={(e) => setWeekday(e.target.value as Weekday)}>
@@ -159,7 +161,7 @@ export default function GererDisponibilitesModal({
             {error && <p className="container-gererDispo__error">{error}</p>}
 
             <button type="submit" className="container-gererDispo__submit" disabled={isSubmitting}>
-              {isSubmitting ? "Ajout…" : "Ajouter"}
+              {isSubmitting ? t("Ajout…") : t("Ajouter")}
             </button>
           </form>
         </div>

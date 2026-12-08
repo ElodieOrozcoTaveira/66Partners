@@ -1,3 +1,4 @@
+import i18n from "../../../i18n";
 import { useMemo } from "react";
 import { NavLink } from "react-router-dom";
 import { Check } from "lucide-react";
@@ -11,6 +12,7 @@ import {
   formatWeekdayLong,
   formatWeekdayShort,
 } from "../../../lib/dateFormat";
+import { useTranslation } from "react-i18next";
 import "./ActiviteListing.scss";
 
 export interface ActiviteListItem {
@@ -34,7 +36,9 @@ interface ActiviteListingProps {
 }
 
 function participantsLabel(count: number): string {
-  return `${count} participant${count > 1 ? "s" : ""}`;
+  return count > 1
+    ? i18n.t("{{count}} participants", { count })
+    : i18n.t("{{count}} participant", { count });
 }
 
 function ActiviteCard({
@@ -44,6 +48,7 @@ function ActiviteCard({
   activity: ActiviteListItem;
   isPast: boolean;
 }) {
+  const { t } = useTranslation();
   const { icon: Icon, color } = getSportVisual(activity.sportName);
   const startDate = new Date(activity.startDate);
   const { notifications } = useNotifications();
@@ -84,12 +89,12 @@ function ActiviteCard({
         <span className="activite-card__creator">
           <img
             src={activity.creatorAvatar || asset("avatarDefault")}
-            alt={activity.creatorPseudo ?? "Compte supprimé"}
+            alt={activity.creatorPseudo ?? t("Compte supprimé")}
             className="activite-card__creator-avatar"
           />
           {activity.creatorPseudo
-            ? `Organisée par ${activity.creatorPseudo}`
-            : "Organisateur du compte supprimé"}
+            ? t("Organisée par {{name}}", { name: activity.creatorPseudo })
+            : t("Organisateur du compte supprimé")}
         </span>
         {!isPast && (
           <span className="activite-card__pill">{formatRelativeDay(startDate)}</span>
@@ -97,7 +102,7 @@ function ActiviteCard({
       </div>
 
       {isPast && (
-        <span className="activite-card__done" aria-label="Activité passée">
+        <span className="activite-card__done" aria-label={t("Activité passée")}>
           <Check size={14} strokeWidth={3} />
         </span>
       )}
@@ -111,6 +116,7 @@ export default function ActiviteListing({
   emptyMessage,
   splitByDate = true,
 }: ActiviteListingProps) {
+  const { t } = useTranslation();
   const { upcoming, past } = useMemo(() => {
     const now = Date.now();
     const sorted = [...activities];
@@ -135,7 +141,7 @@ export default function ActiviteListing({
   }, [activities, splitByDate]);
 
   if (isLoading) {
-    return <p className="activite-listing__empty">Chargement...</p>;
+    return <p className="activite-listing__empty">{t("Chargement...")}</p>;
   }
 
   if (activities.length === 0) {
@@ -146,7 +152,7 @@ export default function ActiviteListing({
     <div className="activite-listing">
       {upcoming.length > 0 && (
         <section className="activite-listing__section">
-          <h2 className="activite-listing__section-title">À venir</h2>
+          <h2 className="activite-listing__section-title">{t("À venir")}</h2>
           <div className="activite-listing__list">
             {upcoming.map((activity) => (
               <ActiviteCard key={activity.id} activity={activity} isPast={false} />
@@ -157,7 +163,7 @@ export default function ActiviteListing({
 
       {past.length > 0 && (
         <section className="activite-listing__section">
-          {splitByDate && <h2 className="activite-listing__section-title">Passées</h2>}
+          {splitByDate && <h2 className="activite-listing__section-title">{t("Passées")}</h2>}
           <div className="activite-listing__list">
             {past.map((activity) => (
               <ActiviteCard key={activity.id} activity={activity} isPast />

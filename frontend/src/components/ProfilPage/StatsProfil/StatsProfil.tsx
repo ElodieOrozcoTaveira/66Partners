@@ -3,6 +3,7 @@ import { CalendarDays, Trophy, Users } from "lucide-react";
 import { useTerritory } from "../../../contexts/TerritoryContext";
 import api from "../../../lib/axios";
 import { StatCard } from "../../DashboardComponents/DashboardStats/DashboardStats";
+import { useTranslation } from "react-i18next";
 import "../../DashboardComponents/DashboardStats/DashboardStats.scss";
 import "./StatsProfil.scss";
 
@@ -22,6 +23,7 @@ interface ActivitiesResponse {
 }
 
 export default function StatsProfil({ userId }: StatsProfilProps) {
+  const { t } = useTranslation();
   const { activeTerritory } = useTerritory();
   const territoryCode = activeTerritory?.code;
   const [loading, setLoading] = useState(false);
@@ -90,27 +92,27 @@ export default function StatsProfil({ userId }: StatsProfilProps) {
   const plural = (n: number | null) => (n ?? 0) > 1;
 
   return (
-    <section className="dash-stats dash-stats--trio container-statprofil" aria-label="Statistiques">
+    <section className="dash-stats dash-stats--trio container-statprofil" aria-label={t("Statistiques")}>
       <StatCard
         tone="brand"
         icon={<CalendarDays size={20} strokeWidth={2.2} />}
         value={value(joinedCount)}
-        label={plural(joinedCount) ? "Activités rejointes" : "Activité rejointe"}
-        sub="Au total"
+        label={plural(joinedCount) ? t("Activités rejointes", { count: joinedCount }) : t("Activité rejointe", { count: joinedCount })}
+        sub={t("Au total")}
       />
       <StatCard
         tone="accent"
         icon={<Users size={20} strokeWidth={2.2} />}
         value={value(partnersAccumulated)}
-        label={plural(partnersAccumulated) ? "Rencontres" : "Rencontre"}
-        sub="Sportifs réunis"
+        label={plural(partnersAccumulated) ? t("Rencontres", { count: partnersAccumulated }) : t("Rencontre", { count: partnersAccumulated })}
+        sub={t("Sportifs réunis")}
       />
       <StatCard
         tone="violet"
         icon={<Trophy size={20} strokeWidth={2.2} />}
         value={value(organizedCount)}
-        label={plural(organizedCount) ? "Activités organisées" : "Activité organisée"}
-        sub="Au total"
+        label={plural(organizedCount) ? t("Activités organisées", { count: organizedCount }) : t("Activité organisée", { count: organizedCount })}
+        sub={t("Au total")}
       />
     </section>
   );
