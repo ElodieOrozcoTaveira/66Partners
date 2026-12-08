@@ -11,6 +11,8 @@ import { useGoogleAuth, useGoogleButton } from "../../../hooks/useGoogleAuth";
 import "./ModaleContent.scss";
 import { useBranding } from "../../../contexts/TerritoryContext";
 import MainLogo from "../../MainLogo/MainLogo";
+import { useTranslation } from "react-i18next";
+import LanguagePicker from "../../LanguagePicker/LanguagePicker";
 
 interface ModaleContentProps {
   isOpen: boolean;
@@ -30,6 +32,7 @@ export default function ModaleContent({
   onSwitchToRegister,
 }: ModaleContentProps) {
   const { brandName } = useBranding();
+  const { t } = useTranslation();
   const { login, getLastLoginFailureReason } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
@@ -114,13 +117,13 @@ export default function ModaleContent({
         navigate("/dashboard");
       } else if (getLastLoginFailureReason() === "storage") {
         setError(
-          "Ton navigateur bloque la mémorisation de la connexion (navigation privée ou extension). Autorise le stockage local pour te connecter.",
+          t("Ton navigateur bloque la mémorisation de la connexion (navigation privée ou extension). Autorise le stockage local pour te connecter."),
         );
       } else {
-        setError("Impossible de récupérer le profil. Réessaie plus tard.");
+        setError(t("Impossible de récupérer le profil. Réessaie plus tard."));
       }
     } catch {
-      setError("Email ou mot de passe incorrect.");
+      setError(t("Email ou mot de passe incorrect."));
       // Si échec de connexion (mot de passe erroné ou compte inexistant),
       // basculer vers la modale d'inscription au lieu de la page — sauf si
       // on est justement en train d'associer Google à un compte
@@ -145,19 +148,20 @@ export default function ModaleContent({
           type="button"
           className="modale-content__close"
           onClick={onClose}
-          aria-label="Fermer"
+          aria-label={t("Fermer")}
         >
           <X size={20} />
         </button>
         {googleAuth.state.step === "newAccount" ? (
           <div className="container-modaleConnexion">
             <MainLogo height={36} className="modal-main-logo" />
-            <h3 className="container-modaleConnexion__h3">Finalise ton inscription</h3>
+            <h3 className="container-modaleConnexion__h3">{t("Finalise ton inscription")}</h3>
             <h4 className="container-modaleConnexion__h4">
-              Connecté·e avec {googleAuth.state.email} <HandMetal size={12} color="var(--brand-accent-dark, #F4B400)" />
+              {t("Connecté·e avec {{email}}", { email: googleAuth.state.email })} <HandMetal size={12} color="var(--brand-accent-dark, #F4B400)" />
             </h4>
 
             <section className="container-modaleConnexion__section">
+              <LanguagePicker id="google-language" />
               <TerritoryPicker id="google-territory" value={signupTerritory} onChange={setSignupTerritory} />
               <BirthDateField id="google-birthdate" value={birthDateGoogle} onChange={setBirthDateGoogle} />
               <label htmlFor="google-terms" className="container-modaleConnexion__checkboxLabel">
@@ -168,19 +172,19 @@ export default function ModaleContent({
                   onChange={(event) => setTermsAcceptedGoogle(event.target.checked)}
                   className="container-modaleConnexion__checkbox"
                 />
-                J'ai lu et j'accepte les{" "}
+                {t("J\'ai lu et j\'accepte les")}{" "}
                 <NavLink to="/mentionslegales" onClick={onClose}>
-                  Mentions Légales
+                  {t("Mentions Légales")}
                 </NavLink>{" "}
-                et la{" "}
+                {t("et la")}{" "}
                 <NavLink to="/confidentialite" onClick={onClose}>
-                  Politique de confidentialité
+                  {t("Politique de confidentialité")}
                 </NavLink>{" "}
-                de {brandName}, et je certifie avoir au moins 18 ans.
+                {t("de {{brand}}, et je certifie avoir au moins 18 ans.", { brand: brandName })}
               </label>
 
               {googleAuth.error && (
-                <p className="container-modaleConnexion__error">{googleAuth.error}</p>
+                <p className="container-modaleConnexion__error">{t(googleAuth.error)}</p>
               )}
 
               <button
@@ -189,7 +193,7 @@ export default function ModaleContent({
                 disabled={googleAuth.isSubmitting}
                 onClick={() => googleAuth.completeSignup(termsAcceptedGoogle, signupTerritory, birthDateGoogle)}
               >
-                {googleAuth.isSubmitting ? "Création..." : "Créer mon compte"}
+                {googleAuth.isSubmitting ? t("Création...") : t("Créer mon compte")}
               </button>
               <p className="container-modaleConnexion__register">
                 <button
@@ -197,7 +201,7 @@ export default function ModaleContent({
                   className="container-modaleConnexion__switch"
                   onClick={() => googleAuth.reset()}
                 >
-                  Annuler
+                  {t("Annuler")}
                 </button>
               </p>
             </section>
@@ -205,16 +209,15 @@ export default function ModaleContent({
         ) : (
           <div className="container-modaleConnexion">
             <MainLogo height={36} className="modal-main-logo" />
-            <h3 className="container-modaleConnexion__h3">Se connecter</h3>
+            <h3 className="container-modaleConnexion__h3">{t("Se connecter")}</h3>
             <h4 className="container-modaleConnexion__h4">
-              Bienvenue chez {brandName} <HandMetal size={12} color="var(--brand-accent-dark, #F4B400)" />
+              {t("Bienvenue chez {{brand}}", { brand: brandName })} <HandMetal size={12} color="var(--brand-accent-dark, #F4B400)" />
             </h4>
 
             <section className="container-modaleConnexion__section">
               {googleAuth.state.step === "linkPending" && (
                 <p className="container-modaleConnexion__info">
-                  Un compte existe déjà avec {googleAuth.state.email}. Connecte-toi avec ton mot
-                  de passe pour associer Google.
+                  {t("Un compte existe déjà avec {{email}}. Connecte-toi avec ton mot de passe pour associer Google.", { email: googleAuth.state.email })}
                 </p>
               )}
 
@@ -227,7 +230,7 @@ export default function ModaleContent({
                   htmlFor="email"
                   className="container-modaleConnexion__label"
                 >
-                  Adresse e-mail
+                  {t("Adresse e-mail")}
                 </label>
                 <input
                   id="email"
@@ -242,7 +245,7 @@ export default function ModaleContent({
                   htmlFor="password"
                   className="container-modaleConnexion__label"
                 >
-                  Mot de passe
+                  {t("Mot de passe")}
                 </label>
                 <PasswordInput
                   id="password"
@@ -257,7 +260,7 @@ export default function ModaleContent({
                   onClick={onClose}
                   className="container-modaleConnexion__forgot"
                 >
-                  Mot de passe oublié ?
+                  {t("Mot de passe oublié ?")}
                 </NavLink>
 
                 {error && (
@@ -269,12 +272,12 @@ export default function ModaleContent({
                   className="container-modaleConnexion__submit"
                   disabled={isSubmitting}
                 >
-                  {isSubmitting ? "Connexion..." : "Se connecter"}
+                  {isSubmitting ? t("Connexion...") : t("Se connecter")}
                 </button>
               </form>
 
               <div className="container-modaleConnexion__divider">
-                <span>ou continuer avec</span>
+                <span>{t("ou continuer avec")}</span>
               </div>
 
               <div className="container-modaleConnexion__social">
@@ -282,17 +285,17 @@ export default function ModaleContent({
               </div>
 
               {googleAuth.error && googleAuth.state.step === "idle" && (
-                <p className="container-modaleConnexion__error">{googleAuth.error}</p>
+                <p className="container-modaleConnexion__error">{t(googleAuth.error)}</p>
               )}
 
               <p className="container-modaleConnexion__register">
-                Pas encore de compte ?{" "}
+                {t("Pas encore de compte ?")}{" "}
                 <button
                   type="button"
                   className="container-modaleConnexion__switch"
                   onClick={onSwitchToRegister}
                 >
-                  S'inscrire
+                  {t("S'inscrire")}
                 </button>
               </p>
             </section>
