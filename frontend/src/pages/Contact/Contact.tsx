@@ -8,12 +8,14 @@ import AvantContact from "../../components/ContactComponents/AvantContact/AvantC
 import Satisfaction from "../../components/ContactComponents/Satisfation/Satisfaction";
 import Question from "../../components/ContactComponents/Question/Question";
 
+import { useTranslation } from "react-i18next";
 interface ContactResponse {
   success: boolean;
   message: string;
 }
 
 export default function Contact() {
+  const { t } = useTranslation();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
@@ -44,7 +46,7 @@ export default function Contact() {
         // Pas de réponse du serveur : timeout ou requête jamais partie
         // (réseau mobile instable, tunnel coupé...), pas une erreur métier.
         setErrorMessage(
-          "Connexion impossible. Vérifie ton réseau et réessaie.",
+          t("Connexion impossible. Vérifie ton réseau et réessaie."),
         );
       } else {
         setErrorMessage(null);
@@ -64,15 +66,15 @@ export default function Contact() {
 
       <div className="container-contact">
         <h1 className="container-contact__titre">
-          <Send size={20} color="var(--brand-primary-dark, #C62828)" /> Envoie-nous un message
+          <Send size={20} color="var(--brand-primary-dark, #C62828)" /> {t("Envoie-nous un message")}
         </h1>
         <p className="container-contact__soustitre">
-          Une question ? Écris-nous, on te répond au plus vite.
+          {t("Une question ? Écris-nous, on te répond au plus vite.")}
         </p>
 
         <form className="container-contact__form" onSubmit={handleSubmit}>
           <label htmlFor="name" className="container-contact__label">
-            Nom
+            {t("Nom")}
           </label>
           <input
             id="name"
@@ -84,7 +86,7 @@ export default function Contact() {
           />
 
           <label htmlFor="email" className="container-contact__label">
-            Adresse e-mail
+            {t("Adresse e-mail")}
           </label>
           <input
             id="email"
@@ -96,7 +98,7 @@ export default function Contact() {
           />
 
           <label htmlFor="message" className="container-contact__label">
-            Message
+            {t("Message")}
           </label>
           <textarea
             id="message"
@@ -109,13 +111,13 @@ export default function Contact() {
 
           {status === "sent" && (
             <p className="container-contact__success">
-              Votre message a bien été envoyé, merci !
+              {t("Votre message a bien été envoyé, merci !")}
             </p>
           )}
           {status === "error" && (
             <p className="container-contact__error">
               {errorMessage ??
-                "Une erreur est survenue, réessayez ou écrivez-nous directement à contact@66partners.fr."}
+                t("Une erreur est survenue, réessayez ou écrivez-nous directement à contact@66partners.fr.")}
             </p>
           )}
 
@@ -124,7 +126,7 @@ export default function Contact() {
             className="container-contact__submit"
             disabled={status === "sending"}
           >
-            {status === "sending" ? "Envoi..." : "Envoyer le message "}
+            {status === "sending" ? t("Envoi...") : t("Envoyer le message ")}
           </button>
         </form>
       </div>

@@ -6,9 +6,11 @@ import { NavLink } from "react-router-dom";
 import { Cookie } from "lucide-react";
 import { loadGoogleAnalytics } from "../Analytics/Analytics";
 import { COOKIE_CONSENT_NAME } from "../../lib/cookieConsent";
+import { useTranslation } from "react-i18next";
 import './Cookie.scss';
 
 export default function CookieBanner() {
+  const { t } = useTranslation();
   const handleAccept = () => {
     // Premier chargement réel du script GA, seulement maintenant que le
     // consentement vient d'être donné explicitement (cf. P0-2).
@@ -39,8 +41,8 @@ export default function CookieBanner() {
   return (
     <CookieConsent
       location="bottom"
-      buttonText="Accepter"
-      declineButtonText="Refuser"
+      buttonText={t("Accepter")}
+      declineButtonText={t("Refuser")}
       enableDeclineButton
       flipButtons
       onAccept={handleAccept}
@@ -60,9 +62,9 @@ export default function CookieBanner() {
         <Cookie size={20} />
       </span>
       <span className="cookie-banner__text">
-        <strong>Tes données, ton choix</strong>
-        On utilise des cookies de mesure d'audience pour améliorer le site.{" "}
-        <NavLink to="/confidentialite">En savoir plus</NavLink>
+        <strong>{t("Tes données, ton choix")}</strong>
+        {t("On utilise des cookies de mesure d'audience pour améliorer le site.")}{" "}
+        <NavLink to="/confidentialite">{t("En savoir plus")}</NavLink>
       </span>
     </CookieConsent>
   );

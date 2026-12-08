@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import api from "../../../lib/axios";
 import { getIconColor, getSportVisual } from "../../../lib/sportVisuals";
+import { useTranslation } from "react-i18next";
 import "./SportsMarquee.scss";
 
 interface Sport {
@@ -11,6 +12,7 @@ interface Sport {
 
 /** Bandeau de sports qui défile en continu, avec les pastilles de l'app. */
 export default function SportsMarquee() {
+  const { t } = useTranslation();
   const [sports, setSports] = useState<Sport[]>([]);
 
   useEffect(() => {
@@ -26,7 +28,7 @@ export default function SportsMarquee() {
   const loop = [...sports, ...sports];
 
   return (
-    <section className="sports-marquee" aria-label="Sports pratiqués">
+    <section className="sports-marquee" aria-label={t("Sports pratiqués")}>
       <div className="sports-marquee__track">
         {loop.map((sport, index) => {
           const { icon: Icon, color } = getSportVisual(sport.name);
@@ -42,7 +44,7 @@ export default function SportsMarquee() {
               <span className="sports-marquee__icon" style={{ backgroundColor: color }}>
                 <Icon size={14} color={getIconColor(color)} />
               </span>
-              {sport.name}
+              {t(sport.name)}
             </NavLink>
           );
         })}

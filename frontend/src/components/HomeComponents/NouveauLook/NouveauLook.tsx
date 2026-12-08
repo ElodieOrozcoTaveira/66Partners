@@ -27,6 +27,7 @@ import {
   getDeferredInstallPrompt,
   type BeforeInstallPromptEvent,
 } from "../../../lib/pwaInstall";
+import { useTranslation } from "react-i18next";
 import "./NouveauLook.scss";
 
 export const NOUVEAU_LOOK_ID = "nouveau-look";
@@ -49,6 +50,7 @@ interface PhoneMockupProps {
 
 /** Téléphone affichant l'accueil de l'app, aux couleurs d'un territoire. */
 function PhoneMockup({ territory, firstName, sport, outing, position, colors }: PhoneMockupProps) {
+  const { t } = useTranslation();
   const style = {
     ...(colors?.primary && { "--brand-primary": colors.primary }),
     ...(colors?.primaryDark && { "--brand-primary-dark": colors.primaryDark }),
@@ -67,8 +69,8 @@ function PhoneMockup({ territory, firstName, sport, outing, position, colors }: 
           <div className="phone__row">
             <span className="phone__avatar" />
             <div className="phone__hello">
-              <strong>Bonjour {firstName}</strong>
-              <span>Envie d'une nouvelle aventure ?</span>
+              <strong>{t("Bonjour")} {firstName}</strong>
+              <span>{t("Envie d'une nouvelle aventure ?")}</span>
             </div>
             <span className="phone__bell">
               <Bell size={13} />
@@ -79,26 +81,26 @@ function PhoneMockup({ territory, firstName, sport, outing, position, colors }: 
               <MapPin size={10} /> {territory.name}
             </span>
             <span>
-              <Users size={10} /> Sportifs autour de toi
+              <Users size={10} /> {t("Sportifs autour de toi")}
             </span>
           </div>
         </div>
 
         <div className="phone__hero" style={{ backgroundImage: `url(${getSportPhoto(sport)})` }}>
-          <span className="phone__countdown">Demain</span>
+          <span className="phone__countdown">{t("Demain")}</span>
           <div className="phone__hero-text">
-            <small>TA PROCHAINE SORTIE</small>
-            <strong>{outing}</strong>
+            <small>{t("TA PROCHAINE SORTIE")}</small>
+            <strong>{t(outing)}</strong>
           </div>
         </div>
 
-        <p className="phone__section">À venir autour de toi</p>
+        <p className="phone__section">{t("À venir autour de toi")}</p>
         <div className="phone__tiles">
           {["Randonnée", "Cyclisme"].map((tile) => (
             <div key={tile} className="phone__tile">
               <span style={{ backgroundImage: `url(${getSportPhoto(tile)})` }} />
-              <strong>{tile}</strong>
-              <em>2 places</em>
+              <strong>{t(tile)}</strong>
+              <em>{t("2 places")}</em>
             </div>
           ))}
         </div>
@@ -166,26 +168,27 @@ function isIos(): boolean {
 
 type Platform = "ios" | "android";
 
-const INSTALL_STEPS: Record<Platform, { icon: typeof Share; text: ReactNode }[]> = {
+const INSTALL_STEPS: Record<Platform, { icon: typeof Share; text: (t: (key: string) => string) => ReactNode }[]> = {
   ios: [
-    { icon: Compass, text: <>Ouvre le site dans <strong>Safari</strong>.</> },
-    { icon: Share, text: <>Touche le bouton <strong>Partager</strong>, en bas de l'écran.</> },
-    { icon: SquarePlus, text: <>Choisis <strong>« Sur l'écran d'accueil »</strong>.</> },
-    { icon: CheckCircle2, text: <>Touche <strong>« Ajouter »</strong> : l'app apparaît avec son logo.</> },
+    { icon: Compass, text: (t) => <>{t("Ouvre le site dans")} <strong>Safari</strong>.</> },
+    { icon: Share, text: (t) => <>{t("Touche le bouton")} <strong>{t("Partager")}</strong>{t(", en bas de l'écran.")}</> },
+    { icon: SquarePlus, text: (t) => <>{t("Choisis")} <strong>{t("« Sur l'écran d'accueil »")}</strong>.</> },
+    { icon: CheckCircle2, text: (t) => <>{t("Touche")} <strong>{t("« Ajouter »")}</strong>{t(" : l'app apparaît avec son logo.")}</> },
   ],
   android: [
-    { icon: Compass, text: <>Ouvre le site dans <strong>Chrome</strong>.</> },
-    { icon: EllipsisVertical, text: <>Touche le menu <strong>⋮</strong>, en haut à droite.</> },
+    { icon: Compass, text: (t) => <>{t("Ouvre le site dans")} <strong>Chrome</strong>.</> },
+    { icon: EllipsisVertical, text: (t) => <>{t("Touche le menu")} <strong>⋮</strong>{t(", en haut à droite.")}</> },
     {
       icon: SquarePlus,
-      text: <>Choisis <strong>« Installer l'application »</strong> ou <strong>« Ajouter à l'écran d'accueil »</strong>.</>,
+      text: (t) => <>{t("Choisis")} <strong>{t("« Installer l'application »")}</strong> {t("ou")} <strong>{t("« Ajouter à l'écran d'accueil »")}</strong>.</>,
     },
-    { icon: CheckCircle2, text: <>Confirme : l'app apparaît avec son logo.</> },
+    { icon: CheckCircle2, text: (t) => <>{t("Confirme : l'app apparaît avec son logo.")}</> },
   ],
 };
 
 /** Installer l'app web : bouton natif si possible, et le pas-à-pas iPhone / Android. */
 function InstallCta() {
+  const { t } = useTranslation();
   const { brandName } = useBranding();
   const [prompt, setPrompt] = useState<BeforeInstallPromptEvent | null>(getDeferredInstallPrompt);
   const [installed, setInstalled] = useState(isStandalone);
@@ -214,7 +217,7 @@ function InstallCta() {
   if (installed) {
     return (
       <p className="nouveau-look__installed">
-        <CheckCircle2 size={18} strokeWidth={2.6} /> {brandName} est installé sur cet appareil
+        <CheckCircle2 size={18} strokeWidth={2.6} /> {t("{{brand}} est installé sur cet appareil", { brand: brandName })}
       </p>
     );
   }
@@ -223,14 +226,14 @@ function InstallCta() {
     <>
       {prompt && (
         <button type="button" className="btn btn--primary nouveau-look__install" onClick={() => void install()}>
-          <Download size={18} /> Installer l'application
+          <Download size={18} /> {t("Installer l'application")}
         </button>
       )}
 
       <div className="install-guide">
         <div className="install-guide__head">
-          <span className="install-guide__title">Ajouter {brandName} à ton écran d'accueil</span>
-          <div className="install-guide__tabs" role="tablist" aria-label="Type de téléphone">
+          <span className="install-guide__title">{t("Ajouter {{brand}} à ton écran d'accueil", { brand: brandName })}</span>
+          <div className="install-guide__tabs" role="tablist" aria-label={t("Type de téléphone")}>
             {(["ios", "android"] as const).map((value) => (
               <button
                 key={value}
@@ -252,7 +255,7 @@ function InstallCta() {
               <span className="install-guide__icon">
                 <Icon size={16} strokeWidth={2.4} />
               </span>
-              <span className="install-guide__text">{text}</span>
+              <span className="install-guide__text">{text(t)}</span>
             </li>
           ))}
         </ol>
@@ -263,6 +266,7 @@ function InstallCta() {
 
 /** « {brandName} s'est refait une beauté » : nouveautés et installation de l'app web. */
 export default function NouveauLook() {
+  const { t } = useTranslation();
   const { brandName } = useBranding();
   const { publicTerritories } = useTerritory();
   const count = publicTerritories.length;
@@ -280,7 +284,7 @@ export default function NouveauLook() {
     },
     {
       icon: MapPin,
-      title: count > 1 ? `${count} territoires en Occitanie` : "Ton territoire",
+      title: count > 1 ? t("{{count}} territoires en Occitanie", { count }) : "Ton territoire",
       text: "Change de territoire en un geste et découvre les sorties ailleurs.",
     },
     {
@@ -295,14 +299,13 @@ export default function NouveauLook() {
       <div className="nouveau-look__card">
         <div className="nouveau-look__text">
           <span className="nouveau-look__pill">
-            <Sparkles size={14} strokeWidth={2.6} /> Nouveau
+            <Sparkles size={14} strokeWidth={2.6} /> {t("Nouveau")}
           </span>
           <h2 id="nouveau-look-titre" className="nouveau-look__titre">
-            {brandName} s'est refait une beauté.
+            {t("{{brand}} s'est refait une beauté.", { brand: brandName })}
           </h2>
           <p>
-            Nouveau look, nouvelles fonctionnalités : trouver un partenaire de sport n'a jamais été aussi
-            simple, sur ordinateur comme sur téléphone.
+            {t("Nouveau look, nouvelles fonctionnalités : trouver un partenaire de sport n'a jamais été aussi simple, sur ordinateur comme sur téléphone.")}
           </p>
 
           <ul className="nouveau-look__features">
@@ -312,8 +315,8 @@ export default function NouveauLook() {
                   <Icon size={18} strokeWidth={2.4} />
                 </span>
                 <span>
-                  <strong>{title}</strong>
-                  {text}
+                  <strong>{t(title)}</strong>
+                  {t(text)}
                 </span>
               </li>
             ))}
@@ -321,14 +324,14 @@ export default function NouveauLook() {
 
           <div className="nouveau-look__app">
             <p className="nouveau-look__app-title">
-              <Smartphone size={18} strokeWidth={2.4} /> Une vraie app, sans passer par un store
+              <Smartphone size={18} strokeWidth={2.4} /> {t("Une vraie app, sans passer par un store")}
             </p>
             <InstallCta />
           </div>
         </div>
         <div className="nouveau-look__visual">
           <span className="nouveau-look__sticker" aria-hidden="true">
-            <Sparkles size={16} /> Nouveau look
+            <Sparkles size={16} /> {t("Nouveau look")}
           </span>
           <PhoneFan />
         </div>

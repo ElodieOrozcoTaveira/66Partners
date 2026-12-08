@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Play, Volume2 } from "lucide-react";
 
+import { useTranslation } from "react-i18next";
 interface HowVideoProps {
   src: string;
   poster: string;
@@ -15,6 +16,7 @@ interface HowVideoProps {
  * données, ni après une pause manuelle ou une fin de lecture.
  */
 export default function HowVideo({ src, poster, brandName }: HowVideoProps) {
+  const { t } = useTranslation();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [started, setStarted] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -114,18 +116,18 @@ export default function HowVideo({ src, poster, brandName }: HowVideoProps) {
         onPause={handlePause}
         onVolumeChange={(event) => setMuted(event.currentTarget.muted)}
         onEnded={reset}
-        aria-label={`Vidéo de présentation de ${brandName}`}
+        aria-label={t("Vidéo de présentation de {{brand}}", { brand: brandName })}
       />
       {!started ? (
         <button type="button" className="how__video-play" onClick={start}>
           <span className="how__video-icon">
             <Play size={24} fill="currentColor" />
           </span>
-          <span className="how__video-label">Voir la vidéo · 54 s</span>
+          <span className="how__video-label">{t("Voir la vidéo · 54 s")}</span>
         </button>
       ) : muted ? (
         <button type="button" className="how__video-unmute" onClick={unmute}>
-          <Volume2 size={16} /> Activer le son
+          <Volume2 size={16} /> {t("Activer le son")}
         </button>
       ) : null}
     </figure>

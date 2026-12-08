@@ -1,4 +1,5 @@
 import { Handshake, MapPin, Star, Trophy } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import "./Experience.scss";
 
 const POINTS = [
@@ -9,9 +10,10 @@ const POINTS = [
 ];
 
 export default function Experience() {
+  const { t } = useTranslation();
   return (
     <section className="experience page-container">
-      <h2 className="experience__titre">Une expérience 100 % locale et conviviale</h2>
+      <h2 className="experience__titre">{t("Une expérience 100 % locale et conviviale")}</h2>
       <ul className="experience__grid">
         {POINTS.map((point) => {
           const Icon = point.icone;
@@ -20,8 +22,8 @@ export default function Experience() {
               <span className="experience__icon">
                 <Icon size={22} />
               </span>
-              <strong>{point.titre}</strong>
-              <span>{point.description}</span>
+              <strong>{t(point.titre)}</strong>
+              <span>{t(point.description)}</span>
             </li>
           );
         })}

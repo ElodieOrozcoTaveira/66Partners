@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useBranding } from "../../../contexts/TerritoryContext";
 import { getSportPhoto } from "../../../lib/sportPhotos";
+import { useTranslation } from "react-i18next";
 import "./SuisNous.scss";
 
 const FACEBOOK_URL = "https://www.facebook.com/66Partners/";
@@ -42,6 +43,7 @@ const PROMPTS = [
 
 /** Téléphone montrant la page Facebook 66Partners (illustration, pas une capture). */
 function FacebookPhone() {
+  const { t } = useTranslation();
   return (
     <div className="social-phone fb-phone" aria-hidden="true">
       <div className="social-phone__notch" />
@@ -49,7 +51,7 @@ function FacebookPhone() {
         <div className="fb-phone__bar">
           <FaFacebook size={20} />
           <span className="fb-phone__search">
-            <Search size={11} /> Rechercher
+            <Search size={11} /> {t("Rechercher")}
           </span>
           <Bell size={14} />
         </div>
@@ -65,13 +67,13 @@ function FacebookPhone() {
             <img src="/newLogo.webp" alt="" />
           </span>
           <strong>66Partners</strong>
-          <small>Communauté sportive · Occitanie</small>
+          <small>{t("Communauté sportive · Occitanie")}</small>
           <div className="fb-phone__buttons">
             <span className="fb-phone__btn fb-phone__btn--primary">
-              <ThumbsUp size={11} /> Suivre
+              <ThumbsUp size={11} /> {t("Suivre")}
             </span>
             <span className="fb-phone__btn">
-              <MessageCircle size={11} /> Message
+              <MessageCircle size={11} /> {t("Message")}
             </span>
           </div>
         </div>
@@ -83,20 +85,20 @@ function FacebookPhone() {
             </span>
             <span>
               <strong>66Partners</strong>
-              <small>À l'instant</small>
+              <small>{t("À l'instant")}</small>
             </span>
           </div>
-          <p>Quelle sortie aimerais-tu voir sur l'app ? Dis-nous tout en commentaire 👇</p>
+          <p>{t("Quelle sortie aimerais-tu voir sur l'app ? Dis-nous tout en commentaire 👇")}</p>
           <div className="fb-phone__photo" style={{ backgroundImage: `url(${getSportPhoto("Randonnée")})` }} />
           <div className="fb-phone__actions">
             <span>
-              <ThumbsUp size={11} /> J'aime
+              <ThumbsUp size={11} /> {t("J'aime")}
             </span>
             <span>
-              <MessageCircle size={11} /> Commenter
+              <MessageCircle size={11} /> {t("Commenter")}
             </span>
             <span>
-              <Share2 size={11} /> Partager
+              <Share2 size={11} /> {t("Partager")}
             </span>
           </div>
         </div>
@@ -107,13 +109,14 @@ function FacebookPhone() {
 
 /** Téléphone montrant le compte Instagram 66par.tners (illustration, pas une capture). */
 function InstagramPhone() {
+  const { t } = useTranslation();
   return (
     <div className="social-phone ig-phone" aria-hidden="true">
       <div className="social-phone__notch" />
       <div className="ig-phone__screen">
         <div className="ig-phone__bar">
           <strong>
-            66par.tners <ChevronDown size={12} strokeWidth={2.6} />
+            {t("66par.tners")} <ChevronDown size={12} strokeWidth={2.6} />
           </strong>
           <PlusSquare size={15} />
           <Menu size={15} />
@@ -127,25 +130,25 @@ function InstagramPhone() {
           </span>
           <span className="ig-phone__name">
             <strong>66Partners</strong>
-            <small>Communauté sportive</small>
+            <small>{t("Communauté sportive")}</small>
           </span>
         </div>
 
         <p className="ig-phone__bio">
-          Trouve tes partenaires de sport près de chez toi 🏃‍♀️🚴 Occitanie
-          <span>66partners.fr</span>
+          {t("Trouve tes partenaires de sport près de chez toi 🏃‍♀️🚴 Occitanie")}
+          <span>{t("66partners.fr")}</span>
         </p>
 
         <div className="ig-phone__buttons">
-          <span className="ig-phone__btn ig-phone__btn--primary">Suivre</span>
-          <span className="ig-phone__btn">Message</span>
+          <span className="ig-phone__btn ig-phone__btn--primary">{t("Suivre")}</span>
+          <span className="ig-phone__btn">{t("Message")}</span>
         </div>
 
         <div className="ig-phone__highlights">
           {IG_HIGHLIGHTS.map(({ label, sport }) => (
             <span key={label} className="ig-phone__highlight">
               <span style={{ backgroundImage: `url(${getSportPhoto(sport)})` }} />
-              {label}
+              {t(label)}
             </span>
           ))}
         </div>
@@ -168,41 +171,40 @@ function InstagramPhone() {
 
 /** « Suis-nous sur Facebook et Instagram » : retours, idées et améliorations. */
 export default function SuisNous() {
+  const { t } = useTranslation();
   const { brandName } = useBranding();
   return (
     <section className="suis-nous page-container" aria-labelledby="suis-nous-titre">
       <div className="suis-nous__card">
         <div className="suis-nous__text">
           <span className="suis-nous__eyebrow">
-            <MessageCircleHeart size={15} strokeWidth={2.4} /> Ton avis compte
+            <MessageCircleHeart size={15} strokeWidth={2.4} /> {t("Ton avis compte")}
           </span>
           <h2 id="suis-nous-titre" className="suis-nous__titre">
-            Suis-nous sur Facebook et Instagram
+            {t("Suis-nous sur Facebook et Instagram")}
           </h2>
           <p>
-            {brandName} se construit avec toi. Partage tes ressentis, tes idées et ce qu'on peut améliorer : on lit
-            tout, et beaucoup de nouveautés naissent de ces retours. Et sur Instagram, retrouve les plus belles sorties
-            de la communauté.
+            {t("{{brand}} se construit avec toi. Partage tes ressentis, tes idées et ce qu'on peut améliorer : on lit tout, et beaucoup de nouveautés naissent de ces retours. Et sur Instagram, retrouve les plus belles sorties de la communauté.", { brand: brandName })}
           </p>
-          <ul className="suis-nous__prompts" aria-label="Ce que tu peux nous partager">
+          <ul className="suis-nous__prompts" aria-label={t("Ce que tu peux nous partager")}>
             {PROMPTS.map(({ icon: Icon, text, tone }) => (
               <li key={text} className={`suis-nous__prompt suis-nous__prompt--${tone}`}>
                 <Icon size={14} strokeWidth={2.4} aria-hidden="true" />
-                {text}
+                {t(text)}
               </li>
             ))}
           </ul>
           <div className="suis-nous__actions">
             <a className="suis-nous__facebook" href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer">
               <FaFacebook size={20} aria-hidden="true" />
-              Page Facebook
+              {t("Page Facebook")}
             </a>
             <a className="suis-nous__instagram" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">
               <SiInstagram size={18} aria-hidden="true" />
-              Compte Instagram
+              {t("Compte Instagram")}
             </a>
             <NavLink to="/contact" className="suis-nous__contact">
-              Ou écris-nous directement
+              {t("Ou écris-nous directement")}
             </NavLink>
           </div>
         </div>

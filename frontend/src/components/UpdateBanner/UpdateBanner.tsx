@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { RefreshCw, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import "./UpdateBanner.scss";
 
 /** Vérification des mises à jour au plus toutes les 30 minutes. */
@@ -13,6 +14,7 @@ const CHECK_INTERVAL_MS = 30 * 60 * 1000;
  * message ou un formulaire peut être en cours).
  */
 export default function UpdateBanner() {
+  const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -53,16 +55,16 @@ export default function UpdateBanner() {
         <RefreshCw size={16} strokeWidth={2.6} />
       </span>
       <span className="update-banner__text">
-        Nouvelle version<span className="update-banner__long"> disponible</span>
+        {t("Nouvelle version")}<span className="update-banner__long"> {t("disponible")}</span>
       </span>
       <button type="button" className="update-banner__reload" onClick={() => window.location.reload()}>
-        Recharger
+        {t("Recharger")}
       </button>
       <button
         type="button"
         className="update-banner__close"
         onClick={() => setVisible(false)}
-        aria-label="Plus tard"
+        aria-label={t("Plus tard")}
       >
         <X size={16} strokeWidth={2.6} />
       </button>
