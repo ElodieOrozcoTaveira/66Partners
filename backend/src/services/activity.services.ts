@@ -15,6 +15,8 @@ import {
   userTerritories,
 } from "../db/schema.js";
 import { notBlockedWith } from "./block.services.js";
+import { localeOf, tr } from "../utils/i18n.js";
+import type { Language } from "../utils/languages.js";
 import { NotificationService } from "./notification.services.js";
 import { PushService } from "./push.services.js";
 import { TerritoryService } from "./territory.services.js";
@@ -148,14 +150,23 @@ async function notifyAdminsOfNewActivity(activity: Activity): Promise<void> {
 const NEW_ACTIVITY_RADIUS_KM = 50;
 const MAX_NEW_ACTIVITY_RECIPIENTS = 500;
 
-const whenFormatter = new Intl.DateTimeFormat("fr-FR", {
+const WHEN_OPTIONS: Intl.DateTimeFormatOptions = {
   weekday: "short",
   day: "numeric",
   month: "short",
   hour: "2-digit",
   minute: "2-digit",
   timeZone: "Europe/Paris",
-});
+};
+const whenFormatters = new Map<Language, Intl.DateTimeFormat>();
+function formatWhen(date: Date, language: Language): string {
+  let formatter = whenFormatters.get(language);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(localeOf(language), WHEN_OPTIONS);
+    whenFormatters.set(language, formatter);
+  }
+  return formatter.format(date);
+}
 
 /**
  * Prévient les membres concernés d'une nouvelle activité (in-app + push) :
@@ -206,13 +217,19 @@ async function notifyMembersOfNewActivity(activity: Activity): Promise<void> {
       .limit(MAX_NEW_ACTIVITY_RECIPIENTS);
     if (recipients.length === 0) return;
 
-    const when = whenFormatter.format(activity.startDate);
     await NotificationService.createMany(
       recipients.map((recipient) => recipient.id),
       {
         type: "NEW_ACTIVITY",
         activityId: activity.id,
-        contenu: `Nouvelle sortie ${details.sportName} : « ${activity.title} » à ${activity.city}, ${when}. Proposée par ${details.pseudo ?? "un membre"}.`,
+        contenu: (lang) =>
+          tr(lang, "Nouvelle sortie {{sport}} : « {{title}} » à {{city}}, {{when}}. Proposée par {{name}}.", {
+            sport: tr(lang, details.sportName),
+            title: activity.title,
+            city: activity.city,
+            when: formatWhen(activity.startDate, lang),
+            name: details.pseudo ?? tr(lang, "un membre"),
+          }),
       }
     );
   } catch (error) {

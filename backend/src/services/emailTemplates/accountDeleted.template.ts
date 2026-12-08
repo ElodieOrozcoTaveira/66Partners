@@ -1,9 +1,12 @@
+import { tr } from "../../utils/i18n.js";
+import type { Language } from "../../utils/languages.js";
 import type { TerritoryBrand } from "../territory.services.js";
 
-export function accountDeletedEmailTemplate(pseudo: string, brand: TerritoryBrand): string {
+export function accountDeletedEmailTemplate(pseudo: string, brand: TerritoryBrand, language: Language = "fr"): string {
+  const t = (key: string, params?: Record<string, string | number>) => tr(language, key, params);
   return `
 <!doctype html>
-<html lang="fr">
+<html lang="${language}">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -34,20 +37,20 @@ export function accountDeletedEmailTemplate(pseudo: string, brand: TerritoryBran
             <tr>
               <td style="padding:32px 28px 8px;">
                 <h1 style="margin:0 0 16px; font-family: Arial, Helvetica, sans-serif; font-size:22px; color:#1F2937;">
-                  Ton compte a été supprimé
+                  ${t("Ton compte a été supprimé")}
                 </h1>
                 <p style="margin:0 0 16px; font-family: Arial, Helvetica, sans-serif; font-size:15px; line-height:1.6; color:#1F2937;">
-                  Bonjour ${pseudo},
+                  ${t("Bonjour {{name}},", { name: pseudo })}
                 </p>
                 <p style="margin:0 0 24px; font-family: Arial, Helvetica, sans-serif; font-size:15px; line-height:1.6; color:#1F2937;">
-                  Nous confirmons que ton compte ${brand.brandName} et les données personnelles associées ont bien été supprimés. Si tu n'es pas à l'origine de cette demande, contacte-nous dès que possible.
+                  ${t("Nous confirmons que ton compte {{brand}} et les données personnelles associées ont bien été supprimés. Si tu n'es pas à l'origine de cette demande, contacte-nous dès que possible.", { brand: brand.brandName })}
                 </p>
               </td>
             </tr>
             <tr>
               <td style="padding:20px 28px; border-top:1px solid #E6E6E6; text-align:center;">
                 <p style="margin:0; font-family: Arial, Helvetica, sans-serif; font-size:12px; color:#1F2937;">
-                  Une question ? Écris-nous à
+                  ${t("Une question ? Écris-nous à")}
                   <a href="mailto:contact@66partners.fr" style="color:#1F2937;">contact@66partners.fr</a>
                 </p>
                 <p style="margin:8px 0 0; font-family: Arial, Helvetica, sans-serif; font-size:12px; color:#1F2937;">

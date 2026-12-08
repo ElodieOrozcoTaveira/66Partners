@@ -89,7 +89,7 @@ export class AccountDeletionService {
     // Best-effort, jamais bloquant : le compte est déjà supprimé à ce stade,
     // un échec d'envoi ne doit jamais remettre en cause la suppression.
     sendAccountDeletedEmail(
-      { email: existingUser.email, pseudo: existingUser.pseudo },
+      { email: existingUser.email, pseudo: existingUser.pseudo, language: existingUser.language },
       brand,
     ).catch((err) => console.error("Erreur envoi email de suppression de compte:", err));
   }

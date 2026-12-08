@@ -1,3 +1,5 @@
+import { tr } from "../../utils/i18n.js";
+import type { Language } from "../../utils/languages.js";
 import type { TerritoryBrand } from "../territory.services.js";
 
 function escapeHtml(text: string): string {
@@ -5,12 +7,13 @@ function escapeHtml(text: string): string {
 }
 
 /** Bienvenue + confirmation de l'adresse email (inscription classique). */
-export function verifyEmailTemplate(pseudo: string, verifyUrl: string, brand: TerritoryBrand): string {
+export function verifyEmailTemplate(pseudo: string, verifyUrl: string, brand: TerritoryBrand, language: Language = "fr"): string {
+  const t = (key: string, params?: Record<string, string | number>) => tr(language, key, params);
   const name = escapeHtml(pseudo);
   const url = escapeHtml(verifyUrl);
   return `
 <!doctype html>
-<html lang="fr">
+<html lang="${language}">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -41,13 +44,13 @@ export function verifyEmailTemplate(pseudo: string, verifyUrl: string, brand: Te
             <tr>
               <td style="padding:32px 28px 8px;">
                 <h1 style="margin:0 0 16px; font-family: Arial, Helvetica, sans-serif; font-size:22px; color:#1F2937;">
-                  Bienvenue ${name} 👋
+                  ${t("Bienvenue {{name}} 👋", { name })}
                 </h1>
                 <p style="margin:0 0 16px; font-family: Arial, Helvetica, sans-serif; font-size:15px; line-height:1.6; color:#1F2937;">
-                  Merci de rejoindre la communauté <strong>${brand.brandName}</strong>. Il ne reste qu'une étape : confirme ton adresse email pour pouvoir organiser tes premières sorties.
+                  ${t("Merci de rejoindre la communauté <strong>{{brand}}</strong>. Il ne reste qu'une étape : confirme ton adresse email pour pouvoir organiser tes premières sorties.", { brand: brand.brandName })}
                 </p>
                 <p style="margin:0 0 24px; font-family: Arial, Helvetica, sans-serif; font-size:14px; line-height:1.6; color:#5B6270;">
-                  Le lien est valable 48 heures.
+                  ${t("Le lien est valable 48 heures.")}
                 </p>
               </td>
             </tr>
@@ -59,7 +62,7 @@ export function verifyEmailTemplate(pseudo: string, verifyUrl: string, brand: Te
                   <v:fill type="gradient" color="#E6392E" color2="#F4A61D" angle="90" />
                   <w:anchorlock/>
                   <center style="color:#ffffff;font-family:Arial, Helvetica, sans-serif;font-size:15px;font-weight:bold;">
-                    Confirmer mon adresse
+                    ${t("Confirmer mon adresse")}
                   </center>
                 </v:roundrect>
                 <![endif]-->
@@ -67,7 +70,7 @@ export function verifyEmailTemplate(pseudo: string, verifyUrl: string, brand: Te
                 <!--[if !mso]><!-- -->
                 <a href="${url}"
                    style="display:inline-block; padding:12px 32px; border-radius:30px; background-color:#EF4B2D; background-image:linear-gradient(90deg, #E6392E 0%, #EF4B2D 35%, #F66A1A 70%, #F4A61D 100%); color:#FFFFFF; font-family: Arial, Helvetica, sans-serif; font-size:15px; font-weight:bold; text-decoration:none;">
-                  Confirmer mon adresse
+                  ${t("Confirmer mon adresse")}
                 </a>
                 <!--<![endif]-->
               </td>
@@ -75,7 +78,7 @@ export function verifyEmailTemplate(pseudo: string, verifyUrl: string, brand: Te
             <tr>
               <td style="padding:20px 28px; border-top:1px solid #E6E6E6; text-align:center;">
                 <p style="margin:0; font-family: Arial, Helvetica, sans-serif; font-size:12px; color:#1F2937;">
-                  Une question ? Écris-nous à
+                  ${t("Une question ? Écris-nous à")}
                   <a href="mailto:contact@66partners.fr" style="color:#1F2937;">contact@66partners.fr</a>
                 </p>
                 <p style="margin:8px 0 0; font-family: Arial, Helvetica, sans-serif; font-size:12px; color:#1F2937;">

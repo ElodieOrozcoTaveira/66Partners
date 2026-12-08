@@ -7,6 +7,12 @@ import { accountDeletedEmailTemplate } from "./emailTemplates/accountDeleted.tem
 import { stravaLinkedEmailTemplate } from "./emailTemplates/stravaLinked.template.js";
 import type { TerritoryBrand } from "./territory.services.js";
 import { htmlToText } from "../utils/htmlToText.js";
+import { isLanguage, tr } from "../utils/i18n.js";
+import type { Language } from "../utils/languages.js";
+
+/** Destinataire membre : sa langue (français par défaut). */
+type Member = { email: string; pseudo: string; language?: string | null };
+const langOf = (user: Member): Language => (isLanguage(user.language) ? user.language : "fr");
 
 // Port 587 + STARTTLS obligatoire plutôt que 465 (SSL implicite) : Hetzner
 // bloque le port 465 sortant sur le serveur de prod. requireTLS refuse tout
@@ -28,20 +34,20 @@ function sendMail(options: nodemailer.SendMailOptions & { html: string }) {
 }
 
 export async function sendWelcomeEmail(
-  user: { email: string; pseudo: string },
+  user: Member,
   brand: TerritoryBrand,
 ) {
   await sendMail({
     from: `"${brand.brandName}" <${process.env.SMTP_USER}>`,
     replyTo: "contact@66partners.fr",
     to: user.email,
-    subject: `Bienvenue sur ${brand.brandName} 🎉`,
-    html: welcomeEmailTemplate(user.pseudo, brand),
+    subject: tr(langOf(user), "Bienvenue sur {{brand}} 🎉", { brand: brand.brandName }),
+    html: welcomeEmailTemplate(user.pseudo, brand, langOf(user)),
   });
 }
 
 export async function sendVerifyEmail(
-  user: { email: string; pseudo: string },
+  user: Member,
   verifyUrl: string,
   brand: TerritoryBrand,
 ) {
@@ -49,13 +55,13 @@ export async function sendVerifyEmail(
     from: `"${brand.brandName}" <${process.env.SMTP_USER}>`,
     replyTo: "contact@66partners.fr",
     to: user.email,
-    subject: `Bienvenue sur ${brand.brandName} : confirme ton adresse email`,
-    html: verifyEmailTemplate(user.pseudo, verifyUrl, brand),
+    subject: tr(langOf(user), "Bienvenue sur {{brand}} : confirme ton adresse email", { brand: brand.brandName }),
+    html: verifyEmailTemplate(user.pseudo, verifyUrl, brand, langOf(user)),
   });
 }
 
 export async function sendResetPasswordEmail(
-  user: { email: string; pseudo: string },
+  user: Member,
   resetUrl: string,
   brand: TerritoryBrand,
 ) {
@@ -63,8 +69,8 @@ export async function sendResetPasswordEmail(
     from: `"${brand.brandName}" <${process.env.SMTP_USER}>`,
     replyTo: "contact@66partners.fr",
     to: user.email,
-    subject: `Réinitialise ton mot de passe ${brand.brandName}`,
-    html: resetPasswordEmailTemplate(user.pseudo, resetUrl, brand),
+    subject: tr(langOf(user), "Réinitialise ton mot de passe {{brand}}", { brand: brand.brandName }),
+    html: resetPasswordEmailTemplate(user.pseudo, resetUrl, brand, langOf(user)),
   });
 }
 
@@ -137,20 +143,20 @@ export async function sendReportAlertEmail(report: {
 }
 
 export async function sendAccountDeletedEmail(
-  user: { email: string; pseudo: string },
+  user: Member,
   brand: TerritoryBrand,
 ) {
   await sendMail({
     from: `"${brand.brandName}" <${process.env.SMTP_USER}>`,
     replyTo: "contact@66partners.fr",
     to: user.email,
-    subject: `Votre compte ${brand.brandName} a été supprimé`,
-    html: accountDeletedEmailTemplate(user.pseudo, brand),
+    subject: tr(langOf(user), "Votre compte {{brand}} a été supprimé", { brand: brand.brandName }),
+    html: accountDeletedEmailTemplate(user.pseudo, brand, langOf(user)),
   });
 }
 
 export async function sendStravaLinkedEmail(
-  user: { email: string; pseudo: string },
+  user: Member,
   brand: TerritoryBrand,
   athleteName: string | null,
 ) {
@@ -159,8 +165,8 @@ export async function sendStravaLinkedEmail(
     from: `"${brand.brandName}" <${process.env.SMTP_USER}>`,
     replyTo: "contact@66partners.fr",
     to: user.email,
-    subject: `Ton compte Strava est relié à ${brand.brandName}`,
-    html: stravaLinkedEmailTemplate(user.pseudo, brand, { profileUrl: `${frontendUrl}/profile`, athleteName }),
+    subject: tr(langOf(user), "Ton compte Strava est relié à {{brand}}", { brand: brand.brandName }),
+    html: stravaLinkedEmailTemplate(user.pseudo, brand, { profileUrl: `${frontendUrl}/profile`, athleteName }, langOf(user)),
   });
 }
 

@@ -2,6 +2,8 @@ import "dotenv/config";
 import { and, eq, gt, inArray, lte } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { activities, activityReminders, participations } from "../db/schema.js";
+import { localeOf, tr } from "../utils/i18n.js";
+import type { Language } from "../utils/languages.js";
 import { NotificationService } from "./notification.services.js";
 
 const db = drizzle(process.env.DATABASE_URL!);
@@ -29,32 +31,49 @@ const RULES: ReminderRule[] = [
 
 // Heures affichées à l'heure de France, quel que soit le fuseau du serveur.
 const TIME_ZONE = "Europe/Paris";
-const timeFormat = new Intl.DateTimeFormat("fr-FR", { timeZone: TIME_ZONE, hour: "2-digit", minute: "2-digit" });
+const timeFormats: Record<Language, Intl.DateTimeFormat> = {
+  fr: new Intl.DateTimeFormat("fr-FR", { timeZone: TIME_ZONE, hour: "2-digit", minute: "2-digit" }),
+  es: new Intl.DateTimeFormat(localeOf("es"), { timeZone: TIME_ZONE, hour: "2-digit", minute: "2-digit" }),
+};
 const dayKeyFormat = new Intl.DateTimeFormat("fr-CA", { timeZone: TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" });
-const longDayFormat = new Intl.DateTimeFormat("fr-FR", { timeZone: TIME_ZONE, weekday: "long", day: "numeric", month: "long" });
+const longDayFormats: Record<Language, Intl.DateTimeFormat> = {
+  fr: new Intl.DateTimeFormat("fr-FR", { timeZone: TIME_ZONE, weekday: "long", day: "numeric", month: "long" }),
+  es: new Intl.DateTimeFormat(localeOf("es"), { timeZone: TIME_ZONE, weekday: "long", day: "numeric", month: "long" }),
+};
 
-function formatTime(date: Date): string {
-  return timeFormat.format(date).replace(":", "h");
+/** 18h30 en français, 18:30 en espagnol. */
+function formatTime(date: Date, language: Language = "fr"): string {
+  const time = timeFormats[language].format(date);
+  return language === "fr" ? time.replace(":", "h") : time;
 }
 
 /** « aujourd'hui à 18h30 », « demain à 9h00 » ou « le samedi 8 novembre à 10h00 ». */
-export function formatReminderWhen(start: Date, now: Date): string {
-  const time = formatTime(start);
+export function formatReminderWhen(start: Date, now: Date, language: Language = "fr"): string {
+  const time = formatTime(start, language);
   const startDay = dayKeyFormat.format(start);
-  if (startDay === dayKeyFormat.format(now)) return `aujourd'hui à ${time}`;
-  if (startDay === dayKeyFormat.format(new Date(now.getTime() + 24 * HOUR))) return `demain à ${time}`;
-  return `le ${longDayFormat.format(start)} à ${time}`;
+  if (startDay === dayKeyFormat.format(now)) return tr(language, "aujourd'hui à {{time}}", { time });
+  if (startDay === dayKeyFormat.format(new Date(now.getTime() + 24 * HOUR))) return tr(language, "demain à {{time}}", { time });
+  return tr(language, "le {{day}} à {{time}}", { day: longDayFormats[language].format(start), time });
 }
 
 export function reminderMessage(
   kind: ReminderKind,
   activity: { title: string; city: string | null; startDate: Date },
-  now: Date
+  now: Date,
+  language: Language = "fr"
 ): string {
   const place = activity.city ? ` (${activity.city})` : "";
   return kind === "HOUR"
-    ? `« ${activity.title} » commence bientôt, à ${formatTime(activity.startDate)}${place}.`
-    : `Rappel : « ${activity.title} » ${formatReminderWhen(activity.startDate, now)}${place}.`;
+    ? tr(language, "« {{title}} » commence bientôt, à {{time}}{{place}}.", {
+        title: activity.title,
+        time: formatTime(activity.startDate, language),
+        place,
+      })
+    : tr(language, "Rappel : « {{title}} » {{when}}{{place}}.", {
+        title: activity.title,
+        when: formatReminderWhen(activity.startDate, now, language),
+        place,
+      });
 }
 
 /**
@@ -117,7 +136,7 @@ export class ActivityReminderService {
           .onConflictDoNothing()
           .returning({ userId: activityReminders.userId });
 
-        const contenu = reminderMessage(rule.kind, activity, now);
+        const contenu = (language: Language) => reminderMessage(rule.kind, activity, now, language);
         for (const { userId } of reserved) {
           try {
             await NotificationService.create({
