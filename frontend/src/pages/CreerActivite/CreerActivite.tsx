@@ -14,6 +14,7 @@ import EtapeDetails from "./etapes/EtapeDetails";
 import EtapeApercu from "./etapes/EtapeApercu";
 import EtapeSucces from "./etapes/EtapeSucces";
 import "./CreerActivite.scss";
+import { useTranslation } from "react-i18next";
 import ModaleGenre from "../../components/ModaleGenre/ModaleGenre";
 import { AUDIENCE_LABELS, type ActivityAudience } from "../../lib/audience";
 
@@ -62,6 +63,7 @@ const STEP_META = [
 const TOTAL_STEPS = STEP_META.length;
 
 export default function CreerActivite() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { user } = useAuth();
   const { activeTerritory } = useTerritory();
@@ -156,14 +158,16 @@ export default function CreerActivite() {
       }
       if (code === "AUDIENCE_RESTRICTED" && form.audience !== "ALL") {
         setSubmitError(
-          `Pour organiser une activité « ${AUDIENCE_LABELS[form.audience].toLowerCase()} », ton profil doit l'indiquer (Modifier mon profil).`
+          t("Pour organiser une activité « {{audience}} », ton profil doit l'indiquer (Modifier mon profil).", {
+            audience: t(AUDIENCE_LABELS[form.audience]).toLowerCase(),
+          })
         );
         return;
       }
       const message =
         isAxiosError<{ message?: string }>(error) && error.response?.data?.message
-          ? error.response.data.message
-          : "Impossible de publier l'activité pour le moment.";
+          ? t(error.response.data.message)
+          : t("Impossible de publier l'activité pour le moment.");
       setSubmitError(message);
     } finally {
       setIsSubmitting(false);
@@ -178,8 +182,8 @@ export default function CreerActivite() {
         <EtapeSucces title={form.title} />
         <Celebration
           open={showCelebration}
-          title="Activité publiée !"
-          message="Les sportifs de ton territoire peuvent maintenant la voir et te rejoindre."
+          title={t("Activité publiée !")}
+          message={t("Les sportifs de ton territoire peuvent maintenant la voir et te rejoindre.")}
           onClose={() => setShowCelebration(false)}
         />
       </>
@@ -194,7 +198,7 @@ export default function CreerActivite() {
     return (
       <div className="creer-activite">
         <header className="creer-activite__header">
-          <button type="button" className="creer-activite__back" onClick={() => navigate(-1)} aria-label="Retour">
+          <button type="button" className="creer-activite__back" onClick={() => navigate(-1)} aria-label={t("Retour")}>
             <ArrowLeft size={20} />
           </button>
         </header>
@@ -210,7 +214,7 @@ export default function CreerActivite() {
           type="button"
           className="creer-activite__back"
           onClick={handleBack}
-          aria-label="Retour"
+          aria-label={t("Retour")}
         >
           <ArrowLeft size={20} />
         </button>
@@ -226,8 +230,8 @@ export default function CreerActivite() {
       </header>
 
       <div className="creer-activite__intro">
-        <h1 className="creer-activite__title">{meta.title}</h1>
-        <p className="creer-activite__subtitle">{meta.subtitle}</p>
+        <h1 className="creer-activite__title">{t(meta.title)}</h1>
+        <p className="creer-activite__subtitle">{t(meta.subtitle)}</p>
       </div>
 
       <div className="creer-activite__content">
@@ -250,7 +254,7 @@ export default function CreerActivite() {
             className="creer-activite__btn creer-activite__btn--ghost"
             onClick={handleBack}
           >
-            Retour
+            {t("Retour")}
           </button>
         )}
         {step < TOTAL_STEPS ? (
@@ -260,7 +264,7 @@ export default function CreerActivite() {
             onClick={handleNext}
             disabled={!canGoNext}
           >
-            Suivant
+            {t("Suivant")}
           </button>
         ) : (
           <button
@@ -269,7 +273,7 @@ export default function CreerActivite() {
             onClick={handlePublish}
             disabled={isSubmitting}
           >
-            {isSubmitting ? "Publication..." : "Publier l'activité"}
+            {isSubmitting ? t("Publication...") : t("Publier l'activité")}
           </button>
         )}
       </footer>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { Ban, Flag } from "lucide-react";
 import type { ReportTarget } from "../../api/moderation";
@@ -15,12 +16,13 @@ interface ModerationCardProps {
 
 /** Encadré discret "Signaler / Bloquer" en bas d'un profil ou d'une activité. */
 export default function ModerationCard({ report, block, onBlocked }: ModerationCardProps) {
+  const { t } = useTranslation();
   const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null);
   const [blockTarget, setBlockTarget] = useState<{ userId: string; pseudo: string } | null>(null);
 
   return (
     <div className="moderation-card">
-      <p>Un problème avec ce contenu ou ce membre ?</p>
+      <p>{t("Un problème avec ce contenu ou ce membre ?")}</p>
       <div className="moderation-card__actions">
         <button
           type="button"
@@ -35,7 +37,7 @@ export default function ModerationCard({ report, block, onBlocked }: ModerationC
             className="moderation-card__button moderation-card__button--danger"
             onClick={() => setBlockTarget(block)}
           >
-            <Ban size={15} strokeWidth={2.2} /> Bloquer {block.pseudo}
+            <Ban size={15} strokeWidth={2.2} /> {t("Bloquer {{name}}", { name: block.pseudo })}
           </button>
         )}
       </div>

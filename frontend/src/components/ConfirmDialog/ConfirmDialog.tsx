@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { TriangleAlert, X } from "lucide-react";
@@ -29,15 +30,19 @@ export default function ConfirmDialog({
   isOpen,
   title,
   description,
-  confirmWord = "SUPPRIMER",
-  confirmLabel = "Supprimer définitivement",
-  submittingLabel = "Suppression...",
+  confirmWord: confirmWordProp,
+  confirmLabel: confirmLabelProp,
+  submittingLabel: submittingLabelProp,
   icon,
   isSubmitting = false,
   errorMessage = null,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const { t } = useTranslation();
+  const confirmWord = confirmWordProp === undefined ? t("SUPPRIMER") : confirmWordProp;
+  const confirmLabel = confirmLabelProp ?? t("Supprimer définitivement");
+  const submittingLabel = submittingLabelProp ?? t("Suppression...");
   const [typedWord, setTypedWord] = useState("");
 
   useEffect(() => {
@@ -73,7 +78,7 @@ export default function ConfirmDialog({
           type="button"
           className="confirm-dialog__close"
           onClick={onCancel}
-          aria-label="Fermer"
+          aria-label={t("Fermer")}
         >
           <X size={20} />
         </button>
@@ -88,7 +93,7 @@ export default function ConfirmDialog({
         {confirmWord !== null && (
           <>
             <label className="confirm-dialog__label" htmlFor="confirm-dialog-input">
-              Pour confirmer, saisis <strong>{confirmWord}</strong> ci-dessous :
+              {t("Pour confirmer, saisis")} <strong>{confirmWord}</strong> {t("ci-dessous :")}
             </label>
             <input
               id="confirm-dialog-input"
@@ -113,7 +118,7 @@ export default function ConfirmDialog({
             onClick={onCancel}
             disabled={isSubmitting}
           >
-            Annuler
+            {t("Annuler")}
           </button>
           <button
             type="button"

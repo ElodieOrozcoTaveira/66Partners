@@ -1,3 +1,5 @@
+import i18n from "../i18n";
+
 export const WEEKDAYS = [
   "MONDAY",
   "TUESDAY",
@@ -21,5 +23,5 @@ const LABELS: Record<Weekday, string> = {
 };
 
 export function weekdayLabel(weekday: Weekday): string {
-  return LABELS[weekday];
+  return i18n.t(LABELS[weekday]);
 }

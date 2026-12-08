@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Flag, X } from "lucide-react";
@@ -23,6 +24,7 @@ const TITLES: Record<ReportTarget["context"], string> = {
  * prévenue ; le membre signalé n'en est pas informé.
  */
 export default function ReportDialog({ target, onClose }: { target: ReportTarget | null; onClose: () => void }) {
+  const { t } = useTranslation();
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [details, setDetails] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
@@ -59,7 +61,7 @@ export default function ReportDialog({ target, onClose }: { target: ReportTarget
       await reportContent(target, reason, details);
       setStatus("sent");
     } catch (err) {
-      setError(moderationErrorMessage(err, "Ton signalement n'a pas pu être envoyé."));
+      setError(moderationErrorMessage(err, t("Ton signalement n'a pas pu être envoyé.")));
       setStatus("idle");
     }
   }
@@ -67,7 +69,7 @@ export default function ReportDialog({ target, onClose }: { target: ReportTarget
   return createPortal(
     <div className="confirm-dialog-overlay" onClick={onClose}>
       <div className="confirm-dialog report-dialog" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="confirm-dialog__close" onClick={onClose} aria-label="Fermer">
+        <button type="button" className="confirm-dialog__close" onClick={onClose} aria-label={t("Fermer")}>
           <X size={20} />
         </button>
         <span className="confirm-dialog__icon">
@@ -76,20 +78,20 @@ export default function ReportDialog({ target, onClose }: { target: ReportTarget
 
         {status === "sent" ? (
           <>
-            <h3 className="confirm-dialog__title">Merci pour ton signalement</h3>
+            <h3 className="confirm-dialog__title">{t("Merci pour ton signalement")}</h3>
             <p className="confirm-dialog__description">
-              L'équipe va l'examiner rapidement. Le membre concerné n'en est pas informé.
+              {t("L'équipe va l'examiner rapidement. Le membre concerné n'en est pas informé.")}
             </p>
             <div className="confirm-dialog__actions">
               <button type="button" className="confirm-dialog__confirm" onClick={onClose}>
-                Fermer
+                {t("Fermer")}
               </button>
             </div>
           </>
         ) : (
           <>
-            <h3 className="confirm-dialog__title">{TITLES[target.context]}</h3>
-            <p className="confirm-dialog__description">Pourquoi signales-tu ce contenu ?</p>
+            <h3 className="confirm-dialog__title">{t(TITLES[target.context])}</h3>
+            <p className="confirm-dialog__description">{t("Pourquoi signales-tu ce contenu ?")}</p>
             <div className="report-dialog__reasons" role="radiogroup">
               {REPORT_REASONS.map((option) => (
                 <label
@@ -104,14 +106,14 @@ export default function ReportDialog({ target, onClose }: { target: ReportTarget
                     onChange={() => setReason(option.value)}
                   />
                   <span>
-                    <strong>{option.label}</strong>
-                    <small>{option.hint}</small>
+                    <strong>{t(option.label)}</strong>
+                    <small>{t(option.hint)}</small>
                   </span>
                 </label>
               ))}
             </div>
             <label className="confirm-dialog__label" htmlFor="report-details">
-              Précisions (facultatif)
+              {t("Précisions (facultatif)")}
             </label>
             <textarea
               id="report-details"
@@ -119,13 +121,13 @@ export default function ReportDialog({ target, onClose }: { target: ReportTarget
               value={details}
               maxLength={1000}
               rows={3}
-              placeholder="Ce qui s'est passé, quand…"
+              placeholder={t("Ce qui s'est passé, quand…")}
               onChange={(e) => setDetails(e.target.value)}
             />
             {error && <p className="confirm-dialog__error">{error}</p>}
             <div className="confirm-dialog__actions">
               <button type="button" className="confirm-dialog__cancel" onClick={onClose} disabled={status === "sending"}>
-                Annuler
+                {t("Annuler")}
               </button>
               <button
                 type="button"
@@ -133,10 +135,10 @@ export default function ReportDialog({ target, onClose }: { target: ReportTarget
                 onClick={() => void submit()}
                 disabled={!reason || status === "sending"}
               >
-                {status === "sending" ? "Envoi..." : "Envoyer"}
+                {status === "sending" ? t("Envoi...") : t("Envoyer")}
               </button>
             </div>
-            <p className="report-dialog__footnote">En cas de danger immédiat, contacte le 17 (police) ou le 112.</p>
+            <p className="report-dialog__footnote">{t("En cas de danger immédiat, contacte le 17 (police) ou le 112.")}</p>
           </>
         )}
       </div>

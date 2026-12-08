@@ -15,6 +15,7 @@ import ModerationCard from "../../components/Moderation/ModerationCard";
 import ReportDialog from "../../components/Moderation/ReportDialog";
 import type { ReportTarget } from "../../api/moderation";
 import "./DetailActivite.scss";
+import { useTranslation } from "react-i18next";
 import { useBranding } from "../../contexts/TerritoryContext";
 import ModaleGenre from "../../components/ModaleGenre/ModaleGenre";
 import { STRAVA_ENABLED } from "../../lib/features";
@@ -85,6 +86,7 @@ interface ParticipationRequest {
 }
 
 export default function DetailActivite() {
+  const { t } = useTranslation();
   const { asset } = useBranding();
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
@@ -237,8 +239,8 @@ export default function DetailActivite() {
       );
       toast.error(
         data?.code === "AUDIENCE_RESTRICTED" && data.message
-          ? data.message
-          : "Impossible d'envoyer la demande de participation."
+          ? t(data.message)
+          : t("Impossible d'envoyer la demande de participation.")
       );
     } finally {
       setIsJoining(false);
@@ -277,7 +279,7 @@ export default function DetailActivite() {
         "DetailActivite: failed to toggle carpool",
         err instanceof Error ? err.message : "Erreur inconnue",
       );
-      toast.error("Impossible de mettre à jour le covoiturage.");
+      toast.error(t("Impossible de mettre à jour le covoiturage."));
     } finally {
       setIsTogglingCarpool(false);
     }
@@ -301,7 +303,7 @@ export default function DetailActivite() {
         "DetailActivite: failed to accept request",
         err instanceof Error ? err.message : "Erreur inconnue",
       );
-      toast.error("Impossible d'accepter cette demande.");
+      toast.error(t("Impossible d'accepter cette demande."));
     }
   }
 
@@ -320,7 +322,7 @@ export default function DetailActivite() {
         "DetailActivite: failed to refuse request",
         err instanceof Error ? err.message : "Erreur inconnue",
       );
-      toast.error("Impossible de refuser cette demande.");
+      toast.error(t("Impossible de refuser cette demande."));
     }
   }
 
@@ -342,7 +344,7 @@ export default function DetailActivite() {
         "DetailActivite: failed to upload photo",
         err instanceof Error ? err.message : "Erreur inconnue",
       );
-      toast.error("La photo n'a pas pu être envoyée.");
+      toast.error(t("La photo n'a pas pu être envoyée."));
     } finally {
       setIsUploading(false);
     }
@@ -375,8 +377,8 @@ export default function DetailActivite() {
       );
       const message =
         isAxiosError<{ message?: string }>(err) && err.response?.data?.message
-          ? err.response.data.message
-          : "Impossible de supprimer l'activité pour le moment. Réessaie plus tard.";
+          ? t(err.response.data.message)
+          : t("Impossible de supprimer l'activité pour le moment. Réessaie plus tard.");
       setDeleteError(message);
       setIsDeleting(false);
     }
@@ -385,7 +387,7 @@ export default function DetailActivite() {
   if (isLoading) {
     return (
       <div className="detailactivite-page">
-        <p className="detailactivite-page__state">Chargement...</p>
+        <p className="detailactivite-page__state">{t("Chargement...")}</p>
       </div>
     );
   }
@@ -393,7 +395,7 @@ export default function DetailActivite() {
   if (notFound || !activity) {
     return (
       <div className="detailactivite-page">
-        <p className="detailactivite-page__state">Activité introuvable.</p>
+        <p className="detailactivite-page__state">{t("Activité introuvable.")}</p>
       </div>
     );
   }
@@ -405,9 +407,9 @@ export default function DetailActivite() {
   return (
     <div className="detailactivite-page">
       <div className="detailactivite-page__cover">
-        <img src={getSportPhoto(activity.sportName)} alt={activity.sportName} />
+        <img src={getSportPhoto(activity.sportName)} alt={t(activity.sportName)} />
         <div className="detailactivite-page__cover-overlay" />
-        <NavLink to="/explorer" className="detailactivite-page__back" aria-label="Retour">
+        <NavLink to="/explorer" className="detailactivite-page__back" aria-label={t("Retour")}>
           <ArrowLeft size={18} strokeWidth={2.2} />
         </NavLink>
         <span
@@ -415,7 +417,7 @@ export default function DetailActivite() {
           style={{ backgroundColor: color, color: getIconColor(color) }}
         >
           <Icon size={16} />
-          {activity.sportName}
+          {t(activity.sportName)}
         </span>
         {!hasEnded && activity.status !== "CANCELLED" ? (
           <span className="detailactivite-page__countdown">
@@ -429,11 +431,11 @@ export default function DetailActivite() {
 
         <div className="detailactivite-page__tags">
           <span className="detailactivite-page__level">
-            {LEVEL_LABELS[activity.levelRequired]}
+            {t(LEVEL_LABELS[activity.levelRequired])}
           </span>
           {activity.audience !== "ALL" && (
             <span className="detailactivite-page__level detailactivite-page__level--audience">
-              {AUDIENCE_LABELS[activity.audience]}
+              {t(AUDIENCE_LABELS[activity.audience])}
             </span>
           )}
           {StravaRouteLink && id && hasEnded && (isCreator || myParticipation?.status === "ACCEPTED") && (
@@ -450,7 +452,7 @@ export default function DetailActivite() {
               <Calendar size={18} />
             </span>
             <div>
-              <span className="detailactivite-page__info-label">Quand</span>
+              <span className="detailactivite-page__info-label">{t("Quand")}</span>
               <span className="detailactivite-page__info-value">
                 {formatWeekdayLong(startDate)} {formatDayMonth(startDate)} · {formatTime(startDate)}
               </span>
@@ -461,7 +463,7 @@ export default function DetailActivite() {
               <MapPin size={18} />
             </span>
             <div>
-              <span className="detailactivite-page__info-label">Où</span>
+              <span className="detailactivite-page__info-label">{t("Où")}</span>
               <span className="detailactivite-page__info-value">{activity.city}</span>
             </div>
           </div>
@@ -470,14 +472,16 @@ export default function DetailActivite() {
               <Users size={18} />
             </span>
             <div className="detailactivite-page__info-grow">
-              <span className="detailactivite-page__info-label">Participants</span>
+              <span className="detailactivite-page__info-label">{t("Participants")}</span>
               <span className="detailactivite-page__info-value">
                 {activity.participantsCount}/{activity.maxParticipants}
                 {activity.participantsCount < activity.maxParticipants
-                  ? ` · ${activity.maxParticipants - activity.participantsCount} place${
-                      activity.maxParticipants - activity.participantsCount > 1 ? "s" : ""
-                    } restante${activity.maxParticipants - activity.participantsCount > 1 ? "s" : ""}`
-                  : " · Complet"}
+                  ? ` · ${
+                      activity.maxParticipants - activity.participantsCount > 1
+                        ? t("{{count}} places restantes", { count: activity.maxParticipants - activity.participantsCount })
+                        : t("{{count}} place restante", { count: activity.maxParticipants - activity.participantsCount })
+                    }`
+                  : ` · ${t("Complet")}`}
               </span>
               <span className="detailactivite-page__gauge" aria-hidden="true">
                 <span
@@ -499,12 +503,12 @@ export default function DetailActivite() {
         >
           <img
             src={activity.creatorAvatar || asset("avatarDefault")}
-            alt={activity.creatorPseudo ?? "Compte supprimé"}
+            alt={activity.creatorPseudo ?? t("Compte supprimé")}
             className="detailactivite-page__creator-avatar"
           />
           {activity.creatorPseudo
-            ? `Organisée par ${activity.creatorPseudo}`
-            : "Organisateur du compte supprimé"}
+            ? t("Organisée par {{name}}", { name: activity.creatorPseudo })
+            : t("Organisateur du compte supprimé")}
         </NavLink>
 
         {StravaMeeting &&
@@ -521,10 +525,10 @@ export default function DetailActivite() {
 
         {isCreator ? (
           <section className="detailactivite-page__requests">
-            <h2>Demandes de participation</h2>
+            <h2>{t("Demandes de participation")}</h2>
             {requests.filter((r) => r.status !== "REFUSED").length === 0 ? (
               <p className="detailactivite-page__requests-empty">
-                Aucune demande pour l'instant.
+                {t("Aucune demande pour l'instant.")}
               </p>
             ) : (
               <div className="detailactivite-page__requests-list">
@@ -549,7 +553,7 @@ export default function DetailActivite() {
                             type="button"
                             className="request-row__accept"
                             onClick={() => handleAcceptRequest(request.id)}
-                            aria-label="Accepter"
+                            aria-label={t("Accepter")}
                           >
                             <Check size={14} strokeWidth={2.6} />
                           </button>
@@ -557,7 +561,7 @@ export default function DetailActivite() {
                             type="button"
                             className="request-row__refuse"
                             onClick={() => handleRefuseRequest(request.id)}
-                            aria-label="Refuser"
+                            aria-label={t("Refuser")}
                           >
                             <X size={14} strokeWidth={2.6} />
                           </button>
@@ -566,13 +570,13 @@ export default function DetailActivite() {
                         <NavLink
                           to={`/messages/${id}?carpool=${request.userId}`}
                           className="request-row__carpool"
-                          aria-label={`Discuter du covoiturage avec ${request.userPseudo}`}
+                          aria-label={t("Discuter du covoiturage avec {{name}}", { name: request.userPseudo })}
                         >
                           <Car size={13} strokeWidth={2.4} />
-                          Covoiturage
+                          {t("Covoiturage")}
                         </NavLink>
                       ) : (
-                        <span className="request-row__status">Inscrit·e</span>
+                        <span className="request-row__status">{t("Inscrit·e")}</span>
                       )}
                     </div>
                   ))}
@@ -589,7 +593,7 @@ export default function DetailActivite() {
               onClick={() => setIsDeleteDialogOpen(true)}
             >
               <Trash2 size={15} strokeWidth={2.2} />
-              Supprimer l'activité
+              {t("Supprimer l'activité")}
             </button>
           </section>
         )}
@@ -599,15 +603,15 @@ export default function DetailActivite() {
             {!myParticipation ? (
               hasEnded ? (
                 <button type="button" className="join-button" disabled>
-                  Activité déjà passée
+                  {t("Activité déjà passée")}
                 </button>
               ) : activity.participantsCount >= activity.maxParticipants ? (
                 <button type="button" className="join-button" disabled>
-                  Complet
+                  {t("Complet")}
                 </button>
               ) : activity.audience !== "ALL" && !canJoinAudience(activity.audience, user?.gender) ? (
                 <button type="button" className="join-button" disabled>
-                  {AUDIENCE_RESERVED_LABELS[activity.audience]}
+                  {t(AUDIENCE_RESERVED_LABELS[activity.audience])}
                 </button>
               ) : (
                 <button
@@ -616,43 +620,43 @@ export default function DetailActivite() {
                   onClick={handleJoin}
                   disabled={isJoining}
                 >
-                  {isJoining ? "Envoi..." : "Rejoindre l'activité"}
+                  {isJoining ? t("Envoi...") : t("Rejoindre l'activité")}
                 </button>
               )
             ) : myParticipation.status === "PENDING" ? (
               <>
-                <span className="join-badge join-badge--pending">Demande envoyée</span>
+                <span className="join-badge join-badge--pending">{t("Demande envoyée")}</span>
                 <button
                   type="button"
                   className="join-button join-button--outline"
                   onClick={handleCancelParticipation}
                 >
-                  Annuler ma demande
+                  {t("Annuler ma demande")}
                 </button>
               </>
             ) : myParticipation.status === "ACCEPTED" ? (
               <>
-                <span className="join-badge join-badge--accepted">Tu participes ✓</span>
+                <span className="join-badge join-badge--accepted">{t("Tu participes ✓")}</span>
                 <button
                   type="button"
                   className="join-button join-button--outline"
                   onClick={handleCancelParticipation}
                 >
-                  Se désinscrire
+                  {t("Se désinscrire")}
                 </button>
               </>
             ) : (
-              <span className="join-badge join-badge--refused">Demande refusée</span>
+              <span className="join-badge join-badge--refused">{t("Demande refusée")}</span>
             )}
           </div>
         )}
 
         {!isCreator && myParticipation?.status === "ACCEPTED" && (
           <section className="detailactivite-page__requests">
-            <h2>Participants</h2>
+            <h2>{t("Participants")}</h2>
             {participants.length === 0 ? (
               <p className="detailactivite-page__requests-empty">
-                Chargement des participants...
+                {t("Chargement des participants...")}
               </p>
             ) : (
               <div className="detailactivite-page__requests-list">
@@ -678,8 +682,8 @@ export default function DetailActivite() {
 
         {activity.carpoolEnabled && (
           <section className="detailactivite-page__carpool">
-            <h2>🚗 Covoiturage</h2>
-            <p className="detailactivite-page__carpool-text">Le créateur propose du covoiturage.</p>
+            <h2>🚗 {t("Covoiturage")}</h2>
+            <p className="detailactivite-page__carpool-text">{t("Le créateur propose du covoiturage.")}</p>
 
             {!isCreator && myParticipation?.status === "ACCEPTED" && (
               <>
@@ -691,7 +695,7 @@ export default function DetailActivite() {
                     disabled={isTogglingCarpool}
                   />
                   <span className="carpool-toggle__text">
-                    <span className="carpool-toggle__title">Je souhaite covoiturer</span>
+                    <span className="carpool-toggle__title">{t("Je souhaite covoiturer")}</span>
                   </span>
                 </label>
 
@@ -700,7 +704,7 @@ export default function DetailActivite() {
                     to={`/messages/${id}?carpool=${user?.id}`}
                     className="detailactivite-page__carpool-link"
                   >
-                    Ouvrir la conversation
+                    {t("Ouvrir la conversation")}
                   </NavLink>
                 )}
               </>
@@ -715,7 +719,7 @@ export default function DetailActivite() {
         {canSeePhotos && (
           <section className="detailactivite-page__photos">
             <div className="detailactivite-page__photos-header">
-              <h2>Photos</h2>
+              <h2>{t("Photos")}</h2>
               {hasEnded && (
                 <button
                   type="button"
@@ -723,7 +727,7 @@ export default function DetailActivite() {
                   disabled={isUploading}
                 >
                   <Plus size={14} strokeWidth={2.4} />
-                  Ajouter
+                  {t("Ajouter")}
                 </button>
               )}
               <input
@@ -737,25 +741,25 @@ export default function DetailActivite() {
 
             {!hasEnded ? (
               <p className="detailactivite-page__photos-empty">
-                Les photos seront disponibles après l'activité.
+                {t("Les photos seront disponibles après l'activité.")}
               </p>
             ) : photosLoading ? (
-              <p className="detailactivite-page__photos-empty">Chargement...</p>
+              <p className="detailactivite-page__photos-empty">{t("Chargement...")}</p>
             ) : photos.length === 0 ? (
               <p className="detailactivite-page__photos-empty">
-                Aucune photo pour l'instant. Sois le premier à en ajouter !
+                {t("Aucune photo pour l'instant. Sois le premier à en ajouter !")}
               </p>
             ) : (
               <div className="detailactivite-page__photos-grid">
                 {photos.map((photo) => (
                   <div key={photo.id} className="detailactivite-photo">
-                    <img src={photo.url} alt={`Photo ajoutée par ${photo.authorPseudo}`} />
+                    <img src={photo.url} alt={t("Photo ajoutée par {{name}}", { name: photo.authorPseudo })} />
                     {photo.uploaderId === user?.id ? (
                       <button
                         type="button"
                         className="detailactivite-photo__remove"
                         onClick={() => handleDelete(photo.id)}
-                        aria-label="Supprimer la photo"
+                        aria-label={t("Supprimer la photo")}
                       >
                         <Trash2 size={13} />
                       </button>
@@ -764,8 +768,8 @@ export default function DetailActivite() {
                         type="button"
                         className="detailactivite-photo__remove"
                         onClick={() => setReportTarget({ context: "PHOTO", targetId: photo.id })}
-                        aria-label="Signaler la photo"
-                        title="Signaler la photo"
+                        aria-label={t("Signaler la photo")}
+                        title={t("Signaler la photo")}
                       >
                         <Flag size={13} />
                       </button>
@@ -780,10 +784,10 @@ export default function DetailActivite() {
         {/* Signaler l'activité / bloquer l'organisateur (pas sur ses propres activités). */}
         {!isCreator && (
           <ModerationCard
-            report={{ context: "ACTIVITY", targetId: activity.id, label: "Signaler cette activité" }}
+            report={{ context: "ACTIVITY", targetId: activity.id, label: t("Signaler cette activité") }}
             block={
               activity.creatorId
-                ? { userId: activity.creatorId, pseudo: activity.creatorPseudo ?? "l'organisateur" }
+                ? { userId: activity.creatorId, pseudo: activity.creatorPseudo ?? t("l'organisateur") }
                 : undefined
             }
             onBlocked={() => navigate("/explorer", { replace: true })}
@@ -795,8 +799,8 @@ export default function DetailActivite() {
 
       <ConfirmDialog
         isOpen={isDeleteDialogOpen}
-        title="Supprimer définitivement cette activité ?"
-        description="Cette action est irréversible. L'activité, les demandes de participation, les discussions et les photos associées seront définitivement supprimées."
+        title={t("Supprimer définitivement cette activité ?")}
+        description={t("Cette action est irréversible. L'activité, les demandes de participation, les discussions et les photos associées seront définitivement supprimées.")}
         isSubmitting={isDeleting}
         errorMessage={deleteError}
         onConfirm={handleDeleteActivity}
@@ -819,8 +823,8 @@ export default function DetailActivite() {
       )}
       <Celebration
         open={showCelebration}
-        title="Demande envoyée !"
-        message="L'organisateur va recevoir ta demande. Tu seras prévenu dès qu'il répond."
+        title={t("Demande envoyée !")}
+        message={t("L'organisateur va recevoir ta demande. Tu seras prévenu dès qu'il répond.")}
         onClose={() => setShowCelebration(false)}
       />
     </div>

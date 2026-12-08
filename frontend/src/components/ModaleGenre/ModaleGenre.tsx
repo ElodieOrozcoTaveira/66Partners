@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
@@ -27,6 +28,7 @@ interface ModaleGenreProps {
  * « Modifier mon profil ».
  */
 export default function ModaleGenre({ isOpen, audience, onClose, onSaved }: ModaleGenreProps) {
+  const { t } = useTranslation();
   const { refreshUser } = useAuth();
   const [choice, setChoice] = useState<Gender | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -54,8 +56,8 @@ export default function ModaleGenre({ isOpen, audience, onClose, onSaved }: Moda
     } catch (err) {
       setError(
         isAxiosError<{ message?: string }>(err) && err.response?.data?.message
-          ? err.response.data.message
-          : "Impossible d'enregistrer. Réessaie."
+          ? t(err.response.data.message)
+          : t("Impossible d'enregistrer. Réessaie.")
       );
     } finally {
       setIsSaving(false);
@@ -71,14 +73,14 @@ export default function ModaleGenre({ isOpen, audience, onClose, onSaved }: Moda
         aria-labelledby="modale-genre-title"
         onClick={(event) => event.stopPropagation()}
       >
-        <button type="button" className="modale-genre__close" onClick={onClose} aria-label="Fermer">
+        <button type="button" className="modale-genre__close" onClick={onClose} aria-label={t("Fermer")}>
           <X size={20} />
         </button>
         <h3 id="modale-genre-title" className="modale-genre__title">
-          Activité « {AUDIENCE_LABELS[audience].toLowerCase()} »
+          {t("Activité « {{audience}} »", { audience: t(AUDIENCE_LABELS[audience]).toLowerCase() })}
         </h3>
-        <p className="modale-genre__text">Pour continuer, indique ton genre.</p>
-        <p className="modale-genre__hint">{GENDER_EXPLANATION}</p>
+        <p className="modale-genre__text">{t("Pour continuer, indique ton genre.")}</p>
+        <p className="modale-genre__hint">{t(GENDER_EXPLANATION)}</p>
 
         <div className="modale-genre__options" role="radiogroup">
           {(Object.keys(GENDER_LABELS) as Gender[]).map((gender) => (
@@ -93,7 +95,7 @@ export default function ModaleGenre({ isOpen, audience, onClose, onSaved }: Moda
                 checked={choice === gender}
                 onChange={() => setChoice(gender)}
               />
-              {GENDER_LABELS[gender]}
+              {t(GENDER_LABELS[gender])}
             </label>
           ))}
         </div>
@@ -106,7 +108,7 @@ export default function ModaleGenre({ isOpen, audience, onClose, onSaved }: Moda
           onClick={handleSave}
           disabled={!choice || isSaving}
         >
-          {isSaving ? "Enregistrement..." : "Enregistrer et continuer"}
+          {isSaving ? t("Enregistrement...") : t("Enregistrer et continuer")}
         </button>
       </div>
     </div>,

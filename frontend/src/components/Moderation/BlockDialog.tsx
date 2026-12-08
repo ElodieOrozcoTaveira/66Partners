@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Ban, X } from "lucide-react";
@@ -13,6 +14,7 @@ interface BlockDialogProps {
 
 /** Confirmation de blocage : les deux membres deviennent invisibles l'un pour l'autre. */
 export default function BlockDialog({ member, onClose, onBlocked }: BlockDialogProps) {
+  const { t } = useTranslation();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -39,7 +41,7 @@ export default function BlockDialog({ member, onClose, onBlocked }: BlockDialogP
       await blockUser(member.userId);
       onBlocked();
     } catch (err) {
-      setError(moderationErrorMessage(err, "Le blocage n'a pas pu aboutir. Réessaie dans un instant."));
+      setError(moderationErrorMessage(err, t("Le blocage n'a pas pu aboutir. Réessaie dans un instant.")));
       setIsSubmitting(false);
     }
   }
@@ -47,24 +49,23 @@ export default function BlockDialog({ member, onClose, onBlocked }: BlockDialogP
   return createPortal(
     <div className="confirm-dialog-overlay" onClick={onClose}>
       <div className="confirm-dialog" role="alertdialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="confirm-dialog__close" onClick={onClose} aria-label="Fermer">
+        <button type="button" className="confirm-dialog__close" onClick={onClose} aria-label={t("Fermer")}>
           <X size={20} />
         </button>
         <span className="confirm-dialog__icon">
           <Ban size={22} strokeWidth={2.2} />
         </span>
-        <h3 className="confirm-dialog__title">Bloquer {member.pseudo} ?</h3>
+        <h3 className="confirm-dialog__title">{t("Bloquer {{name}} ?", { name: member.pseudo })}</h3>
         <p className="confirm-dialog__description">
-          Vous ne verrez plus vos profils, activités, messages et photos respectifs, et ses demandes en cours pour tes
-          prochaines activités seront retirées. Il n'en sera pas informé. Tu pourras le débloquer depuis ton profil.
+          {t("Vous ne verrez plus vos profils, activités, messages et photos respectifs, et ses demandes en cours pour tes prochaines activités seront retirées. Il n'en sera pas informé. Tu pourras le débloquer depuis ton profil.")}
         </p>
         {error && <p className="confirm-dialog__error">{error}</p>}
         <div className="confirm-dialog__actions">
           <button type="button" className="confirm-dialog__cancel" onClick={onClose} disabled={isSubmitting}>
-            Annuler
+            {t("Annuler")}
           </button>
           <button type="button" className="confirm-dialog__confirm" onClick={() => void confirm()} disabled={isSubmitting}>
-            {isSubmitting ? "Blocage..." : "Bloquer"}
+            {isSubmitting ? t("Blocage...") : t("Bloquer")}
           </button>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import i18n from "../i18n";
 // Signalements et blocages entre membres (backend : /api/reports,
 // /api/users/:id/block, /api/users/me/blocks).
 
@@ -47,5 +48,5 @@ export async function fetchMyBlocks(): Promise<BlockedMember[]> {
 /** Message d'erreur du serveur, ou texte par défaut. */
 export function moderationErrorMessage(error: unknown, fallback: string): string {
   const data = (error as { response?: { data?: { message?: unknown } } })?.response?.data;
-  return typeof data?.message === "string" && data.message ? data.message : fallback;
+  return typeof data?.message === "string" && data.message ? i18n.t(data.message) : fallback;
 }

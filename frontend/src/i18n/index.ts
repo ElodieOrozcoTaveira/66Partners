@@ -63,4 +63,9 @@ export function currentLanguage(): Language {
   return isLanguage(i18n.language) ? i18n.language : "fr";
 }
 
+/** Locale Intl de la langue actuelle (dates, heures, nombres). */
+export function currentLocale(): string {
+  return currentLanguage() === "es" ? "es-ES" : "fr-FR";
+}
+
 export default i18n;

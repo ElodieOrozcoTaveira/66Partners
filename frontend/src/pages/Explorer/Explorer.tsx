@@ -15,6 +15,7 @@ import "./Explorer.scss";
 import { useBranding } from "../../contexts/TerritoryContext";
 import { AUDIENCE_LABELS, AUDIENCE_OPTIONS, type ActivityAudience } from "../../lib/audience";
 import { useAuth } from "../../contexts/AuthContext";
+import { useTranslation } from "react-i18next";
 import DiscoveryInvite from "../../components/DiscoveryInvite/DiscoveryInvite";
 
 // Leaflet n'est chargé qu'à l'ouverture de la carte.
@@ -60,7 +61,8 @@ interface ActivitiesResponse {
 }
 
 export default function Explorer() {
-  const { brandName, territoryOf } = useBranding();
+  const { t } = useTranslation();
+  const { brandName, territoryOf, territoryName } = useBranding();
   const { user } = useAuth();
   // « Autour de moi » : position demandée seulement au clic (ou déjà accordée).
   const location = useUserLocation();
@@ -107,7 +109,7 @@ export default function Explorer() {
         setActivities(activitiesRes.data.activities);
         setSports(sportsRes.data.sports);
       })
-      .catch(() => setError("Impossible de charger les activités."))
+      .catch(() => setError(t("Impossible de charger les activités.")))
       .finally(() => setIsLoading(false));
   }, [activeTerritory, datePreset]);
 
@@ -163,7 +165,7 @@ export default function Explorer() {
   const invite = user ? <DiscoveryInvite hidden={view === "members"} onAccept={openMembersView} /> : null;
 
   if (isLoading)
-    return <>{invite}<p className="explorer-state">Chargement des activités...</p></>;
+    return <>{invite}<p className="explorer-state">{t("Chargement des activités...")}</p></>;
   if (error) return <>{invite}<p className="explorer-state">{error}</p></>;
 
   return (
@@ -172,11 +174,10 @@ export default function Explorer() {
     <div className="container-explorer">
       <span className="eyebrow">{brandName}</span>
       <h1 className="container-explorer__titre">
-        Les activités {territoryOf}
+        {t("Les activités {{of}}", { of: territoryOf, territory: territoryName })}
       </h1>
       <p className="container-explorer__soustitre">
-        Découvre les sorties sportives proposées par la communauté près de chez
-        toi.
+        {t("Découvre les sorties sportives proposées par la communauté près de chez toi.")}
       </p>
 
       {/* Filtres d'activités : sans objet dans l'onglet Sportifs. */}
@@ -192,8 +193,8 @@ export default function Explorer() {
             >
               <Navigation size={16} />
               {location.status === "locating"
-                ? "Localisation…"
-                : `Autour de moi · ${DEFAULT_SEARCH_RADIUS_KM} km`}
+                ? t("Localisation…")
+                : t("Autour de moi · {{radius}} km", { radius: DEFAULT_SEARCH_RADIUS_KM })}
             </button>
             {nearby ? (
               <span className="around-count">
@@ -201,7 +202,7 @@ export default function Explorer() {
               </span>
             ) : location.status === "denied" ? (
               <span className="around-hint">
-                Autorise la localisation dans ton navigateur pour voir les sorties autour de toi.
+                {t("Autorise la localisation dans ton navigateur pour voir les sorties autour de toi.")}
               </span>
             ) : null}
           </div>
@@ -209,7 +210,7 @@ export default function Explorer() {
           <Recherche
             value={search}
             onChange={setSearch}
-            placeholder="Rechercher une activité..."
+            placeholder={t("Rechercher une activité...")}
           />
 
           <div className="container-explorer__filters">
@@ -229,13 +230,13 @@ export default function Explorer() {
                     })
                   }
                 >
-                  {DATE_PRESET_LABELS[preset]}
+                  {t(DATE_PRESET_LABELS[preset])}
                 </button>
               );
             })}
           </div>
 
-          <div className="container-explorer__filters" role="radiogroup" aria-label="Public">
+          <div className="container-explorer__filters" role="radiogroup" aria-label={t("Public")}>
             {AUDIENCE_OPTIONS.map((audience) => (
               <button
                 key={audience}
@@ -252,7 +253,7 @@ export default function Explorer() {
                   })
                 }
               >
-                {audience === "ALL" ? "Tous publics" : AUDIENCE_LABELS[audience]}
+                {audience === "ALL" ? t("Tous publics") : t(AUDIENCE_LABELS[audience])}
               </button>
             ))}
           </div>
@@ -270,7 +271,7 @@ export default function Explorer() {
                   })
                 }
               >
-                Tous
+                {t("Tous")}
               </button>
               {availableSports.map((sport) => {
                 const { icon: Icon, color } = getSportVisual(sport.name);
@@ -290,7 +291,7 @@ export default function Explorer() {
                     }
                   >
                     <Icon size={14} color={isActive ? getIconColor(color) : color} />
-                    {sport.name}
+                    {t(sport.name)}
                   </button>
                 );
               })}
@@ -299,11 +300,13 @@ export default function Explorer() {
         </>
       )}
 
-      <div className="explorer-view" role="tablist" aria-label="Affichage">
+      <div className="explorer-view" role="tablist" aria-label={t("Affichage")}>
         <span className="explorer-view__count">
           {view === "members"
-            ? "Sportifs autour de toi"
-            : `${filteredActivities.length} activité${filteredActivities.length > 1 ? "s" : ""}`}
+            ? t("Sportifs autour de toi")
+            : filteredActivities.length > 1
+              ? t("{{count}} activités", { count: filteredActivities.length })
+              : t("{{count}} activité", { count: filteredActivities.length })}
         </span>
         <div className="explorer-view__switch">
           {(["list", "map", "members"] as const).map((mode) => (
@@ -339,18 +342,18 @@ export default function Explorer() {
               ) : (
                 <UserRound size={15} strokeWidth={2.4} />
               )}
-              {mode === "list" ? "Liste" : mode === "map" ? "Carte" : "Sportifs"}
+              {mode === "list" ? t("Liste") : mode === "map" ? t("Carte") : t("Sportifs")}
             </button>
           ))}
         </div>
       </div>
 
       {view === "members" ? (
-        <Suspense fallback={<p className="explorer-state">Chargement...</p>}>
+        <Suspense fallback={<p className="explorer-state">{t("Chargement...")}</p>}>
           <MembersAround territoryCode={activeTerritory?.code} />
         </Suspense>
       ) : view === "map" ? (
-        <Suspense fallback={<p className="explorer-state">Chargement de la carte...</p>}>
+        <Suspense fallback={<p className="explorer-state">{t("Chargement de la carte...")}</p>}>
           <ActivitiesMap
             activities={filteredActivities}
             territoryCode={activeTerritory?.code}
@@ -362,7 +365,7 @@ export default function Explorer() {
       ) : filteredActivities.length === 0 ? (
         search.trim() || selectedSportId || audienceFilter !== "ALL" || aroundMe ? (
           <p className="explorer-state">
-            Aucune activité ne correspond à ta recherche.
+            {t("Aucune activité ne correspond à ta recherche.")}
           </p>
         ) : (
           <div className="container-explorer__empty">
@@ -370,17 +373,16 @@ export default function Explorer() {
               <CalendarPlus size={26} />
             </span>
             <h2 className="container-explorer__empty-title">
-              Pas encore d'activité
+              {t("Pas encore d'activité")}
             </h2>
             <p className="container-explorer__empty-text">
-              Sois le premier à proposer une sortie, une séance ou une activité
-              près de chez toi !
+              {t("Sois le premier à proposer une sortie, une séance ou une activité près de chez toi !")}
             </p>
             <NavLink
               to="/mesactivités/nouvelle"
               className="container-explorer__empty-cta"
             >
-              Créer une activité
+              {t("Créer une activité")}
             </NavLink>
           </div>
         )

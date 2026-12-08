@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { NavLink } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import type { GeoJSONSource, LngLatBoundsLike } from "maplibre-gl";
 import { CalendarDays, ChevronRight, LocateFixed, MapPin, Users, X } from "lucide-react";
 import { useBranding } from "../../contexts/TerritoryContext";
@@ -92,6 +93,7 @@ export default function ActivitiesMap({
   onLocate,
   locating,
 }: ActivitiesMapProps) {
+  const { t } = useTranslation();
   const { brandName } = useBranding();
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -235,21 +237,21 @@ export default function ActivitiesMap({
 
   return (
     <div className="activities-map">
-      <div ref={containerRef} className="activities-map__canvas" aria-label={`Carte des activités ${brandName}`} />
+      <div ref={containerRef} className="activities-map__canvas" aria-label={t("Carte des activités {{brand}}", { brand: brandName })} />
 
       <button
         type="button"
         className="activities-map__locate"
         onClick={() => void locate()}
         disabled={locating}
-        aria-label="Me localiser"
-        title="Me localiser"
+        aria-label={t("Me localiser")}
+        title={t("Me localiser")}
       >
         <LocateFixed size={19} strokeWidth={2.4} />
       </button>
 
       {points.length === 0 && (
-        <p className="activities-map__notice">Aucune activité à afficher sur la carte pour ces filtres.</p>
+        <p className="activities-map__notice">{t("Aucune activité à afficher sur la carte pour ces filtres.")}</p>
       )}
       {points.length > 0 && missing > 0 && !selected && (
         <p className="activities-map__notice">
@@ -265,7 +267,7 @@ export default function ActivitiesMap({
             type="button"
             className="activities-map__sheet-close"
             onClick={() => setSelectedId(null)}
-            aria-label="Fermer"
+            aria-label={t("Fermer")}
           >
             <X size={16} strokeWidth={2.6} />
           </button>
@@ -274,7 +276,7 @@ export default function ActivitiesMap({
             <span className="activities-map__card-body">
               <span className="activities-map__sport" style={{ color: sportVisual.color }}>
                 <sportVisual.icon size={13} strokeWidth={2.6} />
-                {selected.sportName}
+                {t(selected.sportName)}
               </span>
               <span className="activities-map__title">{selected.title}</span>
               <span className="activities-map__meta">

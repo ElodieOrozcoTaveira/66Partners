@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { getIconColor, getSportVisual } from "../../../lib/sportVisuals";
 import type { CreerActiviteForm, Sport } from "../CreerActivite";
 
@@ -8,6 +9,7 @@ interface EtapeInfosProps {
 }
 
 export default function EtapeInfos({ form, sports, onChange }: EtapeInfosProps) {
+  const { t } = useTranslation();
   const selectedSport = sports.find((sport) => sport.id === form.sportId) ?? null;
   const { icon: Icon, color } = getSportVisual(selectedSport?.name ?? "");
 
@@ -15,7 +17,7 @@ export default function EtapeInfos({ form, sports, onChange }: EtapeInfosProps) 
     <div className="etape-fields">
       <div className="etape-field">
         <label className="etape-label" htmlFor="sport">
-          Sport
+          {t("Sport")}
         </label>
         <div className="sport-select">
           {selectedSport && (
@@ -30,11 +32,11 @@ export default function EtapeInfos({ form, sports, onChange }: EtapeInfosProps) 
             onChange={(event) => onChange({ sportId: event.target.value })}
           >
             <option value="" disabled>
-              Choisir un sport
+              {t("Choisir un sport")}
             </option>
             {sports.map((sport) => (
               <option key={sport.id} value={sport.id}>
-                {sport.name}
+                {t(sport.name)}
               </option>
             ))}
           </select>
@@ -43,13 +45,13 @@ export default function EtapeInfos({ form, sports, onChange }: EtapeInfosProps) 
 
       <div className="etape-field">
         <label className="etape-label" htmlFor="titre">
-          Titre de l'activité
+          {t("Titre de l'activité")}
         </label>
         <input
           id="titre"
           type="text"
           className="etape-input"
-          placeholder="Ex. Footing au parc Sant-Vicens"
+          placeholder={t("Ex. Footing au parc Sant-Vicens")}
           value={form.title}
           maxLength={150}
           onChange={(event) => onChange({ title: event.target.value })}
@@ -58,12 +60,12 @@ export default function EtapeInfos({ form, sports, onChange }: EtapeInfosProps) 
 
       <div className="etape-field">
         <label className="etape-label" htmlFor="description">
-          Description
+          {t("Description")}
         </label>
         <textarea
           id="description"
           className="etape-textarea"
-          placeholder="Sortie conviviale, allure, ambiance recherchée..."
+          placeholder={t("Sortie conviviale, allure, ambiance recherchée...")}
           rows={4}
           maxLength={2000}
           value={form.description}
