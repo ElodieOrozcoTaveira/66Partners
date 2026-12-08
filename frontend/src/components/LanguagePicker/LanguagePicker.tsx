@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LANGUAGES, setLanguage, type Language } from "../../i18n";
 import "./LanguagePicker.scss";
@@ -22,36 +23,92 @@ function Flag({ code }: { code: Language }) {
 }
 
 /**
- * Onglets de langue avec drapeau. Changer d'onglet traduit tout de suite
- * l'interface ; le choix est ensuite enregistré avec le compte.
+ * Petit onglet avec le drapeau de la langue actuelle. Un clic ouvre la liste
+ * des langues (drapeau + nom) ; choisir une langue traduit tout de suite
+ * l'interface, le choix est ensuite enregistré avec le compte.
  */
 export default function LanguagePicker({ id = "language-picker" }: { id?: string }) {
   const { t, i18n } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const current = LANGUAGES.find((language) => language.code === i18n.language) ?? LANGUAGES[0];
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        // Ne ferme pas la modale en même temps que la liste.
+        event.stopPropagation();
+        setOpen(false);
+        toggleRef.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey, true);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey, true);
+    };
+  }, [open]);
+
+  const choose = (code: Language) => {
+    setLanguage(code);
+    setOpen(false);
+    toggleRef.current?.focus();
+  };
 
   return (
-    <div className="language-picker" role="radiogroup" aria-labelledby={`${id}-label`}>
+    <div className="language-picker" ref={rootRef}>
       <span id={`${id}-label`} className="language-picker__label">
         {t("Langue")}
       </span>
-      <div className="language-picker__tabs">
-        {LANGUAGES.map((language) => {
-          const active = i18n.language === language.code;
-          return (
-            <button
-              key={language.code}
-              type="button"
-              role="radio"
-              aria-checked={active}
-              className={`language-picker__tab${active ? " language-picker__tab--active" : ""}`}
-              onClick={() => setLanguage(language.code)}
-            >
-              <span className="language-picker__flag">
-                <Flag code={language.code} />
-              </span>
-              {language.label}
-            </button>
-          );
-        })}
+      <div className="language-picker__anchor">
+        <button
+          ref={toggleRef}
+          id={id}
+          type="button"
+          className={`language-picker__toggle${open ? " language-picker__toggle--open" : ""}`}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-controls={`${id}-list`}
+          aria-label={`${t("Langue")} : ${current.label}`}
+          onClick={() => setOpen((value) => !value)}
+        >
+          <span className="language-picker__flag">
+            <Flag code={current.code} />
+          </span>
+          <svg className="language-picker__chevron" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+        {open && (
+          <ul id={`${id}-list`} className="language-picker__list" role="listbox" aria-labelledby={`${id}-label`}>
+            {LANGUAGES.map((language) => {
+              const active = language.code === current.code;
+              return (
+                <li key={language.code} role="presentation">
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={active}
+                    lang={language.code}
+                    className={`language-picker__option${active ? " language-picker__option--active" : ""}`}
+                    onClick={() => choose(language.code)}
+                  >
+                    <span className="language-picker__flag">
+                      <Flag code={language.code} />
+                    </span>
+                    {language.label}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
     </div>
   );
