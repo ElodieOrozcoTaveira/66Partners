@@ -24,8 +24,10 @@ import OseCreer from "../../components/HomeComponents/OseCreer/OseCreer";
 import SuisNous from "../../components/HomeComponents/Facebook/SuisNous";
 import { useBranding } from "../../contexts/TerritoryContext";
 
+import { useTranslation } from "react-i18next";
 export default function Home() {
-  const { taglineLeadLines, taglineAccent, asset, brandName, territoryIn } = useBranding();
+  const { t } = useTranslation();
+  const { taglineLeadLines, taglineAccent, asset, brandName, territoryIn, territoryName } = useBranding();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [activeModal, setActiveModal] = useState<"login" | "register" | null>(null);
@@ -64,27 +66,30 @@ export default function Home() {
                 }}
               >
                 <span className="home-hero__new-tag">
-                  <Sparkles size={12} strokeWidth={2.6} /> Nouveau
+                  <Sparkles size={12} strokeWidth={2.6} /> {t("Nouveau")}
                 </span>
-                {brandName} s'est refait une beauté
+                {t("{{brand}} s'est refait une beauté", { brand: brandName })}
                 <ArrowRight size={14} />
               </a>
               <h1 className="home-hero__titre">
                 {taglineLeadLines.map((line) => (
-                  <span key={line} className="home-hero__titre-ligne">{line}</span>
+                  <span key={line} className="home-hero__titre-ligne">{t(line)}</span>
                 ))}
-                <span className="home-hero__titre-ligne home-hero__titre-accent">{taglineAccent}</span>
+                <span className="home-hero__titre-ligne home-hero__titre-accent">
+                  {/^Ton (\S+)\.$/.test(taglineAccent)
+                    ? t("Ton {{code}}.", { code: taglineAccent.slice(4, -1) })
+                    : t(taglineAccent)}
+                </span>
               </h1>
               <p className="home-hero__soustitre">
-                La plateforme qui regroupe tous les sportifs. <br></br> Trouve des partenaires, rejoins une
-                sortie en un clic et retrouve le groupe sur place.
+                {t("La plateforme qui regroupe tous les sportifs.")} <br></br> {t("Trouve des partenaires, rejoins une sortie en un clic et retrouve le groupe sur place.")}
               </p>
               <div className="home-hero__actions">
                 <NavLink to="/explorer" className="btn btn--primary" onClick={handleExplorerClick}>
-                  <Compass size={18} /> Découvrir les activités
+                  <Compass size={18} /> {t("Découvrir les activités")}
                 </NavLink>
                 <button type="button" className="btn btn--light" onClick={openRegister}>
-                  {user ? "Mon tableau de bord" : "Créer mon compte"} <ArrowRight size={17} />
+                  {user ? t("Mon tableau de bord") : t("Créer mon compte")} <ArrowRight size={17} />
                 </button>
               </div>
             </div>
@@ -94,19 +99,19 @@ export default function Home() {
                 <span className="home-hero__toast-icon">
                   <MapPin size={16} />
                 </span>
-                Des sorties près de chez toi
+                {t("Des sorties près de chez toi")}
               </div>
               <div className="home-hero__toast">
                 <span className="home-hero__toast-icon home-hero__toast-icon--accent">
                   <BellRing size={16} />
                 </span>
-                Rappel : c'est demain !
+                {t("Rappel : c'est demain !")}
               </div>
               <div className="home-hero__toast">
                 <span className="home-hero__toast-icon home-hero__toast-icon--ok">
                   <CheckCircle2 size={16} />
                 </span>
-                Demande acceptée · Footing du dimanche
+                {t("Demande acceptée · Footing du dimanche")}
               </div>
             </div>
           </div>
@@ -140,18 +145,17 @@ export default function Home() {
         <div className="home-final__inner" style={{ backgroundImage: `url(${asset("cover")})` }}>
           <div className="home-final__tint" />
           <div className="home-final__content">
-            <h2 className="home-final__titre">Prêt à bouger {territoryIn}&nbsp;?</h2>
+            <h2 className="home-final__titre">{t("Prêt à bouger {{in}}\u00a0?", { in: territoryIn, territory: territoryName })}</h2>
             <p className="home-final__texte">
-              Rejoins la communauté {brandName} : c'est gratuit, et ta prochaine sortie
-              est peut-être déjà en ligne.
+              {t("Rejoins la communauté {{brand}} : c'est gratuit, et ta prochaine sortie est peut-être déjà en ligne.", { brand: brandName })}
             </p>
             <div className="home-final__actions">
               <NavLink to="/explorer" className="btn btn--accent" onClick={handleExplorerClick}>
-                <Compass size={18} /> Voir les activités
+                <Compass size={18} /> {t("Voir les activités")}
               </NavLink>
               {!user ? (
                 <button type="button" className="btn btn--light" onClick={() => setActiveModal("register")}>
-                  Créer mon compte
+                  {t("Créer mon compte")}
                 </button>
               ) : null}
             </div>

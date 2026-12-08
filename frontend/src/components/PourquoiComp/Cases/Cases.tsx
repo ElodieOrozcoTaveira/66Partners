@@ -1,5 +1,6 @@
 import { Calendar, MapPin, ShieldCheck, Users } from "lucide-react";
 import JoinCta from "../../JoinCta/JoinCta";
+import { useTranslation } from "react-i18next";
 import "./Cases.scss";
 
 const CASES = [
@@ -26,6 +27,7 @@ const CASES = [
 ];
 
 export default function Cases() {
+  const { t } = useTranslation();
   return (
     <>
       <section className="cases page-container">
@@ -38,8 +40,8 @@ export default function Cases() {
                   <Icon size={22} />
                 </span>
                 <div>
-                  <h2 className="cases__titre">{item.titre}</h2>
-                  <p className="cases__p">{item.paragraphe}</p>
+                  <h2 className="cases__titre">{t(item.titre)}</h2>
+                  <p className="cases__p">{t(item.paragraphe)}</p>
                 </div>
               </li>
             );
@@ -48,8 +50,8 @@ export default function Cases() {
       </section>
 
       <JoinCta
-        title="Prêt à vivre l'aventure avec nous ?"
-        text="Rejoins la communauté : c'est gratuit et ça prend moins d'une minute."
+        title={t("Prêt à vivre l'aventure avec nous ?")}
+        text={t("Rejoins la communauté : c'est gratuit et ça prend moins d'une minute.")}
       />
     </>
   );

@@ -7,6 +7,7 @@ import type { ActivityLevel } from "../../../lib/activityLabels";
 import type { ActivityAudience } from "../../../lib/audience";
 import api from "../../../lib/axios";
 import { useAuth } from "../../../contexts/AuthContext";
+import { useTranslation } from "react-i18next";
 import "./NearbySection.scss";
 
 // Chargées à la demande : ces modales embarquent react-icons (cf. Home.tsx).
@@ -41,7 +42,8 @@ interface ActivitiesResponse {
 }
 
 export default function ActivitésProche() {
-  const { territoryOf } = useBranding();
+  const { t } = useTranslation();
+  const { territoryOf, territoryName } = useBranding();
   const { activeTerritory } = useTerritory();
   const territoryCode = activeTerritory?.code;
   const { user } = useAuth();
@@ -97,13 +99,13 @@ export default function ActivitésProche() {
     <section className="nearby page-container" aria-labelledby="nearby-titre">
       <div className="nearby__head">
         <div>
-          <span className="eyebrow">À venir</span>
+          <span className="eyebrow">{t("À venir")}</span>
           <h2 id="nearby-titre" className="nearby__titre">
-            Les prochaines sorties {territoryOf}
+            {t("Les prochaines sorties {{of}}", { of: territoryOf, territory: territoryName })}
           </h2>
         </div>
         <NavLink to="/explorer" className="btn btn--ghost" onClick={handleExplorerClick}>
-          Voir toutes les activités <ArrowRight size={16} />
+          {t("Voir toutes les activités")} <ArrowRight size={16} />
         </NavLink>
       </div>
 
@@ -125,9 +127,9 @@ export default function ActivitésProche() {
               <span className="nearby__invite-icon">
                 <CalendarPlus size={26} />
               </span>
-              <strong>Il manque ta sortie !</strong>
-              <span>Footing, rando, padel… Propose la prochaine, d'autres sportifs te rejoindront.</span>
-              <span className="btn btn--primary">Proposer une sortie</span>
+              <strong>{t("Il manque ta sortie !")}</strong>
+              <span>{t("Footing, rando, padel… Propose la prochaine, d'autres sportifs te rejoindront.")}</span>
+              <span className="btn btn--primary">{t("Proposer une sortie")}</span>
             </NavLink>
           )}
         </div>

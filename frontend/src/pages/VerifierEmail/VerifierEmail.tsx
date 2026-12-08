@@ -4,6 +4,7 @@ import { CheckCircle2, LoaderCircle, ShieldAlert } from "lucide-react";
 import { isAxiosError } from "axios";
 import api from "../../lib/axios";
 import { useAuth } from "../../contexts/AuthContext";
+import { useTranslation } from "react-i18next";
 import "../ReinitialiserMotDePasse/ReinitialiserMotDePasse.scss";
 import "./VerifierEmail.scss";
 
@@ -11,6 +12,7 @@ type Status = "pending" | "done" | "error";
 
 /** Page ouverte depuis le lien de confirmation reçu par email. */
 export default function VerifierEmail() {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token");
   const { user, refreshUser } = useAuth();
@@ -31,8 +33,8 @@ export default function VerifierEmail() {
         setStatus("error");
         setMessage(
           isAxiosError<{ message?: string }>(err) && err.response?.data?.message
-            ? err.response.data.message
-            : "Impossible de confirmer ton adresse pour le moment.",
+            ? t(err.response.data.message)
+            : t("Impossible de confirmer ton adresse pour le moment."),
         );
       });
     // Une seule tentative par ouverture du lien.
@@ -47,7 +49,7 @@ export default function VerifierEmail() {
             <span className="reset-mdp__icon">
               <LoaderCircle size={26} className="spin" />
             </span>
-            <h1 className="reset-mdp__title">Confirmation en cours…</h1>
+            <h1 className="reset-mdp__title">{t("Confirmation en cours…")}</h1>
           </>
         )}
 
@@ -56,15 +58,15 @@ export default function VerifierEmail() {
             <span className="reset-mdp__icon reset-mdp__icon--success">
               <CheckCircle2 size={26} />
             </span>
-            <h1 className="reset-mdp__title">Adresse confirmée !</h1>
+            <h1 className="reset-mdp__title">{t("Adresse confirmée !")}</h1>
             <p className="reset-mdp__text">
-              Merci ! Tu peux maintenant organiser tes sorties et retrouver des sportifs près de chez toi.
+              {t("Merci ! Tu peux maintenant organiser tes sorties et retrouver des sportifs près de chez toi.")}
             </p>
             <Link
               to={user ? "/mesactivités/nouvelle" : "/"}
               className="reset-mdp__submit reset-mdp__submit--link"
             >
-              {user ? "Organiser une sortie" : "Me connecter"}
+              {user ? t("Organiser une sortie") : t("Me connecter")}
             </Link>
           </>
         )}
@@ -74,14 +76,14 @@ export default function VerifierEmail() {
             <span className="reset-mdp__icon reset-mdp__icon--error">
               <ShieldAlert size={26} />
             </span>
-            <h1 className="reset-mdp__title">Lien invalide ou expiré</h1>
+            <h1 className="reset-mdp__title">{t("Lien invalide ou expiré")}</h1>
             <p className="reset-mdp__text">
               {message ??
-                "Ce lien de confirmation est incomplet ou n'est plus valable."}{" "}
-              Connecte-toi : tu pourras demander un nouveau lien depuis ton espace.
+                t("Ce lien de confirmation est incomplet ou n'est plus valable.")}{" "}
+              {t("Connecte-toi : tu pourras demander un nouveau lien depuis ton espace.")}
             </p>
             <Link to={user ? "/dashboard" : "/"} className="reset-mdp__submit reset-mdp__submit--link">
-              {user ? "Aller à mon espace" : "Retour à l'accueil"}
+              {user ? t("Aller à mon espace") : t("Retour à l'accueil")}
             </Link>
           </>
         )}

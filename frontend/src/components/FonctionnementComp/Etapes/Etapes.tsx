@@ -1,4 +1,5 @@
 import { MessageCircle, Search, UserPlus, Users } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import "./Etapes.scss";
 
 const ETAPES = [
@@ -25,8 +26,9 @@ const ETAPES = [
 ];
 
 export default function Etapes() {
+  const { t } = useTranslation();
   return (
-    <section className="etapes page-container" aria-label="Les étapes">
+    <section className="etapes page-container" aria-label={t("Les étapes")}>
       <ol className="etapes__grid">
         {ETAPES.map((etape, index) => {
           const Icon = etape.icone;
@@ -38,8 +40,8 @@ export default function Etapes() {
                 </span>
                 <span className="etapes__number">{index + 1}</span>
               </div>
-              <h2 className="etapes__titre">{etape.titre}</h2>
-              <p className="etapes__p">{etape.description}</p>
+              <h2 className="etapes__titre">{t(etape.titre)}</h2>
+              <p className="etapes__p">{t(etape.description)}</p>
             </li>
           );
         })}

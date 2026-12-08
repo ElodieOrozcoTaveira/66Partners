@@ -9,6 +9,7 @@ import {
   type BeforeInstallPromptEvent,
 } from "../../lib/pwaInstall";
 
+import { useTranslation } from "react-i18next";
 // Délai laissé à Chrome/Android pour émettre nativement "beforeinstallprompt"
 // avant de basculer sur l'instruction manuelle (heuristique d'engagement de
 // Chrome, jamais garantie dès la première visite).
@@ -51,6 +52,7 @@ interface InstallPwaPromptProps {
  * quand le navigateur le permet, sinon les étapes à suivre (iPhone, Android).
  */
 export default function InstallPwaPrompt({ hasBottomNav = false }: InstallPwaPromptProps) {
+  const { t } = useTranslation();
   const { brandName } = useBranding();
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(
     getDeferredInstallPrompt,
@@ -134,7 +136,7 @@ export default function InstallPwaPrompt({ hasBottomNav = false }: InstallPwaPro
       role="dialog"
       aria-labelledby="install-pwa-title"
     >
-      <button type="button" className="install-pwa-prompt__close" onClick={dismiss} aria-label="Fermer">
+      <button type="button" className="install-pwa-prompt__close" onClick={dismiss} aria-label={t("Fermer")}>
         <X size={16} />
       </button>
 
@@ -142,11 +144,10 @@ export default function InstallPwaPrompt({ hasBottomNav = false }: InstallPwaPro
         <img className="install-pwa-prompt__app" src="/pwa-icon-192-v3.png" alt="" width={52} height={52} />
         <div>
           <p id="install-pwa-title" className="install-pwa-prompt__title">
-            Installe {brandName}
+            {t("Installe")} {brandName}
           </p>
           <p className="install-pwa-prompt__text">
-            Comme une app : ouverture en un geste depuis ton écran d'accueil, et les notifications de
-            tes sorties.
+            {t("Comme une app : ouverture en un geste depuis ton écran d'accueil, et les notifications de tes sorties.")}
           </p>
         </div>
       </div>
@@ -154,10 +155,10 @@ export default function InstallPwaPrompt({ hasBottomNav = false }: InstallPwaPro
       {mode === "native" ? (
         <div className="install-pwa-prompt__actions">
           <button type="button" className="install-pwa-prompt__later" onClick={dismiss}>
-            Plus tard
+            {t("Plus tard")}
           </button>
           <button type="button" className="install-pwa-prompt__btn" onClick={handleInstallClick}>
-            <Download size={17} /> Installer
+            <Download size={17} /> {t("Installer")}
           </button>
         </div>
       ) : (
@@ -168,13 +169,13 @@ export default function InstallPwaPrompt({ hasBottomNav = false }: InstallPwaPro
                 <span className="install-pwa-prompt__step-icon">
                   <Share size={16} />
                 </span>
-                Touche « Partager » en bas de Safari
+                {t("Touche « Partager » en bas de Safari")}
               </li>
               <li>
                 <span className="install-pwa-prompt__step-icon">
                   <SquarePlus size={16} />
                 </span>
-                Puis « Sur l'écran d'accueil »
+                {t("Puis « Sur l'écran d'accueil »")}
               </li>
             </>
           ) : (
@@ -183,13 +184,13 @@ export default function InstallPwaPrompt({ hasBottomNav = false }: InstallPwaPro
                 <span className="install-pwa-prompt__step-icon">
                   <EllipsisVertical size={16} />
                 </span>
-                Ouvre le menu de ton navigateur
+                {t("Ouvre le menu de ton navigateur")}
               </li>
               <li>
                 <span className="install-pwa-prompt__step-icon">
                   <Download size={16} />
                 </span>
-                Puis « Installer l'application »
+                {t("Puis « Installer l'application »")}
               </li>
             </>
           )}

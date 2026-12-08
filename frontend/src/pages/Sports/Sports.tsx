@@ -12,6 +12,7 @@ import HeroSport from "../../components/SportsComponents/HeroSport/HeroSport";
 import Recherche from "../../components/SportsComponents/Recherche/Recheche";
 import ContactSport from "../../components/SportsComponents/ContactSport/ContactSport";
 
+import { useTranslation } from "react-i18next";
 const DEFAULT_PHOTO = "/66partners/landscape.webp";
 
 function handlePhotoError(event: SyntheticEvent<HTMLImageElement>) {
@@ -38,6 +39,7 @@ interface FavoritesResponse {
 }
 
 export default function Sports() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [sports, setSports] = useState<Sport[]>([]);
   const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
@@ -52,7 +54,7 @@ export default function Sports() {
     api
       .get<SportsResponse>("/api/sports")
       .then((res) => setSports(res.data.sports))
-      .catch(() => setError("Impossible de charger la liste des sports."))
+      .catch(() => setError(t("Impossible de charger la liste des sports.")))
       .finally(() => setIsLoading(false));
   }, []);
 
@@ -127,7 +129,7 @@ export default function Sports() {
     );
   }, [sports, query]);
 
-  if (isLoading) return <p className="sports-state">Chargement...</p>;
+  if (isLoading) return <p className="sports-state">{t("Chargement...")}</p>;
   if (error) return <p className="sports-state">{error}</p>;
 
   return (
@@ -140,7 +142,7 @@ export default function Sports() {
       <div className="container-sports">
         {filteredSports.length === 0 ? (
           <p className="sports-state">
-            Aucun sport ne correspond à ta recherche.
+            {t("Aucun sport ne correspond à ta recherche.")}
           </p>
         ) : (
           <ul className="container-sports__list">
@@ -155,12 +157,12 @@ export default function Sports() {
                   <NavLink
                     to={`/explorer?sport=${sport.id}`}
                     className="sport-card__link"
-                    aria-label={`Voir les activités ${sport.name}`}
+                    aria-label={t("Voir les activités {{sport}}", { sport: t(sport.name) })}
                   >
                     <div className="sport-card__thumb">
                       <img
                         src={getSportPhoto(sport.name)}
-                        alt={sport.name}
+                        alt={t(sport.name)}
                         className="sport-card__photo"
                         loading="lazy"
                         onError={handlePhotoError}
@@ -173,7 +175,7 @@ export default function Sports() {
                       </span>
                     </div>
 
-                    <h3 className="sport-card__name">{sport.name}</h3>
+                    <h3 className="sport-card__name">{t(sport.name)}</h3>
 
                     {/* Pas de « 0 sortie · 0 participant » : un sport sans
                         sortie invite plutôt à lancer la première. */}
@@ -181,20 +183,22 @@ export default function Sports() {
                       {sport.activitiesCount === 0 ? (
                         <span className="sport-card__stat sport-card__stat--first">
                           <Calendar size={13} />
-                          Lance la 1re sortie
+                          {t("Lance la 1re sortie")}
                         </span>
                       ) : (
                         <>
                           <span className="sport-card__stat">
                             <Calendar size={13} />
-                            {sport.activitiesCount} sortie
-                            {sport.activitiesCount === 1 ? "" : "s"}
+                            {sport.activitiesCount === 1
+                              ? t("{{count}} sortie", { count: 1 })
+                              : t("{{count}} sorties", { count: sport.activitiesCount })}
                           </span>
                           {sport.participantsCount > 0 && (
                             <span className="sport-card__stat">
                               <Users size={13} />
-                              {sport.participantsCount} participant
-                              {sport.participantsCount === 1 ? "" : "s"}
+                              {sport.participantsCount === 1
+                                ? t("{{count}} participant", { count: 1 })
+                                : t("{{count}} participants", { count: sport.participantsCount })}
                             </span>
                           )}
                         </>
@@ -208,8 +212,8 @@ export default function Sports() {
                     onClick={() => handleToggleFavorite(sport.id)}
                     aria-label={
                       favoriteIds.has(sport.id)
-                        ? `Retirer ${sport.name} des favoris`
-                        : `Ajouter ${sport.name} aux favoris`
+                        ? t("Retirer {{sport}} des favoris", { sport: t(sport.name) })
+                        : t("Ajouter {{sport}} aux favoris", { sport: t(sport.name) })
                     }
                     aria-pressed={favoriteIds.has(sport.id)}
                   >

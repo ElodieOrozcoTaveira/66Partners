@@ -1,17 +1,19 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { ChevronDown, HandCoins, MessageCircleQuestionMark, MessageSquareMore, Search, Shield, Star, User, UserPlus } from "lucide-react";
 import "./Faquestions.scss";
 import { useBranding } from "../../../contexts/TerritoryContext";
 
 export default function Faquestions() {
-  const { brandName, territoryOf } = useBranding();
+  const { t } = useTranslation();
+  const { brandName, territoryOf, territoryName } = useBranding();
   const faquestions = [
     {
       id: 1,
       icone: User,
-      question: `Qu'est-ce que ${brandName} ?`,
+      question: t("Qu'est-ce que {{brand}} ?", { brand: brandName }),
       reponse:
-        `${brandName} est une plateforme communautaire dédiée aux sportifs ${territoryOf} et aux sportifs passant leurs vacances dans notre beau département. Elle permet de trouver des partenaires, découvrir des activités et partager du sport près de chez soi.`,
+        t("{{brand}} est une plateforme communautaire dédiée aux sportifs {{of}} et aux sportifs passant leurs vacances dans notre beau département. Elle permet de trouver des partenaires, découvrir des activités et partager du sport près de chez soi.", { brand: brandName, of: territoryOf, territory: territoryName }),
     },
     {
       id: 2,
@@ -98,7 +100,7 @@ export default function Faquestions() {
               <span className={`faq-item__icon ${iconColorClass}`}>
                 <Icon size={20} />
               </span>
-              <h3 className="faq-item__question">{item.question}</h3>
+              <h3 className="faq-item__question">{t(item.question)}</h3>
               <ChevronDown
                 className={`faq-item__chevron${isOpen ? " faq-item__chevron--open" : ""}`}
                 size={18}
@@ -109,7 +111,7 @@ export default function Faquestions() {
               className={`faq-item__answer${isOpen ? " faq-item__answer--open" : ""}`}
             >
               <div className="faq-item__answerInner">
-                <p className="faq-item__reponse">{item.reponse}</p>
+                <p className="faq-item__reponse">{t(item.reponse)}</p>
               </div>
             </div>
           </div>

@@ -8,16 +8,18 @@ import {
 import "./PourquoiHome.scss";
 import { useBranding } from "../../../contexts/TerritoryContext";
 
+import { useTranslation } from "react-i18next";
 const ROUGE = "var(--brand-primary, #C4121A)";
 
 export default function PourquoiHome() {
-  const { brandName, territoryOf, inseeDepartmentCode } = useBranding();
+  const { t } = useTranslation();
+  const { brandName, territoryOf, territoryName, inseeDepartmentCode } = useBranding();
   const choix = [
     {
       id: 1,
       icone: UsersRound,
       titre: "Communauté locale",
-      description: `Rejoins une communauté de sportifs passionnés dans le ${inseeDepartmentCode}.`,
+      description: t("Rejoins une communauté de sportifs passionnés dans le {{code}}.", { code: inseeDepartmentCode }),
     },
     {
       id: 2,
@@ -35,9 +37,9 @@ export default function PourquoiHome() {
     {
       id: 4,
       icone: MapPin,
-      titre: `Découvre le ${inseeDepartmentCode}`,
+      titre: t("Découvre le {{code}}", { code: inseeDepartmentCode }),
       description:
-        `Explore les plus beaux spots sportifs ${territoryOf}.`,
+        t("Explore les plus beaux spots sportifs {{of}}.", { of: territoryOf, territory: territoryName }),
     },
     {
       id: 5,
@@ -51,13 +53,13 @@ export default function PourquoiHome() {
   return (
     <section className="pourquoi page-container" aria-labelledby="pourquoi-titre">
       <div className="pourquoi__head">
-        <span className="eyebrow eyebrow--center">Pourquoi {brandName}</span>
+        <span className="eyebrow eyebrow--center">{t("Pourquoi")} {brandName}</span>
         <h2 id="pourquoi-titre" className="pourquoi__titre">
-          Une communauté locale,
+          {t("Une communauté locale,")}
           <br />
-          bienveillante et gratuite.
+          {t("bienveillante et gratuite.")}
         </h2>
-        <p className="pourquoi__p">Tout ce qu'il faut pour pratiquer ton sport en toute confiance.</p>
+        <p className="pourquoi__p">{t("Tout ce qu'il faut pour pratiquer ton sport en toute confiance.")}</p>
       </div>
 
       <div className="pourquoi__grid">
@@ -69,8 +71,8 @@ export default function PourquoiHome() {
               <span className="pourquoi__icon">
                 <Icon color={ROUGE} size={22} />
               </span>
-              <h3>{choice.titre}</h3>
-              <p>{choice.description}</p>
+              <h3>{t(choice.titre)}</h3>
+              <p>{t(choice.description)}</p>
             </article>
           );
         })}

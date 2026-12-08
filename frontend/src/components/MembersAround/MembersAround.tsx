@@ -378,7 +378,7 @@ function MembersMap({ members, territoryCode }: { members: MapMember[]; territor
             type="button"
             className="activities-map__sheet-close"
             onClick={() => setSelectedGroupKey(null)}
-            aria-label="Fermer"
+            aria-label={t("Fermer")}
           >
             <X size={16} strokeWidth={2.6} />
           </button>
@@ -425,7 +425,7 @@ function MembersMap({ members, territoryCode }: { members: MapMember[]; territor
               setSelectedId(null);
               setSelectedGroupKey(null);
             }}
-            aria-label="Fermer"
+            aria-label={t("Fermer")}
           >
             <X size={16} strokeWidth={2.6} />
           </button>

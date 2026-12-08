@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { ArrowRight, Compass, UserPlus } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
+import { useTranslation } from "react-i18next";
 import "./JoinCta.scss";
 
 const ModaleContent = lazy(() => import("../ModaleConnexion/ModaleContent/ModaleContent"));
@@ -14,6 +15,7 @@ const ModaleRegisterContent = lazy(
  * même famille que la fin de l'accueil. Membre connecté : vers les activités.
  */
 export default function JoinCta({ title, text }: { title: string; text: string }) {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [activeModal, setActiveModal] = useState<"login" | "register" | null>(null);
 
@@ -24,11 +26,11 @@ export default function JoinCta({ title, text }: { title: string; text: string }
         <p className="join-cta__text">{text}</p>
         {user ? (
           <NavLink to="/explorer" className="btn btn--accent">
-            <Compass size={18} /> Voir les activités <ArrowRight size={16} />
+            <Compass size={18} /> {t("Voir les activités")} <ArrowRight size={16} />
           </NavLink>
         ) : (
           <button type="button" className="btn btn--accent" onClick={() => setActiveModal("register")}>
-            <UserPlus size={18} /> Créer mon compte
+            <UserPlus size={18} /> {t("Créer mon compte")}
           </button>
         )}
       </div>

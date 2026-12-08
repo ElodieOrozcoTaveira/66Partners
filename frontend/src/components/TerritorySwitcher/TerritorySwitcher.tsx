@@ -6,6 +6,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import TerritoryBadge, { territoryStyle, useTerritoryThemes } from "../TerritoryBadge/TerritoryBadge";
 import TerritoryWheel, { byDepartment } from "../TerritoryWheel/TerritoryWheel";
 import { PHONE_QUERY, useMediaQuery } from "../../hooks/useMediaQuery";
+import { useTranslation } from "react-i18next";
 import "./TerritorySwitcher.scss";
 
 interface TerritorySwitcherProps {
@@ -43,6 +44,7 @@ function menuMaxHeight(top: number): number {
 }
 
 export default function TerritorySwitcher({ prefix, className }: TerritorySwitcherProps) {
+  const { t } = useTranslation();
   const { publicTerritories, territories, testTerritories, activeTerritory, setActiveTerritory, joinTerritory } =
     useTerritory();
   const { token } = useAuth();
@@ -198,7 +200,7 @@ export default function TerritorySwitcher({ prefix, className }: TerritorySwitch
             className={`territory-switcher__control${open ? " territory-switcher__control--open" : ""}`}
             aria-haspopup="listbox"
             aria-expanded={open}
-            aria-label={`Territoire actif : ${activeTerritory.brandName}. Changer de territoire`}
+            aria-label={t("Territoire actif : {{brand}}. Changer de territoire", { brand: activeTerritory.brandName })}
             style={territoryStyle(themes[activeTerritory.code])}
             onClick={() => setOpen((value) => !value)}
           >
@@ -219,7 +221,7 @@ export default function TerritorySwitcher({ prefix, className }: TerritorySwitch
                   visibility: menuPosition.ready ? "visible" : "hidden",
                 }}
               >
-                <p className="territory-switcher__menuTitle">Changer de territoire</p>
+                <p className="territory-switcher__menuTitle">{t("Changer de territoire")}</p>
                 {isPhone ? (
                   (() => {
                     const pending =
@@ -234,7 +236,7 @@ export default function TerritorySwitcher({ prefix, className }: TerritorySwitch
                           themes={themes}
                           value={pending.code}
                           onChange={setPendingCode}
-                          label="Territoires disponibles"
+                          label={t("Territoires disponibles")}
                         />
                         <button
                           type="button"
@@ -243,16 +245,16 @@ export default function TerritorySwitcher({ prefix, className }: TerritorySwitch
                           onClick={() => (isCurrent ? setOpen(false) : void handleSelect(pending.code))}
                         >
                           {isCurrent
-                            ? `Rester sur ${pending.brandName}`
+                            ? t("Rester sur {{brand}}", { brand: pending.brandName })
                             : needsJoin
-                              ? `Rejoindre ${pending.brandName}`
-                              : `Passer sur ${pending.brandName}`}
+                              ? t("Rejoindre {{brand}}", { brand: pending.brandName })
+                              : t("Passer sur {{brand}}", { brand: pending.brandName })}
                         </button>
                       </div>
                     );
                   })()
                 ) : (
-                <div className="territory-switcher__list" role="listbox" aria-label="Territoires disponibles">
+                <div className="territory-switcher__list" role="listbox" aria-label={t("Territoires disponibles")}>
                   {visibleTerritories.map((territory) => {
                     const isActive = territory.code === activeTerritory.code;
                     const isMember = !token || memberCodes.has(territory.code);
@@ -278,7 +280,7 @@ export default function TerritorySwitcher({ prefix, className }: TerritorySwitch
                         ) : !isMember ? (
                           <span className="territory-switcher__join">
                             <Plus size={12} strokeWidth={2.8} aria-hidden="true" />
-                            Rejoindre
+                            {t("Rejoindre")}
                           </span>
                         ) : null}
                       </button>

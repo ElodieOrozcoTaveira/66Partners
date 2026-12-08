@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { CheckCircle2, Info, TriangleAlert, X } from "lucide-react";
 import { TOAST_EVENT, type ToastMessage } from "../../lib/toast";
@@ -8,6 +9,7 @@ const ICONS = { success: CheckCircle2, error: TriangleAlert, info: Info };
 
 /** Pile des messages temporaires, en bas de l'écran (au-dessus de la barre du bas). */
 export default function Toaster() {
+  const { t } = useTranslation();
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   useEffect(() => {
@@ -36,7 +38,7 @@ export default function Toaster() {
             <span>{message.text}</span>
             <button
               type="button"
-              aria-label="Fermer"
+              aria-label={t("Fermer")}
               onClick={() => setToasts((current) => current.filter((t) => t.id !== message.id))}
             >
               <X size={15} strokeWidth={2.6} />

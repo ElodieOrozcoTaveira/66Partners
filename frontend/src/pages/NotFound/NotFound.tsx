@@ -3,7 +3,9 @@ import { Compass, House, MapPinned } from "lucide-react";
 import "./NotFound.scss";
 import { useBranding } from "../../contexts/TerritoryContext";
 
+import { useTranslation } from "react-i18next";
 export default function NotFound() {
+  const { t } = useTranslation();
   const { asset, brandName } = useBranding();
   return (
     <div className="notfound-page">
@@ -15,20 +17,19 @@ export default function NotFound() {
         </span>
 
         <p className="notfound-page__code">404</p>
-        <h1 className="notfound-page__title">Page introuvable</h1>
+        <h1 className="notfound-page__title">{t("Page introuvable")}</h1>
         <p className="notfound-page__text">
-          Cette page n'existe pas ou a été déplacée. Repars à l'aventure et
-          retrouve ton chemin vers {brandName}.
+          {t("Cette page n'existe pas ou a été déplacée. Repars à l'aventure et retrouve ton chemin vers")} {brandName}.
         </p>
 
         <div className="notfound-page__actions">
           <Link to="/" className="notfound-page__primary">
             <House size={16} strokeWidth={2.2} />
-            Retour à l'accueil
+            {t("Retour à l'accueil")}
           </Link>
           <Link to="/sports" className="notfound-page__secondary">
             <MapPinned size={16} strokeWidth={2.2} />
-            Découvrir les sports
+            {t("Découvrir les sports")}
           </Link>
         </div>
       </div>
