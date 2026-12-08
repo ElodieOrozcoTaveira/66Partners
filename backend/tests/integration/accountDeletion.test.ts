@@ -111,7 +111,7 @@ describe("DELETE /api/users/me — parcours utilisateur", () => {
 
     expect(mockSendAccountDeletedEmail).toHaveBeenCalledTimes(1);
     expect(mockSendAccountDeletedEmail).toHaveBeenCalledWith(
-      { email: "solo@test.com", pseudo: "Solo" },
+      { email: "solo@test.com", pseudo: "Solo", language: "fr" },
       expect.objectContaining({ brandName: expect.any(String) }),
     );
   });
@@ -521,7 +521,7 @@ describe("DELETE /api/admin/users/:userId — parcours admin", () => {
     expect(row).toBeUndefined();
 
     expect(mockSendAccountDeletedEmail).toHaveBeenCalledWith(
-      { email: "adminvictim@test.com", pseudo: "Victime" },
+      { email: "adminvictim@test.com", pseudo: "Victime", language: "fr" },
       expect.objectContaining({ brandName: expect.any(String) }),
     );
   });

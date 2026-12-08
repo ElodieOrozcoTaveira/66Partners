@@ -1,9 +1,10 @@
 import "dotenv/config";
-import { and, desc, eq, isNull, or } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
-import { notifications } from "../db/schema.js";
+import { notifications, users } from "../db/schema.js";
 import { PushService } from "./push.services.js";
 import { TerritoryService } from "./territory.services.js";
+import { LANGUAGES, type Language } from "../utils/languages.js";
 
 const db = drizzle(process.env.DATABASE_URL!);
 
@@ -49,10 +50,13 @@ export type NotificationType =
   | "ACTIVITY_REMINDER"
   | "NEW_ACTIVITY";
 
+/** Texte fixe, ou rédigé dans la langue de chaque destinataire. */
+export type NotificationText = string | ((language: Language) => string);
+
 export interface CreateNotificationInput {
   usersId: string;
   type: NotificationType;
-  contenu: string;
+  contenu: NotificationText;
   activityId?: string;
   /** Identité (publique) du participant du fil covoiturage concerné — sert
    *  uniquement à construire le lien profond de la notification push. */
@@ -65,7 +69,7 @@ const unreadCondition = or(isNull(notifications.estLu), eq(notifications.estLu, 
 // L'envoi push est un canal en plus de la notification in-app, jamais un
 // prérequis : un utilisateur non abonné (ou un échec d'envoi) ne doit jamais
 // faire échouer l'action qui a déclenché la notification.
-function sendPush(input: CreateNotificationInput): void {
+function sendPush(input: CreateNotificationInput & { contenu: string }): void {
   const url = pushUrlFor(input);
   TerritoryService.getBrandForUser(input.usersId)
     .then((brand) =>
@@ -80,30 +84,46 @@ function sendPush(input: CreateNotificationInput): void {
 
 export class NotificationService {
   static async create(input: CreateNotificationInput): Promise<void> {
-    await db.insert(notifications).values({
-      usersId: input.usersId,
-      type: input.type,
-      contenu: input.contenu,
-      activityId: input.activityId ?? null,
-      estLu: false,
-    });
-
-    sendPush(input);
+    await NotificationService.createMany([input.usersId], input);
   }
 
   /** Même notification pour plusieurs membres : une seule écriture en base. */
   static async createMany(usersIds: string[], input: Omit<CreateNotificationInput, "usersId">): Promise<void> {
     if (usersIds.length === 0) return;
-    await db.insert(notifications).values(
-      usersIds.map((usersId) => ({
-        usersId,
-        type: input.type,
-        contenu: input.contenu,
-        activityId: input.activityId ?? null,
-        estLu: false,
-      }))
-    );
-    for (const usersId of usersIds) sendPush({ ...input, usersId });
+    const render = input.contenu;
+    let rows: { usersId: string; contenu: string }[];
+    if (typeof render === "function") {
+      // Texte rédigé dans chaque langue, la base retient celui de la langue
+      // du membre : une seule requête, comme une insertion simple (pas de
+      // lecture préalable de la langue).
+      const texts = new Map(LANGUAGES.map((language) => [language, render(language)]));
+      const contenu = sql`CASE ${users.language} ${sql.join(
+        LANGUAGES.filter((language) => language !== "fr").map(
+          (language) => sql`WHEN ${language} THEN ${texts.get(language)}`,
+        ),
+        sql` `,
+      )} ELSE ${texts.get("fr")} END`;
+      const result = await db.execute<{ users_id: string; contenu: string }>(sql`
+        INSERT INTO ${notifications} (users_id, type, contenu, activity_id, est_lu)
+        SELECT ${users.id}, ${input.type}::varchar, (${contenu})::text, ${input.activityId ?? null}::uuid, false
+        FROM ${users}
+        WHERE ${inArray(users.id, usersIds)}
+        RETURNING users_id, contenu
+      `);
+      rows = result.rows.map((row) => ({ usersId: row.users_id, contenu: row.contenu }));
+    } else {
+      rows = usersIds.map((usersId) => ({ usersId, contenu: render }));
+      await db.insert(notifications).values(
+        rows.map(({ usersId, contenu }) => ({
+          usersId,
+          type: input.type,
+          contenu,
+          activityId: input.activityId ?? null,
+          estLu: false,
+        }))
+      );
+    }
+    for (const row of rows) sendPush({ ...input, ...row });
   }
 
   static async listMine(userId: string, limit = 30): Promise<Notification[]> {

@@ -5,6 +5,7 @@ import { activities, conversations, participations, users } from "../db/schema.j
 import { BlockService, notBlockedWith } from "./block.services.js";
 import { isUniqueViolation } from "../utils/db-errors.js";
 import { ConversationService } from "./conversation.services.js";
+import { tr } from "../utils/i18n.js";
 import { NotificationService } from "./notification.services.js";
 import { TerritoryService } from "./territory.services.js";
 import { checkAudience } from "../utils/audience.js";
@@ -161,7 +162,8 @@ export class ParticipationService {
       NotificationService.create({
         usersId: activity.creatorId,
         type: "PARTICIPATION_REQUESTED",
-        contenu: `${requester?.pseudo ?? "Quelqu'un"} veut rejoindre "${activity.title}"`,
+        contenu: (lang) =>
+          tr(lang, '{{name}} veut rejoindre "{{title}}"', { name: requester?.pseudo ?? tr(lang, "Quelqu'un"), title: activity.title }),
         activityId: activity.id,
       }).catch((err) =>
         console.error("Erreur création notification (demande de participation):", err),
@@ -243,7 +245,7 @@ export class ParticipationService {
     NotificationService.create({
       usersId: updatedParticipation.userId,
       type: "PARTICIPATION_ACCEPTED",
-      contenu: `Ta demande pour rejoindre "${activity.title}" a été acceptée !`,
+      contenu: (lang) => tr(lang, 'Ta demande pour rejoindre "{{title}}" a été acceptée !', { title: activity.title }),
       activityId: activity.id,
     }).catch((err) =>
       console.error("Erreur création notification (participation acceptée):", err),
@@ -470,7 +472,8 @@ export class ParticipationService {
         NotificationService.create({
           usersId: activity.creatorId,
           type: "CARPOOL_REQUESTED",
-          contenu: `${requester?.pseudo ?? "Un participant"} souhaite covoiturer pour "${activity.title}"`,
+          contenu: (lang) =>
+            tr(lang, '{{name}} souhaite covoiturer pour "{{title}}"', { name: requester?.pseudo ?? tr(lang, "Un participant"), title: activity.title }),
           activityId: activity.id,
           carpoolParticipantId: userId,
         }).catch((err) =>

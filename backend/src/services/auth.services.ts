@@ -411,7 +411,7 @@ export class AuthService {
   /** Renvoie un lien de confirmation (le précédent n'est plus valable). */
   static async resendVerification(userId: string): Promise<{ alreadyVerified: boolean }> {
     const [user] = await db
-      .select({ id: users.id, email: users.email, pseudo: users.pseudo, emailVerifiedAt: users.emailVerifiedAt })
+      .select({ id: users.id, email: users.email, pseudo: users.pseudo, language: users.language, emailVerifiedAt: users.emailVerifiedAt })
       .from(users)
       .where(eq(users.id, userId))
       .limit(1);
@@ -434,7 +434,7 @@ export class AuthService {
 
   static async requestPasswordReset(email: string): Promise<void> {
     const [user] = await db
-      .select({ id: users.id, email: users.email, pseudo: users.pseudo })
+      .select({ id: users.id, email: users.email, pseudo: users.pseudo, language: users.language })
       .from(users)
       .where(eq(users.email, email.toLowerCase()))
       .limit(1);

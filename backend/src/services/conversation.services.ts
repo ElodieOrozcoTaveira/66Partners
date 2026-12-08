@@ -10,6 +10,7 @@ import {
 } from "../db/schema.js";
 import { BlockService, notBlockedWith } from "./block.services.js";
 import { ActivityService } from "./activity.services.js";
+import { tr } from "../utils/i18n.js";
 import { NotificationService } from "./notification.services.js";
 import { isUniqueViolation } from "../utils/db-errors.js";
 import { TerritoryError, TerritoryService } from "./territory.services.js";
@@ -618,7 +619,8 @@ export class ConversationService {
     await NotificationService.create({
       usersId: recipientId,
       type: "NEW_MESSAGE",
-      contenu: `${sender?.pseudo ?? "Quelqu'un"} a envoyé un message (covoiturage) pour "${activity.title}"`,
+      contenu: (lang) =>
+        tr(lang, '{{name}} a envoyé un message (covoiturage) pour "{{title}}"', { name: sender?.pseudo ?? tr(lang, "Quelqu'un"), title: activity.title }),
       activityId,
       carpoolParticipantId: participantId,
     });
@@ -669,7 +671,8 @@ export class ConversationService {
         NotificationService.create({
           usersId,
           type: "NEW_MESSAGE",
-          contenu: `${sender?.pseudo ?? "Quelqu'un"} a envoyé un message dans "${activity.title}"`,
+          contenu: (lang) =>
+            tr(lang, '{{name}} a envoyé un message dans "{{title}}"', { name: sender?.pseudo ?? tr(lang, "Quelqu'un"), title: activity.title }),
           activityId,
         })
       )

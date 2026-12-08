@@ -140,7 +140,7 @@ function isRevoked(error: unknown): boolean {
 async function notifyLinked(userId: string, athleteName: string | null): Promise<void> {
   try {
     const [user] = await db
-      .select({ email: users.email, pseudo: users.pseudo })
+      .select({ email: users.email, pseudo: users.pseudo, language: users.language })
       .from(users)
       .where(eq(users.id, userId))
       .limit(1);

@@ -1,3 +1,5 @@
+import { tr } from "../../utils/i18n.js";
+import type { Language } from "../../utils/languages.js";
 import type { TerritoryBrand } from "../territory.services.js";
 
 function escapeHtml(text: string): string {
@@ -29,7 +31,9 @@ export function stravaLinkedEmailTemplate(
   pseudo: string,
   brand: TerritoryBrand,
   options: { profileUrl: string; athleteName: string | null },
+  language: Language = "fr",
 ): string {
+  const t = (key: string, params?: Record<string, string | number>) => tr(language, key, params);
   const name = escapeHtml(pseudo);
   const brandName = escapeHtml(brand.brandName);
   const profileUrl = escapeHtml(options.profileUrl);
@@ -37,7 +41,7 @@ export function stravaLinkedEmailTemplate(
 
   return `
 <!doctype html>
-<html lang="fr">
+<html lang="${language}">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -67,22 +71,22 @@ export function stravaLinkedEmailTemplate(
             <tr>
               <td style="padding:32px 28px 4px;">
                 <h1 style="margin:0 0 16px; ${FONT} font-size:22px; color:#1F2937;">
-                  Ton compte Strava est relié ✅
+                  ${t("Ton compte Strava est relié ✅")}
                 </h1>
                 <p style="margin:0 0 16px; ${FONT} font-size:15px; line-height:1.6; color:#1F2937;">
-                  Bonne nouvelle ${name} : ton compte ${brandName} est maintenant connecté à Strava${athlete ? ` (<strong>${athlete}</strong>)` : ""}. Tes rencontres sportives vont pouvoir laisser une trace sur tes activités.
+                  ${t("Bonne nouvelle {{name}} : ton compte {{brand}} est maintenant connecté à Strava{{athlete}}. Tes rencontres sportives vont pouvoir laisser une trace sur tes activités.", { name, brand: brandName, athlete: athlete ? ` (<strong>${athlete}</strong>)` : "" })}
                 </p>
               </td>
             </tr>
             <tr>
               <td style="padding:0 28px 8px;">
                 <p style="margin:0 0 14px; ${FONT} font-size:13px; font-weight:bold; letter-spacing:1px; text-transform:uppercase; color:${STRAVA_ORANGE};">
-                  Comment ça marche
+                  ${t("Comment ça marche")}
                 </p>
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-                  ${step(1, "Pars en sortie", `Rejoins ou organise une activité sur ${brandName} et enregistre-la sur Strava comme d'habitude.`)}
-                  ${step(2, "Valide votre rencontre", "Après la sortie, ouvre l'activité et appuie sur « Valider notre rencontre ».")}
-                  ${step(3, "Ton activité est mise à jour", "Elle est renommée avec tes partenaires de sortie, et une petite mention est ajoutée à sa description.")}
+                  ${step(1, t("Pars en sortie"), t("Rejoins ou organise une activité sur {{brand}} et enregistre-la sur Strava comme d'habitude.", { brand: brandName }))}
+                  ${step(2, t("Valide votre rencontre"), t("Après la sortie, ouvre l'activité et appuie sur « Valider notre rencontre »."))}
+                  ${step(3, t("Ton activité est mise à jour"), t("Elle est renommée avec tes partenaires de sortie, et une petite mention est ajoutée à sa description."))}
                 </table>
               </td>
             </tr>
@@ -106,7 +110,7 @@ export function stravaLinkedEmailTemplate(
                   <v:fill type="gradient" color="#E6392E" color2="#F4A61D" angle="90" />
                   <w:anchorlock/>
                   <center style="color:#ffffff;${FONT}font-size:15px;font-weight:bold;">
-                    Voir mon profil
+                    ${t("Voir mon profil")}
                   </center>
                 </v:roundrect>
                 <![endif]-->
@@ -114,7 +118,7 @@ export function stravaLinkedEmailTemplate(
                 <!--[if !mso]><!-- -->
                 <a href="${profileUrl}"
                    style="display:inline-block; padding:12px 32px; border-radius:30px; background-color:#EF4B2D; background-image:linear-gradient(90deg, #E6392E 0%, #EF4B2D 35%, #F66A1A 70%, #F4A61D 100%); color:#FFFFFF; ${FONT} font-size:15px; font-weight:bold; text-decoration:none;">
-                  Voir mon profil
+                  ${t("Voir mon profil")}
                 </a>
                 <!--<![endif]-->
               </td>
@@ -122,15 +126,15 @@ export function stravaLinkedEmailTemplate(
             <tr>
               <td style="padding:0 28px 24px;">
                 <p style="margin:0; ${FONT} font-size:13px; line-height:1.6; color:#5B6270;">
-                  Rien n'est jamais modifié sur Strava sans ton action. Tu peux délier Strava à tout moment depuis ton profil.
-                  Ce n'est pas toi qui as relié ce compte ? Délie-le depuis ton profil et change ton mot de passe.
+                  ${t("Rien n'est jamais modifié sur Strava sans ton action. Tu peux délier Strava à tout moment depuis ton profil.")}
+                  ${t("Ce n'est pas toi qui as relié ce compte ? Délie-le depuis ton profil et change ton mot de passe.")}
                 </p>
               </td>
             </tr>
             <tr>
               <td style="padding:20px 28px; border-top:1px solid #E6E6E6; text-align:center;">
                 <p style="margin:0; ${FONT} font-size:12px; color:#1F2937;">
-                  Une question ? Écris-nous à
+                  ${t("Une question ? Écris-nous à")}
                   <a href="mailto:contact@66partners.fr" style="color:#1F2937;">contact@66partners.fr</a>
                 </p>
                 <p style="margin:8px 0 0; ${FONT} font-size:12px; color:#1F2937;">

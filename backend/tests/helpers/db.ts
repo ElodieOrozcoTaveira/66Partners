@@ -37,6 +37,8 @@ export async function createUser(overrides: {
   territoryCode?: string;
   /** false : adresse email non confirmée (vérifiée par défaut). */
   emailVerified?: boolean;
+  /** Langue de l'interface (français par défaut). */
+  language?: "fr" | "es";
 } = {}): Promise<{ userId: string; token: string }> {
   userCounter++;
   const [user] = await testDb
@@ -46,6 +48,7 @@ export async function createUser(overrides: {
       password: "placeholder_hash",
       emailVerifiedAt: overrides.emailVerified === false ? null : new Date(),
       pseudo: overrides.pseudo ?? `user${userCounter}`,
+      ...(overrides.language ? { language: overrides.language } : {}),
     })
     .returning({ id: users.id });
 
@@ -92,9 +95,11 @@ export async function createTerritory(overrides: {
     .insert(territories)
     .values({
       code,
-      name: overrides.name ?? `Territoire ${territoryCounter}`,
-      slug: overrides.slug ?? `territoire-${territoryCounter}`,
-      brandName: overrides.brandName ?? `Territoire${territoryCounter}Partners`,
+      // Valeurs par défaut tirées du code (unique) : le compteur repart à 1
+      // dans chaque fichier de test alors que la table n'est pas vidée.
+      name: overrides.name ?? `Territoire ${code}`,
+      slug: overrides.slug ?? `territoire-${code.toLowerCase()}`,
+      brandName: overrides.brandName ?? `Territoire${code}Partners`,
       isActive: overrides.isActive ?? false,
     })
     .onConflictDoNothing({ target: territories.code });
