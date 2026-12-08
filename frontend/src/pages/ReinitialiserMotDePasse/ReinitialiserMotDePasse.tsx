@@ -3,10 +3,12 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { CheckCircle2, KeyRound, ShieldAlert } from "lucide-react";
 import { isAxiosError } from "axios";
 import api from "../../lib/axios";
+import { useTranslation } from "react-i18next";
 import PasswordInput from "../../components/PasswordInput/PasswordInput";
 import "./ReinitialiserMotDePasse.scss";
 
 export default function ReinitialiserMotDePasse() {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token");
   const navigate = useNavigate();
@@ -24,12 +26,12 @@ export default function ReinitialiserMotDePasse() {
           <span className="reset-mdp__icon reset-mdp__icon--error">
             <ShieldAlert size={26} />
           </span>
-          <h1 className="reset-mdp__title">Lien invalide</h1>
+          <h1 className="reset-mdp__title">{t("Lien invalide")}</h1>
           <p className="reset-mdp__text">
-            Ce lien de réinitialisation est incomplet ou n'est plus valable.
+            {t("Ce lien de réinitialisation est incomplet ou n'est plus valable.")}
           </p>
           <Link to="/mot-de-passe-oublie" className="reset-mdp__submit reset-mdp__submit--link">
-            Refaire une demande
+            {t("Refaire une demande")}
           </Link>
         </div>
       </div>
@@ -41,11 +43,11 @@ export default function ReinitialiserMotDePasse() {
     setError(null);
 
     if (password.length < 8) {
-      setError("Le mot de passe doit contenir au moins 8 caractères.");
+      setError(t("Le mot de passe doit contenir au moins 8 caractères."));
       return;
     }
     if (password !== confirmPassword) {
-      setError("Les deux mots de passe ne correspondent pas.");
+      setError(t("Les deux mots de passe ne correspondent pas."));
       return;
     }
 
@@ -56,8 +58,8 @@ export default function ReinitialiserMotDePasse() {
     } catch (err) {
       const message =
         isAxiosError<{ message?: string }>(err) && err.response?.data?.message
-          ? err.response.data.message
-          : "Impossible de réinitialiser le mot de passe pour le moment.";
+          ? t(err.response.data.message)
+          : t("Impossible de réinitialiser le mot de passe pour le moment.");
       setError(message);
     } finally {
       setIsSubmitting(false);
@@ -72,17 +74,16 @@ export default function ReinitialiserMotDePasse() {
             <span className="reset-mdp__icon reset-mdp__icon--success">
               <CheckCircle2 size={26} />
             </span>
-            <h1 className="reset-mdp__title">Mot de passe mis à jour !</h1>
+            <h1 className="reset-mdp__title">{t("Mot de passe mis à jour !")}</h1>
             <p className="reset-mdp__text">
-              Ton mot de passe a bien été changé. Tu peux maintenant te connecter avec
-              tes nouveaux identifiants.
+              {t("Ton mot de passe a bien été changé. Tu peux maintenant te connecter avec tes nouveaux identifiants.")}
             </p>
             <button
               type="button"
               className="reset-mdp__submit"
               onClick={() => navigate("/")}
             >
-              Retour à l'accueil
+              {t("Retour à l'accueil")}
             </button>
           </>
         ) : (
@@ -90,14 +91,14 @@ export default function ReinitialiserMotDePasse() {
             <span className="reset-mdp__icon">
               <KeyRound size={22} />
             </span>
-            <h1 className="reset-mdp__title">Choisis un nouveau mot de passe</h1>
+            <h1 className="reset-mdp__title">{t("Choisis un nouveau mot de passe")}</h1>
             <p className="reset-mdp__text">
-              Il doit contenir au moins 8 caractères.
+              {t("Il doit contenir au moins 8 caractères.")}
             </p>
 
             <form className="reset-mdp__form" onSubmit={handleSubmit}>
               <label htmlFor="new-password" className="reset-mdp__label">
-                Nouveau mot de passe
+                {t("Nouveau mot de passe")}
               </label>
               <PasswordInput
                 id="new-password"
@@ -110,7 +111,7 @@ export default function ReinitialiserMotDePasse() {
               />
 
               <label htmlFor="confirm-password" className="reset-mdp__label">
-                Confirmer le mot de passe
+                {t("Confirmer le mot de passe")}
               </label>
               <PasswordInput
                 id="confirm-password"
@@ -128,7 +129,7 @@ export default function ReinitialiserMotDePasse() {
                 className="reset-mdp__submit"
                 disabled={isSubmitting}
               >
-                {isSubmitting ? "Mise à jour..." : "Réinitialiser le mot de passe"}
+                {isSubmitting ? t("Mise à jour...") : t("Réinitialiser le mot de passe")}
               </button>
             </form>
           </>

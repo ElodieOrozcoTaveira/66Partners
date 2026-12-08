@@ -288,7 +288,7 @@ export default function ModaleRegisterContent({
               </label>
 
               {googleAuth.error && (
-                <p className="container-modaleRegister__error">{googleAuth.error}</p>
+                <p className="container-modaleRegister__error">{t(googleAuth.error)}</p>
               )}
 
               <button
@@ -478,7 +478,7 @@ export default function ModaleRegisterContent({
               </div>
 
               {googleAuth.error && (
-                <p className="container-modaleRegister__error">{googleAuth.error}</p>
+                <p className="container-modaleRegister__error">{t(googleAuth.error)}</p>
               )}
             </section>
           </div>
