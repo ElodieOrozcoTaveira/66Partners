@@ -4,6 +4,7 @@ import "./Connexion.scss";
 import ModaleBtn from "../../ModaleConnexion/ModaleBtn/ModaleBtn";
 import ModaleRegisterBtn from "../../ModaleRegister/ModaleRegisterBtn";
 import { useAuth } from "../../../contexts/AuthContext";
+import { useTranslation } from "react-i18next";
 
 interface ConnexionProps {
   activeModal: "login" | "register" | null;
@@ -13,6 +14,7 @@ interface ConnexionProps {
 }
 
 export default function Connexion({ activeModal, onOpenLogin, onOpenRegister, onClose }: ConnexionProps) {
+  const { t } = useTranslation();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -22,14 +24,14 @@ export default function Connexion({ activeModal, onOpenLogin, onOpenRegister, on
         <button
           type="button"
           className="container-connexion__links1 container-connexion__logout"
-          title="Se déconnecter"
+          title={t("Se déconnecter")}
           onClick={() => {
             logout();
             navigate("/");
           }}
         >
           <LogOut size={16} />
-          <span className="container-connexion__label">Se déconnecter</span>
+          <span className="container-connexion__label">{t("Se déconnecter")}</span>
         </button>
       )}
       {/*

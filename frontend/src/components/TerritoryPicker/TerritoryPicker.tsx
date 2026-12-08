@@ -5,6 +5,7 @@ import TerritoryBadge, { territoryStyle, useTerritoryThemes } from "../Territory
 import TerritoryWheel, { byDepartment } from "../TerritoryWheel/TerritoryWheel";
 import { PHONE_QUERY, useMediaQuery } from "../../hooks/useMediaQuery";
 import "./TerritoryPicker.scss";
+import { useTranslation } from "react-i18next";
 
 /**
  * Territoire principal choisi à l'inscription (classique ou via Google).
@@ -38,6 +39,7 @@ function normalize(text: string): string {
  * modale qui défile).
  */
 export default function TerritoryPicker({ value, onChange, id }: TerritoryPickerProps) {
+  const { t } = useTranslation();
   const { publicTerritories, testTerritories } = useTerritory();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -95,7 +97,7 @@ export default function TerritoryPicker({ value, onChange, id }: TerritoryPicker
   return (
     <div className="territory-picker" ref={containerRef}>
       <span id={`${id}-label`} className="territory-picker__label">
-        Ton territoire principal
+        {t("Ton territoire principal")}
       </span>
 
       <button
@@ -125,7 +127,7 @@ export default function TerritoryPicker({ value, onChange, id }: TerritoryPicker
             themes={themes}
             value={selected.code}
             onChange={onChange}
-            label="Territoires disponibles"
+            label={t("Territoires disponibles")}
           />
           <button
             type="button"
@@ -133,7 +135,7 @@ export default function TerritoryPicker({ value, onChange, id }: TerritoryPicker
             style={territoryStyle(themes[selected.code])}
             onClick={() => setOpen(false)}
           >
-            Choisir {selected.brandName}
+            {t("Choisir {{brand}}", { brand: selected.brandName })}
           </button>
         </div>
       )}
@@ -148,8 +150,8 @@ export default function TerritoryPicker({ value, onChange, id }: TerritoryPicker
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Département ou numéro…"
-                aria-label="Rechercher un territoire"
+                placeholder={t("Département ou numéro…")}
+                aria-label={t("Rechercher un territoire")}
                 autoComplete="off"
               />
             </label>
@@ -157,7 +159,7 @@ export default function TerritoryPicker({ value, onChange, id }: TerritoryPicker
 
           <div className="territory-picker__list" role="listbox" aria-labelledby={`${id}-label`}>
             {filtered.length === 0 ? (
-              <p className="territory-picker__empty">Aucun territoire ne correspond.</p>
+              <p className="territory-picker__empty">{t("Aucun territoire ne correspond.")}</p>
             ) : (
               filtered.map((territory) => {
                 const isActive = territory.code === value;

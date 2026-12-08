@@ -1,5 +1,6 @@
 // Doit être importé en premier : capte « beforeinstallprompt » au plus tôt.
 import "./lib/pwaInstall";
+import "./i18n";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";

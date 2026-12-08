@@ -5,12 +5,14 @@ import { useTerritory } from "../../../contexts/TerritoryContext";
 import TerritorySwitcher from "../../TerritorySwitcher/TerritorySwitcher";
 import "./Bonjour.scss";
 import { useBranding } from "../../../contexts/TerritoryContext";
+import { useTranslation } from "react-i18next";
 
 type BonjourProps = {
   onNavigate?: () => void;
 };
 
 export default function Bonjour({ onNavigate }: BonjourProps) {
+  const { t } = useTranslation();
   const { asset } = useBranding();
   const { user } = useAuth();
   const { activeTerritory } = useTerritory();
@@ -75,11 +77,11 @@ export default function Bonjour({ onNavigate }: BonjourProps) {
         <section className="container-bonjour__rightside">
           <div className="container-bonjour__nameRow">
             <h3 className="container-bonjour__h3">
-              {user ? user.pseudo : "Bonjour !👋"}
+              {user ? user.pseudo : t("Bonjour !👋")}
             </h3>
           </div>
           <p className="container-bonjour__p">
-            {user ? "Voir mon profil" : "Prêt pour de nouvelles aventures ?"}
+            {user ? t("Voir mon profil") : t("Prêt pour de nouvelles aventures ?")}
           </p>
         </section>
         {user && (

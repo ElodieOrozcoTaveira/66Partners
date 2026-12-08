@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { UserPlus } from "lucide-react";
 import "./ModaleRegisterBtn/ModaleRegisterBtn.scss";
 import "../BurgerComponent/Connexion/Connexion.scss";
+import { useTranslation } from "react-i18next";
 
 // Chargé à la demande : ModaleRegisterContent embarque react-icons
 // (FcGoogle — aucun équivalent lucide-react disponible pour ces
@@ -24,6 +25,7 @@ export default function ModaleRegisterBtn({
   onClose,
   onSwitchToLogin,
 }: ModaleRegisterBtnProps) {
+  const { t } = useTranslation();
   return (
     <>
       <button
@@ -31,7 +33,7 @@ export default function ModaleRegisterBtn({
         className="container-connexion__links2 modale-trigger"
         onClick={onOpen}
       >
-        <UserPlus size={16} /> S'inscrire
+        <UserPlus size={16} /> {t("S'inscrire")}
       </button>
       <Suspense fallback={null}>
         <ModaleRegisterContent

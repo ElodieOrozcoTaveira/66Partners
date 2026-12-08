@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { LANGUAGES } from "../utils/languages.js";
 import { sanitizeText } from "../utils/sanitize.js";
 import { ageOn, isRealDate, MINIMUM_AGE } from "../utils/age.js";
 
@@ -27,6 +28,8 @@ export const registerSchema = z.object({
   // Territoire principal choisi à l'inscription (absent : premier territoire actif).
   birthDate: birthDateSchema,
   territoryCode: z.string().trim().min(1).max(10).optional(),
+  // Langue de l'interface choisie à l'inscription (absente : français).
+  language: z.enum(LANGUAGES).optional(),
   // Acceptation explicite requise côté serveur : une valeur absente ou à
   // `false` fait échouer la validation (400), pas de préréglage possible —
   // cf. P1 audit RGPD.
@@ -102,6 +105,7 @@ export const googleCompleteSchema = z.object({
   credential: z.string().min(1, "Jeton Google requis"),
   birthDate: birthDateSchema,
   territoryCode: z.string().trim().min(1).max(10).optional(),
+  language: z.enum(LANGUAGES).optional(),
   // Même exigence que registerSchema : une valeur absente ou à `false` fait
   // échouer la validation (400), jamais de préréglage possible.
   termsAccepted: z.literal(

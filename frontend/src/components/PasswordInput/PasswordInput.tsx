@@ -1,6 +1,7 @@
 import { useState, type InputHTMLAttributes } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import "./PasswordInput.scss";
+import { useTranslation } from "react-i18next";
 
 interface PasswordInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type"> {
   /** Classe appliquée au conteneur (positionnement/marges), jamais à l'input lui-même. */
@@ -20,6 +21,7 @@ export default function PasswordInput({
   style,
   ...inputProps
 }: PasswordInputProps) {
+  const { t } = useTranslation();
   const [isVisible, setIsVisible] = useState(false);
 
   return (
@@ -37,7 +39,7 @@ export default function PasswordInput({
         type="button"
         className="password-input__toggle"
         onClick={() => setIsVisible((prev) => !prev)}
-        aria-label={isVisible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+        aria-label={isVisible ? t("Masquer le mot de passe") : t("Afficher le mot de passe")}
       >
         {isVisible ? <EyeOff size={16} /> : <Eye size={16} />}
       </button>

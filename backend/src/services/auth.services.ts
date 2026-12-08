@@ -1,4 +1,5 @@
 import "dotenv/config";
+import type { Language } from "../utils/languages.js";
 import crypto from "node:crypto";
 import { and, eq, gt } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
@@ -37,6 +38,8 @@ export interface UserRegistration {
   /** AAAA-MM-JJ, déjà validée par Zod (18 ans révolus). */
   birthDate: string;
   termsAccepted: true;
+  /** Langue de l'interface (absente : français). */
+  language?: Language;
 }
 
 export interface UserData {
@@ -90,6 +93,7 @@ interface SocialIdentity {
   territoryCode?: string | undefined;
   /** AAAA-MM-JJ, déjà validée (18 ans révolus). */
   birthDate: string;
+  language?: Language | undefined;
 }
 
 // Le token brut part par email ; seul son hash est conservé en base
@@ -130,7 +134,7 @@ export class AuthService {
    * Inscription d'un nouvel utilisateur
    */
   static async registerUser(userData: UserRegistration): Promise<UserData> {
-    const { pseudo, email, password, city, avatar, territoryCode, birthDate } = userData;
+    const { pseudo, email, password, city, avatar, territoryCode, birthDate, language } = userData;
 
     // Territoire principal résolu AVANT toute écriture : un code inconnu ou
     // inactif échoue proprement, sans compte créé à moitié.
@@ -180,6 +184,7 @@ export class AuthService {
           // autre que `true` avant d'arriver ici — cf. P1 audit RGPD.
           termsAcceptedAt: new Date(),
           birthDate,
+          ...(language ? { language } : {}),
           emailVerificationTokenHash: hashResetToken(verifyToken),
           emailVerificationExpiresAt: new Date(Date.now() + VERIFY_TOKEN_TTL_MS),
         })
@@ -578,6 +583,7 @@ export class AuthService {
           avatar: identity.avatar,
           termsAcceptedAt: new Date(),
           birthDate: identity.birthDate,
+          ...(identity.language ? { language: identity.language } : {}),
           // Adresse déjà vérifiée par le fournisseur (Google).
           emailVerifiedAt: new Date(),
         })
@@ -713,10 +719,12 @@ export class AuthService {
     // cette méthode sans avoir déjà une acceptation explicite des CGU.
     _termsAccepted: true,
     birthDate: string,
-    territoryCode?: string
+    territoryCode?: string,
+    language?: Language
   ): Promise<UserData> {
     return AuthService.completeSocialSignup("google", {
       territoryCode,
+      language,
       birthDate,
       providerUserId: profile.sub,
       email: profile.email,

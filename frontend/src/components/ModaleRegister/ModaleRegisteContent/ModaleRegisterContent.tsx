@@ -13,6 +13,9 @@ import { useGoogleAuth, useGoogleButton } from "../../../hooks/useGoogleAuth";
 import ModaleBienvenue from "../../ModaleBienvenue/ModaleBienvenue";
 import "./ModaleRegisterContent.scss";
 import { useBranding, useTerritory } from "../../../contexts/TerritoryContext";
+import { useTranslation } from "react-i18next";
+import LanguagePicker from "../../LanguagePicker/LanguagePicker";
+import { currentLanguage } from "../../../i18n";
 import {
   loadTerritoryTheme,
   THEME_CSS_VARS,
@@ -40,6 +43,7 @@ export default function ModaleRegisterContent({
   onSwitchToLogin,
 }: ModaleContentProps) {
   const { brandName, asset } = useBranding();
+  const { t } = useTranslation();
   const { publicTerritories, testTerritories } = useTerritory();
   const { login, getLastLoginFailureReason } = useAuth();
   const [pseudo, setPseudo] = useState("");
@@ -179,19 +183,19 @@ export default function ModaleRegisterContent({
     setError(null);
 
     if (password !== confirmPassword) {
-      setError("Les mots de passe ne correspondent pas.");
+      setError(t("Les mots de passe ne correspondent pas."));
       return;
     }
 
     const birthDateProblem = birthDateError(birthDate);
     if (birthDateProblem) {
-      setError(birthDateProblem);
+      setError(t(birthDateProblem));
       return;
     }
 
     if (!termsAccepted) {
       setError(
-        "Tu dois accepter les Mentions Légales et la Politique de confidentialité pour créer un compte."
+        t("Tu dois accepter les Mentions Légales et la Politique de confidentialité pour créer un compte.")
       );
       return;
     }
@@ -204,6 +208,7 @@ export default function ModaleRegisterContent({
         password,
         termsAccepted,
         birthDate,
+        language: currentLanguage(),
         ...(signupTerritory ? { territoryCode: signupTerritory } : {}),
       });
       if (import.meta.env.DEV) {
@@ -218,16 +223,16 @@ export default function ModaleRegisterContent({
         setShowWelcome(true);
       } else if (getLastLoginFailureReason() === "storage") {
         setError(
-          "Ton compte a été créé, mais ton navigateur bloque la mémorisation de la connexion (navigation privée ou extension). Connecte-toi manuellement.",
+          t("Ton compte a été créé, mais ton navigateur bloque la mémorisation de la connexion (navigation privée ou extension). Connecte-toi manuellement."),
         );
       } else {
-        setError("Ton compte a été créé, mais impossible de récupérer ton profil. Réessaie de te connecter.");
+        setError(t("Ton compte a été créé, mais impossible de récupérer ton profil. Réessaie de te connecter."));
       }
     } catch (err) {
       const message =
         isAxiosError<{ message?: string }>(err) && err.response?.data?.message
-          ? err.response.data.message
-          : "Impossible de créer le compte. Vérifie tes informations.";
+          ? t(err.response.data.message)
+          : t("Impossible de créer le compte. Vérifie tes informations.");
       setError(message);
     } finally {
       setIsSubmitting(false);
@@ -247,19 +252,20 @@ export default function ModaleRegisterContent({
           type="button"
           className="modale-register-content__close"
           onClick={onClose}
-          aria-label="Fermer"
+          aria-label={t("Fermer")}
         >
           <X size={20} />
         </button>
         {googleAuth.state.step === "newAccount" ? (
           <div className="container-modaleRegister">
             <img className="modal-brand" src={previewLogo} alt="" />
-            <h3 className="container-modaleRegister__h3">Finalise ton inscription</h3>
+            <h3 className="container-modaleRegister__h3">{t("Finalise ton inscription")}</h3>
             <h4 className="container-modaleRegister__h4">
-              Connecté·e avec {googleAuth.state.email}
+              {t("Connecté·e avec {{email}}", { email: googleAuth.state.email })}
             </h4>
 
             <section className="container-modaleRegister__section">
+              <LanguagePicker id="google-language-r" />
               <TerritoryPicker id="google-territory-r" value={signupTerritory} onChange={setSignupTerritory} />
               <BirthDateField id="google-birthdate-r" value={birthDateGoogle} onChange={setBirthDateGoogle} />
               <label htmlFor="google-terms" className="container-modaleRegister__checkboxLabel">
@@ -270,15 +276,15 @@ export default function ModaleRegisterContent({
                   onChange={(event) => setTermsAcceptedGoogle(event.target.checked)}
                   className="container-modaleRegister__checkbox"
                 />
-                J'ai lu et j'accepte les{" "}
+                {t("J\'ai lu et j\'accepte les")}{" "}
                 <NavLink to="/mentionslegales" onClick={onClose}>
-                  Mentions Légales
+                  {t("Mentions Légales")}
                 </NavLink>{" "}
-                et la{" "}
+                {t("et la")}{" "}
                 <NavLink to="/confidentialite" onClick={onClose}>
-                  Politique de confidentialité
+                  {t("Politique de confidentialité")}
                 </NavLink>{" "}
-                de {brandName}, et je certifie avoir au moins 18 ans.
+                {t("de {{brand}}, et je certifie avoir au moins 18 ans.", { brand: brandName })}
               </label>
 
               {googleAuth.error && (
@@ -291,7 +297,7 @@ export default function ModaleRegisterContent({
                 disabled={googleAuth.isSubmitting}
                 onClick={() => googleAuth.completeSignup(termsAcceptedGoogle, signupTerritory, birthDateGoogle)}
               >
-                {googleAuth.isSubmitting ? "Création..." : "Créer mon compte"}
+                {googleAuth.isSubmitting ? t("Création...") : t("Créer mon compte")}
               </button>
               <p className="container-modaleRegister__register">
                 <button
@@ -299,7 +305,7 @@ export default function ModaleRegisterContent({
                   className="container-modaleRegister__switch"
                   onClick={() => googleAuth.reset()}
                 >
-                  Annuler
+                  {t("Annuler")}
                 </button>
               </p>
             </section>
@@ -307,12 +313,14 @@ export default function ModaleRegisterContent({
         ) : googleAuth.state.step === "linkPending" ? (
           <div className="container-modaleRegister">
             <img className="modal-brand" src={previewLogo} alt="" />
-            <h3 className="container-modaleRegister__h3">Compte déjà existant</h3>
+            <h3 className="container-modaleRegister__h3">{t("Compte déjà existant")}</h3>
 
             <section className="container-modaleRegister__section">
               <p className="container-modaleRegister__info">
-                Un compte {brandName} existe déjà avec {googleAuth.state.email}. Connecte-toi avec
-                ton mot de passe pour associer Google à ce compte.
+                {t(
+                  "Un compte {{brand}} existe déjà avec {{email}}. Connecte-toi avec ton mot de passe pour associer Google à ce compte.",
+                  { brand: brandName, email: googleAuth.state.email },
+                )}
               </p>
 
               <button
@@ -323,16 +331,16 @@ export default function ModaleRegisterContent({
                   onSwitchToLogin();
                 }}
               >
-                Se connecter
+                {t("Se connecter")}
               </button>
             </section>
           </div>
         ) : (
           <div className="container-modaleRegister">
             <img className="modal-brand" src={previewLogo} alt="" />
-            <h3 className="container-modaleRegister__h3">Créer un compte</h3>
+            <h3 className="container-modaleRegister__h3">{t("Créer un compte")}</h3>
             <h4 className="container-modaleRegister__h4">
-              Rejoins la communauté {brandName} et vis l'aventure avec nous !
+              {t("Rejoins la communauté {{brand}} et vis l'aventure avec nous !", { brand: brandName })}
             </h4>
 
             <section className="container-modaleRegister__section">
@@ -341,13 +349,14 @@ export default function ModaleRegisterContent({
                 className="container-modaleRegister__form"
                 onSubmit={handleSubmit}
               >
+                <LanguagePicker id="register-language" />
                 <TerritoryPicker id="register-territory" value={signupTerritory} onChange={setSignupTerritory} />
 
                 <label
                   htmlFor="pseudo"
                   className="container-modaleRegister__label"
                 >
-                  Pseudo
+                  {t("Pseudo")}
                 </label>
                 <input
                   id="pseudo"
@@ -362,7 +371,7 @@ export default function ModaleRegisterContent({
                   htmlFor="email"
                   className="container-modaleRegister__label"
                 >
-                  Adresse e-mail
+                  {t("Adresse e-mail")}
                 </label>
                 <input
                   id="email"
@@ -377,7 +386,7 @@ export default function ModaleRegisterContent({
                   htmlFor="password"
                   className="container-modaleRegister__label"
                 >
-                  Mot de passe
+                  {t("Mot de passe")}
                 </label>
                 <PasswordInput
                   id="password"
@@ -391,7 +400,7 @@ export default function ModaleRegisterContent({
                   htmlFor="confirmPassword"
                   className="container-modaleRegister__label"
                 >
-                  Confirmation du mot de passe
+                  {t("Confirmation du mot de passe")}
                 </label>
                 <PasswordInput
                   id="confirmPassword"
@@ -402,12 +411,12 @@ export default function ModaleRegisterContent({
                 />
                 {passwordsMismatch && (
                   <p className="container-modaleRegister__passwordHint container-modaleRegister__passwordHint--error">
-                    <X size={12} /> Les mots de passe ne correspondent pas
+                    <X size={12} /> {t("Les mots de passe ne correspondent pas")}
                   </p>
                 )}
                 {passwordsMatch && (
                   <p className="container-modaleRegister__passwordHint container-modaleRegister__passwordHint--ok">
-                    <Check size={12} /> Les mots de passe correspondent
+                    <Check size={12} /> {t("Les mots de passe correspondent")}
                   </p>
                 )}
 
@@ -425,15 +434,15 @@ export default function ModaleRegisterContent({
                     onChange={(event) => setTermsAccepted(event.target.checked)}
                     className="container-modaleRegister__checkbox"
                   />
-                  J'ai lu et j'accepte les{" "}
+                  {t("J\'ai lu et j\'accepte les")}{" "}
                   <NavLink to="/mentionslegales" onClick={onClose}>
-                    Mentions Légales
+                    {t("Mentions Légales")}
                   </NavLink>{" "}
-                  et la{" "}
+                  {t("et la")}{" "}
                   <NavLink to="/confidentialite" onClick={onClose}>
-                    Politique de confidentialité
+                    {t("Politique de confidentialité")}
                   </NavLink>{" "}
-                  de {brandName}, et je certifie avoir au moins 18 ans.
+                  {t("de {{brand}}, et je certifie avoir au moins 18 ans.", { brand: brandName })}
                 </label>
 
                 {error && (
@@ -445,23 +454,23 @@ export default function ModaleRegisterContent({
                   className="container-modaleRegister__submit"
                   disabled={isSubmitting || !termsAccepted}
                 >
-                  {isSubmitting ? "Création..." : "Créer mon compte"}
+                  {isSubmitting ? t("Création...") : t("Créer mon compte")}
                 </button>
               </form>
 
               <p className="container-modaleRegister__register">
-                Déjà un compte ?{" "}
+                {t("Déjà un compte ?")}{" "}
                 <button
                   type="button"
                   className="container-modaleRegister__switch"
                   onClick={onSwitchToLogin}
                 >
-                  Se connecter
+                  {t("Se connecter")}
                 </button>
               </p>
 
               <div className="container-modaleRegister__divider">
-                <span>ou continuer avec</span>
+                <span>{t("ou continuer avec")}</span>
               </div>
 
               <div className="container-modaleRegister__social">

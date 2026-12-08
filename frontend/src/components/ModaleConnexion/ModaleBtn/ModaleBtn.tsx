@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { LockKeyhole } from "lucide-react";
 import "./Modale.scss";
+import { useTranslation } from "react-i18next";
 
 // Chargé à la demande : ModaleContent embarque react-icons (
 // FcGoogle — aucun équivalent lucide-react disponible pour ces logos), sinon
@@ -15,6 +16,7 @@ interface ModaleBtnProps {
 }
 
 export default function ModaleBtn({ isOpen, onOpen, onClose, onSwitchToRegister }: ModaleBtnProps) {
+  const { t } = useTranslation();
   return (
     <>
       <button
@@ -22,7 +24,7 @@ export default function ModaleBtn({ isOpen, onOpen, onClose, onSwitchToRegister 
         className="container-connexion__links1 modale-trigger"
         onClick={onOpen}
       >
-        <LockKeyhole size={16} />Se connecter 
+        <LockKeyhole size={16} />{t("Se connecter")} 
       </button>
       <Suspense fallback={null}>
         <ModaleContent isOpen={isOpen} onClose={onClose} onSwitchToRegister={onSwitchToRegister} />

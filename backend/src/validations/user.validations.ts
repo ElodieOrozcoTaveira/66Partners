@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { LANGUAGES } from "../utils/languages.js";
 import { genderEnum, sportLevelEnum } from "../db/schema.js";
 import { sanitizeText } from "../utils/sanitize.js";
 
@@ -19,6 +20,7 @@ export const updateUserSchema = z
     // Facultatif ; null = "je préfère ne pas préciser".
     gender: z.enum(genderEnum.enumValues).nullable(),
     notifyNewActivities: z.boolean(),
+    language: z.enum(LANGUAGES),
   })
   .partial()
   .refine((data) => Object.keys(data).length > 0, {

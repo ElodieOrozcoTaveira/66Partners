@@ -7,6 +7,7 @@ import { useAuth } from "../../contexts/AuthContext";
 import api from "../../lib/axios";
 import "./ModaleBienvenue.scss";
 import { useBranding } from "../../contexts/TerritoryContext";
+import { useTranslation } from "react-i18next";
 
 interface ModaleBienvenueProps {
   isOpen: boolean;
@@ -17,6 +18,7 @@ export default function ModaleBienvenue({
   isOpen,
   onClose,
 }: ModaleBienvenueProps) {
+  const { t } = useTranslation();
   const { brandName, asset } = useBranding();
   const navigate = useNavigate();
   const { user, refreshUser } = useAuth();
@@ -70,7 +72,7 @@ export default function ModaleBienvenue({
       !city.trim() ||
       !headline.trim()
     ) {
-      setError("Tous les champs sont requis pour accéder à ton profil.");
+      setError(t("Tous les champs sont requis pour accéder à ton profil."));
       return;
     }
 
@@ -89,7 +91,7 @@ export default function ModaleBienvenue({
       const message =
         isAxiosError<{ message?: string }>(err) && err.response?.data?.message
           ? err.response.data.message
-          : "Impossible de mettre à jour le profil pour le moment.";
+          : t("Impossible de mettre à jour le profil pour le moment.");
       setError(message);
     } finally {
       setIsSubmitting(false);
@@ -108,7 +110,7 @@ export default function ModaleBienvenue({
           type="button"
           className="modale-bienvenue-content__close"
           onClick={onClose}
-          aria-label="Fermer"
+          aria-label={t("Fermer")}
         >
           <X size={20} />
         </button>
@@ -117,11 +119,10 @@ export default function ModaleBienvenue({
           <div className="container-modaleBienvenue">
             <img className="modal-brand" src={asset("logo")} alt="" />
             <h3 className="container-modaleBienvenue__h3">
-              Bienvenue sur {brandName} <PartyPopper size={18} color="var(--brand-accent-dark, #F4B400)" />
+              {t("Bienvenue sur {{brand}}", { brand: brandName })} <PartyPopper size={18} color="var(--brand-accent-dark, #F4B400)" />
             </h3>
             <h4 className="container-modaleBienvenue__h4">
-              Ton compte est prêt ! Établis ton profil et crée tes premières
-              activités pour rencontrer d'autres sportifs près de chez toi.
+              {t("Ton compte est prêt ! Établis ton profil et crée tes premières activités pour rencontrer d'autres sportifs près de chez toi.")}
             </h4>
 
             <div className="container-modaleBienvenue__actions">
@@ -130,14 +131,14 @@ export default function ModaleBienvenue({
                 className="container-modaleBienvenue__submit"
                 onClick={() => setStep("profile")}
               >
-                Compléter mon profil
+                {t("Compléter mon profil")}
               </button>
               <button
                 type="button"
                 className="container-modaleBienvenue__later"
                 onClick={onClose}
               >
-                Plus tard
+                {t("Plus tard")}
               </button>
             </div>
           </div>
@@ -145,11 +146,10 @@ export default function ModaleBienvenue({
           <div className="container-modaleBienvenue container-modaleBienvenue--form">
             <img className="modal-brand" src={asset("logo")} alt="" />
             <h3 className="container-modaleBienvenue__h3">
-              Complétons ton profil
+              {t("Complétons ton profil")}
             </h3>
             <h4 className="container-modaleBienvenue__h4">
-              Renseigne ton nom, ta ville et quelques infos à propos de toi
-              pour découvrir les sportifs autour de chez toi.
+              {t("Renseigne ton nom, ta ville et quelques infos à propos de toi pour découvrir les sportifs autour de chez toi.")}
             </h4>
 
             <form
@@ -160,7 +160,7 @@ export default function ModaleBienvenue({
                 className="container-modaleBienvenue__label"
                 htmlFor="profile-pseudo"
               >
-                Nom
+                {t("Nom")}
               </label>
               <input
                 id="profile-pseudo"
@@ -168,14 +168,14 @@ export default function ModaleBienvenue({
                 value={pseudo}
                 onChange={(event) => setPseudo(event.target.value)}
                 className="container-modaleBienvenue__input"
-                placeholder="Ton nom ou pseudo"
+                placeholder={t("Ton nom ou pseudo")}
               />
 
               <label
                 className="container-modaleBienvenue__label"
                 htmlFor="profile-city"
               >
-                Ville
+                {t("Ville")}
               </label>
               <input
                 id="profile-city"
@@ -183,14 +183,14 @@ export default function ModaleBienvenue({
                 value={city}
                 onChange={(event) => setCity(event.target.value)}
                 className="container-modaleBienvenue__input"
-                placeholder="Ex. Perpignan"
+                placeholder={t("Ex. Perpignan")}
               />
 
               <label
                 className="container-modaleBienvenue__label"
                 htmlFor="profile-headline"
               >
-                Présente-toi en quelques mots
+                {t("Présente-toi en quelques mots")}
               </label>
               <input
                 id="profile-headline"
@@ -198,7 +198,7 @@ export default function ModaleBienvenue({
                 value={headline}
                 onChange={(event) => setHeadline(event.target.value)}
                 className="container-modaleBienvenue__input"
-                placeholder="Ex. Passionné de sport et de nouvelles rencontres."
+                placeholder={t("Ex. Passionné de sport et de nouvelles rencontres.")}
                 maxLength={200}
               />
 
@@ -212,14 +212,14 @@ export default function ModaleBienvenue({
                   className="container-modaleBienvenue__submit"
                   disabled={isSubmitting}
                 >
-                  {isSubmitting ? "Enregistrement..." : "Accéder à mon profil"}
+                  {isSubmitting ? t("Enregistrement...") : t("Accéder à mon profil")}
                 </button>
                 <button
                   type="button"
                   className="container-modaleBienvenue__later"
                   onClick={() => setStep("welcome")}
                 >
-                  Retour
+                  {t("Retour")}
                 </button>
               </div>
             </form>

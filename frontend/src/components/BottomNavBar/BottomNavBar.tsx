@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { NavLink } from "react-router-dom";
 import { useNotifications } from "../../contexts/NotificationsContext";
 import "./BottomNavBar.scss";
+import { useTranslation } from "react-i18next";
 
 const NAV_ITEMS_LEFT = [
   { to: "/dashboard", icon: House, label: "Accueil" },
@@ -15,6 +16,7 @@ const NAV_ITEMS_RIGHT = [
 ];
 
 export default function BottomNavBar() {
+  const { t } = useTranslation();
   const { unreadMessagesCount, unreadActivitiesCount } = useNotifications();
 
   const badgeCountByPath: Record<string, number> = {
@@ -38,19 +40,19 @@ export default function BottomNavBar() {
             </span>
           )}
         </span>
-        <span className="container-bottomNavbar__label">{label}</span>
+        <span className="container-bottomNavbar__label">{t(label)}</span>
       </NavLink>
     );
   }
 
   return createPortal(
     <div className="container-bottomNavbar">
-      <nav className="container-bottomNavbar__nav" aria-label="Navigation principale">
+      <nav className="container-bottomNavbar__nav" aria-label={t("Navigation principale")}>
         {NAV_ITEMS_LEFT.map(renderItem)}
         <NavLink
           to="/mesactivités/nouvelle"
           className="container-bottomNavbar__create"
-          aria-label="Créer une activité"
+          aria-label={t("Créer une activité")}
         >
           <Plus size={24} strokeWidth={2.6} />
         </NavLink>
