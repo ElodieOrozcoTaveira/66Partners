@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Bell } from "lucide-react";
 import { getPushSupportState, subscribeToPush, type PushSupportState } from "../../../lib/webPush";
+import { useTranslation } from "react-i18next";
 import "./PushNotificationsPrompt.scss";
 
 const DISMISS_KEY = "66partners-push-prompt-dismissed-until";
@@ -15,6 +16,7 @@ function isDismissedForNow(): boolean {
 // déclenche tant que l'utilisateur n'a pas cliqué explicitement sur
 // "Activer" (pas de demande de permission navigateur au chargement).
 export default function PushNotificationsPrompt() {
+  const { t } = useTranslation();
   const [state, setState] = useState<PushSupportState | "checking">("checking");
   const [isBusy, setIsBusy] = useState(false);
   const [isDismissed, setIsDismissed] = useState(isDismissedForNow);
@@ -42,7 +44,7 @@ export default function PushNotificationsPrompt() {
         "Erreur lors de l'activation des notifications push:",
         err instanceof Error ? err.message : "Erreur inconnue",
       );
-      setError("Impossible d'activer les notifications pour le moment. Réessaie plus tard.");
+      setError(t("Impossible d'activer les notifications pour le moment. Réessaie plus tard."));
       setState(await getPushSupportState());
     } finally {
       setIsBusy(false);
@@ -61,8 +63,8 @@ export default function PushNotificationsPrompt() {
       </span>
       <p className="push-prompt__text">
         {state === "error"
-          ? "Les notifications ne sont pas disponibles pour le moment sur cet appareil/navigateur."
-          : "Active les notifications pour être prévenu même quand tu n'es pas sur le site (nouveau message, activité confirmée...)."}
+          ? t("Les notifications ne sont pas disponibles pour le moment sur cet appareil/navigateur.")
+          : t("Active les notifications pour être prévenu même quand tu n'es pas sur le site (nouveau message, activité confirmée...).")}
       </p>
       {error && <p className="push-prompt__error">{error}</p>}
       <div className="push-prompt__actions">
@@ -72,10 +74,10 @@ export default function PushNotificationsPrompt() {
           onClick={handleActivate}
           disabled={isBusy || state === "error"}
         >
-          Activer
+          {t("Activer")}
         </button>
         <button type="button" className="push-prompt__btn" onClick={dismiss} disabled={isBusy}>
-          Plus tard
+          {t("Plus tard")}
         </button>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import EnTete from "../../components/MesActivitesPage/EnTete/EnTete";
@@ -29,6 +30,7 @@ const EMPTY_MESSAGES: Record<ActiviteTab, string> = {
 };
 
 export default function MesActivités() {
+  const { t } = useTranslation();
   const { activeTerritory } = useTerritory();
   const territoryCode = activeTerritory?.code;
   const { user } = useAuth();
@@ -115,7 +117,7 @@ export default function MesActivités() {
         <ActiviteListing
           activities={activitiesByTab[activeTab]}
           isLoading={isLoading}
-          emptyMessage={EMPTY_MESSAGES[activeTab]}
+          emptyMessage={t(EMPTY_MESSAGES[activeTab])}
           splitByDate={activeTab !== "TERMINEES"}
         />
       </div>

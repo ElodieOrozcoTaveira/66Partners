@@ -9,6 +9,7 @@ import { formatDayMonthYear } from "../../../lib/dateFormat";
 import "./DernieresActivites.scss";
 import { useBranding } from "../../../contexts/TerritoryContext";
 
+import { useTranslation } from "react-i18next";
 interface Activity {
   id: string;
   title: string;
@@ -40,6 +41,7 @@ const STATUS_INFO: Record<string, { label: string; tone: "done" | "confirmed" | 
 };
 
 export default function DernieresActivites({ userId }: DernieresActivitesProps) {
+  const { t } = useTranslation();
   const { asset } = useBranding();
   const { activeTerritory } = useTerritory();
   const territoryCode = activeTerritory?.code;
@@ -98,18 +100,18 @@ export default function DernieresActivites({ userId }: DernieresActivitesProps) 
       <div className="container-dernieresActivites__header">
         <h2>
           <Flame size={14} strokeWidth={2.4} />
-          Mes dernières activités
+          {t("Mes dernières activités")}
         </h2>
         <NavLink to="/mesactivités" className="container-dernieresActivites__link">
-          Voir tout
+          {t("Voir tout")}
         </NavLink>
       </div>
 
       {isLoading ? (
-        <p className="container-dernieresActivites__empty">Chargement...</p>
+        <p className="container-dernieresActivites__empty">{t("Chargement...")}</p>
       ) : recent.length === 0 ? (
         <p className="container-dernieresActivites__empty">
-          Aucune activité pour l'instant.
+          {t("Aucune activité pour l'instant.")}
         </p>
       ) : (
         <div className="container-dernieresActivites__list">
@@ -127,7 +129,7 @@ export default function DernieresActivites({ userId }: DernieresActivitesProps) 
                 <div className="dernieresActivites-card__photo-wrap">
                   <img
                     src={getSportPhoto(activity.sportName)}
-                    alt={activity.sportName}
+                    alt={t(activity.sportName)}
                     className="dernieresActivites-card__photo"
                   />
                   <span
@@ -140,25 +142,24 @@ export default function DernieresActivites({ userId }: DernieresActivitesProps) 
                 <div className="dernieresActivites-card__body">
                   <h3>{activity.title}</h3>
                   <p>
-                    {formatDayMonthYear(startDate)} · {activity.participantsCount} participant
-                    {activity.participantsCount > 1 ? "s" : ""}
+                    {formatDayMonthYear(startDate)} · {(activity.participantsCount > 1 ? t("{{count}} participants", { count: activity.participantsCount }) : t("{{count}} participant", { count: activity.participantsCount }))}
                   </p>
                   <span className="dernieresActivites-card__creator">
                     <img
                       src={activity.creatorAvatar || asset("avatarDefault")}
-                      alt={activity.creatorPseudo ?? "Compte supprimé"}
+                      alt={activity.creatorPseudo ?? t("Compte supprimé")}
                       className="dernieresActivites-card__creator-avatar"
                     />
                     {activity.creatorPseudo
-                      ? `Organisée par ${activity.creatorPseudo}`
-                      : "Organisateur du compte supprimé"}
+                      ? t("Organisée par {{name}}", { name: activity.creatorPseudo })
+                      : t("Organisateur du compte supprimé")}
                   </span>
                   {status && (
                     <span
                       className={`dernieresActivites-card__status dernieresActivites-card__status--${status.tone}`}
                     >
                       {status.tone === "done" && <Check size={11} strokeWidth={3} />}
-                      {status.label}
+                      {t(status.label)}
                     </span>
                   )}
                 </div>

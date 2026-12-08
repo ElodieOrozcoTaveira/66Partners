@@ -3,10 +3,12 @@ import { Ban, Unlock } from "lucide-react";
 import { fetchMyBlocks, moderationErrorMessage, unblockUser, type BlockedMember } from "../../../api/moderation";
 import { useBranding } from "../../../contexts/TerritoryContext";
 import ConfirmDialog from "../../ConfirmDialog/ConfirmDialog";
+import { useTranslation } from "react-i18next";
 import "./MembresBloques.scss";
 
 /** Membres bloqués (mon profil) : même liste que dans l'app mobile, avec déblocage. */
 export default function MembresBloques() {
+  const { t } = useTranslation();
   const { asset } = useBranding();
   const [blocks, setBlocks] = useState<BlockedMember[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -19,7 +21,7 @@ export default function MembresBloques() {
         setBlocks(list);
         setError(null);
       })
-      .catch(() => setError("Impossible de charger les membres bloqués."));
+      .catch(() => setError(t("Impossible de charger les membres bloqués.")));
   }, []);
 
   useEffect(() => {
@@ -33,7 +35,7 @@ export default function MembresBloques() {
       setBlocks((current) => current?.filter((item) => item.userId !== member.userId) ?? null);
       setToUnblock(null);
     } catch (err) {
-      setError(moderationErrorMessage(err, "Le déblocage n'a pas pu aboutir."));
+      setError(moderationErrorMessage(err, t("Le déblocage n'a pas pu aboutir.")));
     } finally {
       setPending(null);
     }
@@ -45,11 +47,11 @@ export default function MembresBloques() {
   return (
     <div className="container-membresBloques">
       <h2>
-        <Ban size={15} strokeWidth={2.4} /> Membres bloqués
+        <Ban size={15} strokeWidth={2.4} /> {t("Membres bloqués")}
       </h2>
       <div className="membresBloques-card">
         <p className="membresBloques-card__intro">
-          Ils ne voient plus ton profil, tes activités, tes messages ni tes photos, et inversement.
+          {t("Ils ne voient plus ton profil, tes activités, tes messages ni tes photos, et inversement.")}
         </p>
         {error && <p className="membresBloques-card__error">{error}</p>}
         <ul>
@@ -58,7 +60,7 @@ export default function MembresBloques() {
               <img src={member.avatar || asset("avatarDefault")} alt="" />
               <span>{member.pseudo}</span>
               <button type="button" onClick={() => setToUnblock(member)} disabled={pending !== null}>
-                {pending === member.userId ? "..." : "Débloquer"}
+                {pending === member.userId ? "..." : t("Débloquer")}
               </button>
             </li>
           ))}
@@ -67,10 +69,10 @@ export default function MembresBloques() {
       <ConfirmDialog
         isOpen={toUnblock !== null}
         title={toUnblock ? `Débloquer ${toUnblock.pseudo} ?` : ""}
-        description="Vous pourrez de nouveau voir vos profils, activités et messages respectifs."
+        description={t("Vous pourrez de nouveau voir vos profils, activités et messages respectifs.")}
         confirmWord={null}
-        confirmLabel="Débloquer"
-        submittingLabel="Déblocage..."
+        confirmLabel={t("Débloquer")}
+        submittingLabel={t("Déblocage...")}
         icon={<Unlock size={22} strokeWidth={2.2} />}
         isSubmitting={pending !== null}
         errorMessage={null}

@@ -4,6 +4,7 @@ import { ArrowRight, Heart, Plus } from "lucide-react";
 import api from "../../../lib/axios";
 import { getIconColor, getSportVisual } from "../../../lib/sportVisuals";
 import { getSportPhoto } from "../../../lib/sportPhotos";
+import { useTranslation } from "react-i18next";
 import "./MesSportsCard.scss";
 
 interface Sport {
@@ -28,6 +29,7 @@ interface MesSportsCardProps {
 }
 
 export default function MesSportsCard({ userId, upcomingActivities = [] }: MesSportsCardProps) {
+  const { t } = useTranslation();
   const [favoriteSports, setFavoriteSports] = useState<Sport[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -70,9 +72,9 @@ export default function MesSportsCard({ userId, upcomingActivities = [] }: MesSp
   return (
     <section className="dash-section" aria-labelledby="dash-mes-sports">
       <div className="dash-section__head">
-        <h2 id="dash-mes-sports" className="dash-section__title">Mes sports</h2>
+        <h2 id="dash-mes-sports" className="dash-section__title">{t("Mes sports")}</h2>
         <NavLink to="/sports" className="dash-section__link">
-          Gérer <ArrowRight size={15} />
+          {t("Gérer")} <ArrowRight size={15} />
         </NavLink>
       </div>
 
@@ -88,13 +90,13 @@ export default function MesSportsCard({ userId, upcomingActivities = [] }: MesSp
             <Heart size={20} />
           </span>
           <div>
-            <p className="messports-empty__title">Choisis tes sports favoris</p>
+            <p className="messports-empty__title">{t("Choisis tes sports favoris")}</p>
             <p className="messports-empty__text">
-              On te montrera ici les sorties à venir dans chacun d'eux.
+              {t("On te montrera ici les sorties à venir dans chacun d'eux.")}
             </p>
           </div>
           <NavLink to="/sports" className="btn btn--primary messports-empty__cta">
-            <Plus size={17} /> Ajouter
+            <Plus size={17} /> {t("Ajouter")}
           </NavLink>
         </div>
       ) : (
@@ -107,7 +109,7 @@ export default function MesSportsCard({ userId, upcomingActivities = [] }: MesSp
                 key={sport.id}
                 to={`/explorer?sport=${sport.id}`}
                 className="messports-card"
-                aria-label={`${sport.name} : ${count} sortie${count > 1 ? "s" : ""} à venir`}
+                aria-label={`${t(sport.name)} : ${(count > 1 ? t("{{count}} sorties à venir", { count: count }) : t("{{count}} sortie à venir", { count: count }))}`}
               >
                 <span className="messports-card__photo">
                   <img src={getSportPhoto(sport.name)} alt="" loading="lazy" />
@@ -116,11 +118,11 @@ export default function MesSportsCard({ userId, upcomingActivities = [] }: MesSp
                   </span>
                 </span>
                 <span className="messports-card__text">
-                  <span className="messports-card__name">{sport.name}</span>
+                  <span className="messports-card__name">{t(sport.name)}</span>
                   <span className={`messports-card__count${count === 0 ? " is-zero" : ""}`}>
                     {count === 0
-                      ? "Pas de sortie prévue"
-                      : `${count} sortie${count > 1 ? "s" : ""} à venir`}
+                      ? t("Pas de sortie prévue")
+                      : (count > 1 ? t("{{count}} sorties à venir", { count: count }) : t("{{count}} sortie à venir", { count: count }))}
                   </span>
                 </span>
                 <ArrowRight className="messports-card__go" size={16} />
@@ -132,7 +134,7 @@ export default function MesSportsCard({ userId, upcomingActivities = [] }: MesSp
             <span className="messports-card__plus">
               <Plus size={18} strokeWidth={2.4} />
             </span>
-            <span className="messports-card__name">Ajouter un sport</span>
+            <span className="messports-card__name">{t("Ajouter un sport")}</span>
           </NavLink>
         </div>
       )}

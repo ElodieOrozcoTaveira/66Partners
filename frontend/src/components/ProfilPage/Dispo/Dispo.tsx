@@ -5,6 +5,7 @@ import { WEEKDAYS, weekdayLabel, type Weekday } from "../../../lib/weekdayLabels
 import GererDisponibilitesModal, {
   type AvailabilitySlot,
 } from "../GererDisponibilitesModal/GererDisponibilitesModal";
+import { useTranslation } from "react-i18next";
 import "./Dispo.scss";
 
 interface DispoProps {
@@ -45,6 +46,7 @@ function formatTime(time: string): string {
 }
 
 export default function Dispo({ userId, isOwnProfile = true }: DispoProps) {
+  const { t } = useTranslation();
   const [slots, setSlots] = useState<AvailabilitySlot[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -94,12 +96,12 @@ export default function Dispo({ userId, isOwnProfile = true }: DispoProps) {
           </span>
           <div>
             <h2 id="dispo-titre" className="container-dispo__h2">
-              Disponibilités
+              {t("Disponibilités")}
             </h2>
             {!isLoading && slots.length > 0 && (
               <p className="container-dispo__count">
-                {slots.length} créneau{slots.length > 1 ? "x" : ""} · {activeDays.length} jour
-                {activeDays.length > 1 ? "s" : ""} par semaine
+                {(slots.length > 1 ? t("{{count}} créneaux", { count: slots.length }) : t("{{count}} créneau", { count: slots.length }))} ·{" "}
+                {(activeDays.length > 1 ? t("{{count}} jours par semaine", { count: activeDays.length }) : t("{{count}} jour par semaine", { count: activeDays.length }))}
               </p>
             )}
           </div>
@@ -107,24 +109,24 @@ export default function Dispo({ userId, isOwnProfile = true }: DispoProps) {
         {isOwnProfile && slots.length > 0 && (
           <button type="button" className="container-dispo__manage" onClick={() => setIsModalOpen(true)}>
             <Pencil size={14} strokeWidth={2.4} />
-            Gérer
+            {t("Gérer")}
           </button>
         )}
       </div>
 
       {isLoading ? (
-        <p className="container-dispo__empty">Chargement...</p>
+        <p className="container-dispo__empty">{t("Chargement...")}</p>
       ) : slots.length === 0 ? (
         <div className="container-dispo__empty">
           <p>
             {isOwnProfile
-              ? "Indique quand tu es disponible : les autres sportifs sauront quand te proposer une sortie."
-              : "Aucune disponibilité renseignée pour l'instant."}
+              ? t("Indique quand tu es disponible : les autres sportifs sauront quand te proposer une sortie.")
+              : t("Aucune disponibilité renseignée pour l'instant.")}
           </p>
           {isOwnProfile && (
             <button type="button" className="container-dispo__add" onClick={() => setIsModalOpen(true)}>
               <Plus size={16} strokeWidth={2.6} />
-              Ajouter mes disponibilités
+              {t("Ajouter mes disponibilités")}
             </button>
           )}
         </div>
@@ -132,7 +134,7 @@ export default function Dispo({ userId, isOwnProfile = true }: DispoProps) {
         <>
           {/* Grille de la semaine : un coup d'œil suffit pour voir quand la
               personne est libre ; la colonne du jour est mise en avant. */}
-          <div className="dispo-grid" role="table" aria-label="Disponibilités de la semaine">
+          <div className="dispo-grid" role="table" aria-label={t("Disponibilités de la semaine")}>
             <div className="dispo-grid__row" role="row">
               <span className="dispo-grid__corner" aria-hidden="true" />
               {WEEKDAYS.map((weekday, index) => (
@@ -153,7 +155,7 @@ export default function Dispo({ userId, isOwnProfile = true }: DispoProps) {
                 <div key={period.key} className="dispo-grid__row" role="row">
                   <span className="dispo-grid__period" role="rowheader">
                     <Icon size={14} strokeWidth={2.4} aria-hidden="true" />
-                    <span>{period.label}</span>
+                    <span>{t(period.label)}</span>
                   </span>
                   {byDay.map(({ weekday, slots: daySlots }, index) => {
                     const on = daySlots.some((slot) => periodOf(slot.startTime).key === period.key);
@@ -161,7 +163,7 @@ export default function Dispo({ userId, isOwnProfile = true }: DispoProps) {
                       <span
                         key={weekday}
                         role="cell"
-                        aria-label={`${weekdayLabel(weekday)}, ${period.label.toLowerCase()} : ${on ? "disponible" : "non"}`}
+                        aria-label={`${weekdayLabel(weekday)}, ${t(period.label).toLowerCase()} : ${on ? t("disponible") : t("non")}`}
                         className={`dispo-grid__cell dispo-grid__cell--${period.key}${on ? " is-on" : ""}${index === todayIndex ? " is-today" : ""}`}
                       />
                     );
@@ -189,7 +191,7 @@ export default function Dispo({ userId, isOwnProfile = true }: DispoProps) {
               onClick={() => setIsModalOpen(true)}
             >
               <Plus size={16} strokeWidth={2.6} />
-              Ajouter un créneau
+              {t("Ajouter un créneau")}
             </button>
           )}
         </>

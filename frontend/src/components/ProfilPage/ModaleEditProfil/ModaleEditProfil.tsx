@@ -19,6 +19,7 @@ import {
   type Gender,
 } from "../../../lib/audience";
 
+import { useTranslation } from "react-i18next";
 const GENDER_CHOICES: { value: Gender | null; label: string }[] = [
   { value: "FEMALE", label: GENDER_LABELS.FEMALE },
   { value: "MALE", label: GENDER_LABELS.MALE },
@@ -34,8 +35,9 @@ export default function ModaleEditProfil({
   isOpen,
   onClose,
 }: ModaleEditProfilProps) {
+  const { t } = useTranslation();
   const { user, refreshUser } = useAuth();
-  const { territoryIn } = useBranding();
+  const { territoryIn, territoryName } = useBranding();
   const [pseudo, setPseudo] = useState("");
   const [city, setCity] = useState("");
   const [headline, setHeadline] = useState("");
@@ -71,7 +73,7 @@ export default function ModaleEditProfil({
         "Erreur lors de l'activation des notifications push:",
         err instanceof Error ? err.message : "Erreur inconnue",
       );
-      setPushError("Impossible d'activer les notifications pour le moment. Réessaie plus tard.");
+      setPushError(t("Impossible d'activer les notifications pour le moment. Réessaie plus tard."));
       setPushState(await getPushSupportState());
     } finally {
       setIsPushBusy(false);
@@ -89,7 +91,7 @@ export default function ModaleEditProfil({
       await refreshUser();
     } catch {
       setNotifyNew(!next);
-      setNotifyError("Impossible d'enregistrer ce choix pour le moment. Réessaie plus tard.");
+      setNotifyError(t("Impossible d'enregistrer ce choix pour le moment. Réessaie plus tard."));
     } finally {
       setIsNotifyBusy(false);
     }
@@ -134,7 +136,7 @@ export default function ModaleEditProfil({
     setError(null);
 
     if (!pseudo.trim()) {
-      setError("Le pseudo est requis.");
+      setError(t("Le pseudo est requis."));
       return;
     }
 
@@ -151,8 +153,8 @@ export default function ModaleEditProfil({
     } catch (err) {
       const message =
         isAxiosError<{ message?: string }>(err) && err.response?.data?.message
-          ? err.response.data.message
-          : "Impossible d'enregistrer le profil pour le moment.";
+          ? t(err.response.data.message)
+          : t("Impossible d'enregistrer le profil pour le moment.");
       setError(message);
     } finally {
       setIsSubmitting(false);
@@ -171,14 +173,14 @@ export default function ModaleEditProfil({
           type="button"
           className="modale-editprofil-content__close"
           onClick={onClose}
-          aria-label="Fermer"
+          aria-label={t("Fermer")}
         >
           <X size={20} />
         </button>
 
         <div className="container-modaleEditProfil">
           <h3 className="container-modaleEditProfil__h3">
-            Modifier mon profil
+            {t("Modifier mon profil")}
           </h3>
 
           <form
@@ -189,7 +191,7 @@ export default function ModaleEditProfil({
               className="container-modaleEditProfil__label"
               htmlFor="edit-pseudo"
             >
-              Nom
+              {t("Nom")}
             </label>
             <input
               id="edit-pseudo"
@@ -203,7 +205,7 @@ export default function ModaleEditProfil({
               className="container-modaleEditProfil__label"
               htmlFor="edit-city"
             >
-              Ville
+              {t("Ville")}
             </label>
             <input
               id="edit-city"
@@ -211,14 +213,14 @@ export default function ModaleEditProfil({
               value={city}
               onChange={(event) => setCity(event.target.value)}
               className="container-modaleEditProfil__input"
-              placeholder={`Ex. une ville ${territoryIn}`}
+              placeholder={t("Ex. une ville {{in}}", { in: territoryIn, territory: territoryName })}
             />
 
             <label
               className="container-modaleEditProfil__label"
               htmlFor="edit-headline"
             >
-              Présente-toi en quelques mots
+              {t("Présente-toi en quelques mots")}
             </label>
             <input
               id="edit-headline"
@@ -226,12 +228,12 @@ export default function ModaleEditProfil({
               value={headline}
               onChange={(event) => setHeadline(event.target.value)}
               className="container-modaleEditProfil__input"
-              placeholder="Ex. Passionné de sport et de nouvelles rencontres."
+              placeholder={t("Ex. Passionné de sport et de nouvelles rencontres.")}
               maxLength={200}
             />
 
             <fieldset className="container-modaleEditProfil__gender">
-              <legend className="container-modaleEditProfil__label">Genre</legend>
+              <legend className="container-modaleEditProfil__label">{t("Genre")}</legend>
               <p className="container-modaleEditProfil__pushHint">{GENDER_EXPLANATION}</p>
               {GENDER_CHOICES.map((choice) => (
                 <label key={choice.label} className="container-modaleEditProfil__genderOption">
@@ -255,7 +257,7 @@ export default function ModaleEditProfil({
               className="container-modaleEditProfil__submit"
               disabled={isSubmitting}
             >
-              {isSubmitting ? "Enregistrement..." : "Enregistrer"}
+              {isSubmitting ? t("Enregistrement...") : t("Enregistrer")}
             </button>
           </form>
 
@@ -263,14 +265,14 @@ export default function ModaleEditProfil({
             <div className="container-modaleEditProfil__push">
               <div className="container-modaleEditProfil__pushText">
                 <span className="container-modaleEditProfil__label">
-                  Notifications push
+                  {t("Notifications push")}
                 </span>
                 <p className="container-modaleEditProfil__pushHint">
                   {pushState === "denied"
-                    ? "Bloquées dans les réglages de ton navigateur : réactive-les depuis les paramètres du site pour les recevoir."
+                    ? t("Bloquées dans les réglages de ton navigateur : réactive-les depuis les paramètres du site pour les recevoir.")
                     : pushState === "error"
-                      ? "Indisponibles pour le moment sur cet appareil/navigateur."
-                      : "Reçois une alerte sur ton téléphone même quand tu n'es pas sur le site."}
+                      ? t("Indisponibles pour le moment sur cet appareil/navigateur.")
+                      : t("Reçois une alerte sur ton téléphone même quand tu n'es pas sur le site.")}
                 </p>
                 {pushError && (
                   <p className="container-modaleEditProfil__error">{pushError}</p>
@@ -294,9 +296,9 @@ export default function ModaleEditProfil({
 
           <div className="container-modaleEditProfil__push">
             <div className="container-modaleEditProfil__pushText">
-              <span className="container-modaleEditProfil__label">Nouvelles activités</span>
+              <span className="container-modaleEditProfil__label">{t("Nouvelles activités")}</span>
               <p className="container-modaleEditProfil__pushHint">
-                Sois prévenu quand une sortie de tes sports est proposée {territoryIn}, près de chez toi.
+                {t("Sois prévenu quand une sortie de tes sports est proposée {{in}}, près de chez toi.", { in: territoryIn, territory: territoryName })}
               </p>
               {notifyError && <p className="container-modaleEditProfil__error">{notifyError}</p>}
             </div>
@@ -304,7 +306,7 @@ export default function ModaleEditProfil({
               type="button"
               role="switch"
               aria-checked={notifyNew}
-              aria-label="Être prévenu des nouvelles activités"
+              aria-label={t("Être prévenu des nouvelles activités")}
               className={
                 "container-modaleEditProfil__pushToggle" +
                 (notifyNew ? " container-modaleEditProfil__pushToggle--on" : "")

@@ -11,6 +11,7 @@ import { useBranding, useTerritory } from "../../../contexts/TerritoryContext";
 import { useTerritoryAvatar } from "../../../hooks/useTerritoryAvatar";
 import { toast } from "../../../lib/toast";
 
+import { useTranslation } from "react-i18next";
 function greeting(now = new Date()): string {
   const hour = now.getHours();
   return hour >= 18 || hour < 5 ? "Bonsoir" : "Bonjour";
@@ -35,6 +36,7 @@ function notificationIcon(type: AppNotification["type"]) {
 }
 
 export default function Hello({ pseudo, avatar, coverPhoto, children }: HelloProps) {
+  const { t } = useTranslation();
   const { asset } = useBranding();
   const { territories } = useTerritory();
   const territoryAvatar = useTerritoryAvatar();
@@ -104,7 +106,7 @@ export default function Hello({ pseudo, avatar, coverPhoto, children }: HelloPro
         "Impossible d'envoyer la photo",
         error instanceof Error ? error.message : "Erreur inconnue",
       );
-      toast.error("La photo n'a pas pu être envoyée.");
+      toast.error(t("La photo n'a pas pu être envoyée."));
     } finally {
       setIsUploading(false);
     }
@@ -122,7 +124,7 @@ export default function Hello({ pseudo, avatar, coverPhoto, children }: HelloPro
             <div className="container-hello__avatar-wrap">
               <img
                 src={avatar || defaultAvatar}
-                alt={`Photo de profil de ${pseudo}`}
+                alt={t("Photo de profil de {{name}}", { name: pseudo })}
                 className="container-hello__avatar"
               />
               <button
@@ -130,7 +132,7 @@ export default function Hello({ pseudo, avatar, coverPhoto, children }: HelloPro
                 className="container-hello__avatarEdit"
                 onClick={() => avatarInputRef.current?.click()}
                 disabled={isUploading}
-                aria-label="Modifier la photo de profil"
+                aria-label={t("Modifier la photo de profil")}
               >
                 <Camera size={13} strokeWidth={2.2} />
               </button>
@@ -144,15 +146,15 @@ export default function Hello({ pseudo, avatar, coverPhoto, children }: HelloPro
             </div>
 
             <div className="container-hello__text">
-              <h1 className="container-hello__h1">{greeting()} {pseudo}</h1>
-              <p className="container-hello__p">Envie d'une nouvelle aventure ?</p>
+              <h1 className="container-hello__h1">{t(greeting())} {pseudo}</h1>
+              <p className="container-hello__p">{t("Envie d'une nouvelle aventure ?")}</p>
             </div>
             <div className="container-hello__bell-wrap" ref={panelRef}>
               <button
                 type="button"
                 className={`container-hello__bell${unreadCount > 0 ? " container-hello__bell--unread" : ""}`}
                 aria-label={
-                  unreadCount > 0 ? `${unreadCount} notification(s) non lue(s)` : "Notifications"
+                  unreadCount > 0 ? t("{{count}} notification(s) non lue(s)", { count: unreadCount }) : t("Notifications")
                 }
                 onClick={() => setIsOpen((prev) => !prev)}
               >
@@ -167,21 +169,21 @@ export default function Hello({ pseudo, avatar, coverPhoto, children }: HelloPro
               {isOpen && (
                 <div className="notifications-panel">
                   <div className="notifications-panel__header">
-                    <h2 className="notifications-panel__title">Notifications</h2>
+                    <h2 className="notifications-panel__title">{t("Notifications")}</h2>
                     {unreadCount > 0 && (
                       <button
                         type="button"
                         className="notifications-panel__markall"
                         onClick={() => markAllAsRead()}
                       >
-                        <CheckCheck size={13} /> Tout marquer comme lu
+                        <CheckCheck size={13} /> {t("Tout marquer comme lu")}
                       </button>
                     )}
                   </div>
 
                   {notifications.length === 0 ? (
                     <p className="notifications-panel__empty">
-                      Tu n'as pas encore de notification.
+                      {t("Tu n'as pas encore de notification.")}
                     </p>
                   ) : (
                     <ul className="notifications-panel__list">
@@ -228,7 +230,7 @@ export default function Hello({ pseudo, avatar, coverPhoto, children }: HelloPro
           aspect={1}
           cropShape="round"
           outputSize={{ width: 400, height: 400 }}
-          title="Recadrer la photo de profil"
+          title={t("Recadrer la photo de profil")}
           isSaving={isUploading}
           onCancel={closeCropModal}
           onValidate={handleCropValidate}

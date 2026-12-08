@@ -6,6 +6,7 @@ import { useBranding } from "../../../contexts/TerritoryContext";
 import { getIconColor, getSportVisual } from "../../../lib/sportVisuals";
 import { formatStartsIn, formatWhen } from "../../../lib/dateFormat";
 import { getSportPhoto } from "../../../lib/sportPhotos";
+import { useTranslation } from "react-i18next";
 import "./ProchainesActivites.scss";
 
 interface Activity {
@@ -34,6 +35,7 @@ export default function ProchainesActivites({
   myActivities,
   isLoading,
 }: ProchainesActivitesProps) {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { asset } = useBranding();
 
@@ -67,14 +69,14 @@ export default function ProchainesActivites({
         <span className="next-empty__icon">
           <Flag size={22} />
         </span>
-        <h2>Aucune sortie prévue</h2>
-        <p>Lance une activité ou rejoins des sportifs près de chez toi.</p>
+        <h2>{t("Aucune sortie prévue")}</h2>
+        <p>{t("Lance une activité ou rejoins des sportifs près de chez toi.")}</p>
         <div className="next-empty__actions">
           <NavLink to="/mesactivités/nouvelle" className="btn btn--primary">
-            <Plus size={17} /> Créer une activité
+            <Plus size={17} /> {t("Créer une activité")}
           </NavLink>
           <NavLink to="/explorer" className="btn btn--light">
-            <Compass size={17} /> Explorer
+            <Compass size={17} /> {t("Explorer")}
           </NavLink>
         </div>
       </div>
@@ -91,7 +93,7 @@ export default function ProchainesActivites({
       to={`/activities/${next.id}`}
       className="next-hero"
       style={{ backgroundImage: `url(${getSportPhoto(next.sportName)})` }}
-      aria-label={`Ta prochaine sortie : ${next.title}, ${formatStartsIn(startDate).toLowerCase()}`}
+      aria-label={t("Ta prochaine sortie : {{title}}, {{when}}", { title: next.title, when: formatStartsIn(startDate).toLowerCase() })}
     >
       <div className="next-hero__shade" />
       <div className="next-hero__top">
@@ -103,16 +105,16 @@ export default function ProchainesActivites({
         </span>
       </div>
       <div className="next-hero__bottom">
-        <span className="next-hero__kicker">Ta prochaine sortie</span>
+        <span className="next-hero__kicker">{t("Ta prochaine sortie")}</span>
         <h2 className="next-hero__title">{next.title}</h2>
         <div className="next-hero__meta">
           <span><CalendarDays size={15} /> {formatWhen(startDate)}</span>
           <span><MapPin size={15} /> {next.city}</span>
-          <span><Users size={15} /> {people} sportif{people > 1 ? "s" : ""}</span>
+          <span><Users size={15} /> {(people > 1 ? t("{{count}} sportifs", { count: people }) : t("{{count}} sportif", { count: people }))}</span>
         </div>
         <span className="next-hero__creator">
           <img src={next.creatorAvatar || asset("avatarDefault")} alt="" />
-          {next.creatorPseudo ? `Organisée par ${next.creatorPseudo}` : "Organisateur du compte supprimé"}
+          {next.creatorPseudo ? t("Organisée par {{name}}", { name: next.creatorPseudo }) : t("Organisateur du compte supprimé")}
         </span>
       </div>
       <span className="next-hero__go">

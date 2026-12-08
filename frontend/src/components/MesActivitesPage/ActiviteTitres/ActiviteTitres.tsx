@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import "./ActiviteTitres.scss";
 
 export type ActiviteTab = "TOUTES" | "CREEES" | "REJOINTES" | "TERMINEES";
@@ -15,6 +16,7 @@ interface ActiviteTitresProps {
 }
 
 export default function ActiviteTitres({ active, onChange }: ActiviteTitresProps) {
+  const { t } = useTranslation();
   return (
     <div className="activite-titres" role="tablist">
       {TABS.map(({ key, label }) => (
@@ -26,7 +28,7 @@ export default function ActiviteTitres({ active, onChange }: ActiviteTitresProps
           className={`activite-titres__tab${active === key ? " activite-titres__tab--active" : ""}`}
           onClick={() => onChange(key)}
         >
-          {label}
+          {t(label)}
         </button>
       ))}
     </div>

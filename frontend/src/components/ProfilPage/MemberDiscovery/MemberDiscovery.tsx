@@ -4,6 +4,7 @@ import { CalendarDays, MapPin, Plus } from "lucide-react";
 import ActivityCard, { type ActivityCardData } from "../../ActivityCard/ActivityCard";
 import api from "../../../lib/axios";
 import { getSportVisual } from "../../../lib/sportVisuals";
+import { useTranslation } from "react-i18next";
 import "./MemberDiscovery.scss";
 
 interface MemberSport {
@@ -24,6 +25,7 @@ const CREATE_ACTIVITY_PATH = "/mesactivités/nouvelle";
  * ou 404 sinon) ; la création d'activité est proposée dans tous les cas.
  */
 export default function MemberDiscovery({ userId }: { userId: string }) {
+  const { t } = useTranslation();
   const { hash } = useLocation();
   const activitiesRef = useRef<HTMLElement>(null);
   const [detail, setDetail] = useState<MemberDetail | null>(null);
@@ -64,14 +66,14 @@ export default function MemberDiscovery({ userId }: { userId: string }) {
           <section className="member-discovery__card member-discovery__sector">
             <MapPin size={18} />
             <span>
-              À proximité de <strong>{detail.member.sectorName}</strong>
-              {detail.member.age !== null ? ` · ${detail.member.age} ans` : ""}
+              {t("À proximité de")} <strong>{detail.member.sectorName}</strong>
+              {detail.member.age !== null ? ` · ${t("{{count}} ans", { count: detail.member.age })}` : ""}
             </span>
           </section>
 
           <section ref={activitiesRef} id="activites" className="member-discovery__card">
             <h2 className="member-discovery__title">
-              <CalendarDays size={18} /> Ses activités à venir
+              <CalendarDays size={18} /> {t("Ses activités à venir")}
             </h2>
             {detail.upcomingActivities.length > 0 ? (
               <div className="member-discovery__activities">
@@ -80,17 +82,16 @@ export default function MemberDiscovery({ userId }: { userId: string }) {
                 ))}
               </div>
             ) : (
-              <p className="member-discovery__empty">Aucune activité à venir pour le moment.</p>
+              <p className="member-discovery__empty">{t("Aucune activité à venir pour le moment.")}</p>
             )}
           </section>
         </>
       )}
 
       <section className="member-discovery__card member-discovery__cta">
-        <h2 className="member-discovery__title">Envie de bouger ?</h2>
+        <h2 className="member-discovery__title">{t("Envie de bouger ?")}</h2>
         <p>
-          Propose une sortie : elle sera visible par les sportifs du territoire, qui pourront te
-          rejoindre.
+          {t("Propose une sortie : elle sera visible par les sportifs du territoire, qui pourront te rejoindre.")}
         </p>
         {sports.length > 0 ? (
           <div className="member-discovery__sports">
@@ -102,14 +103,14 @@ export default function MemberDiscovery({ userId }: { userId: string }) {
                   to={`${CREATE_ACTIVITY_PATH}?sport=${sport.sportId}`}
                   className="btn btn--primary"
                 >
-                  <Plus size={16} /> <Icon size={15} /> Créer une activité de {sport.sportName}
+                  <Plus size={16} /> <Icon size={15} /> {t("Créer une activité de")} {t(sport.sportName)}
                 </NavLink>
               );
             })}
           </div>
         ) : (
           <NavLink to={CREATE_ACTIVITY_PATH} className="btn btn--primary">
-            <Plus size={16} /> Créer une activité
+            <Plus size={16} /> {t("Créer une activité")}
           </NavLink>
         )}
       </section>

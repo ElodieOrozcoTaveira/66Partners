@@ -13,6 +13,7 @@ import { useBranding, useTerritory } from "../../contexts/TerritoryContext";
 import { useUserLocation } from "../../hooks/useUserLocation";
 import { useNearbyCount } from "../../hooks/useNearbyCount";
 import api from "../../lib/axios";
+import { useTranslation } from "react-i18next";
 import "./Dashboard.scss";
 
 // Superset des champs consommés par DashboardStats / ProchainesActivites /
@@ -45,6 +46,7 @@ interface ActivitiesResponse {
 }
 
 export default function Dashboard() {
+  const { t } = useTranslation();
   const { activeTerritory } = useTerritory();
   const territoryCode = activeTerritory?.code;
   const { user } = useAuth();
@@ -122,15 +124,15 @@ export default function Dashboard() {
         ) : null}
         {nearby ? (
           <NavLink to="/explorer" className="hello-chip">
-            <Users size={14} /> {nearby.count} sportif{nearby.count > 1 ? "s" : ""} autour de toi
+            <Users size={14} /> {(nearby.count > 1 ? t("{{count}} sportifs autour de toi", { count: nearby.count }) : t("{{count}} sportif autour de toi", { count: nearby.count }))}
           </NavLink>
         ) : location.status === "idle" || location.status === "granted" ? (
           <button type="button" className="hello-chip" onClick={() => void location.locate()}>
-            <Navigation size={14} /> Voir les sportifs autour de moi
+            <Navigation size={14} /> {t("Voir les sportifs autour de moi")}
           </button>
         ) : location.status === "locating" ? (
           <span className="hello-chip hello-chip--static">
-            <Navigation size={14} /> Localisation…
+            <Navigation size={14} /> {t("Localisation…")}
           </span>
         ) : null}
       </Hello>

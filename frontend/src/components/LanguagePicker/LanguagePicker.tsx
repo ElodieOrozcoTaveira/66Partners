@@ -27,7 +27,17 @@ function Flag({ code }: { code: Language }) {
  * des langues (drapeau + nom) ; choisir une langue traduit tout de suite
  * l'interface, le choix est ensuite enregistré avec le compte.
  */
-export default function LanguagePicker({ id = "language-picker" }: { id?: string }) {
+export default function LanguagePicker({
+  id = "language-picker",
+  label,
+  onChange,
+}: {
+  id?: string;
+  /** Libellé affiché à gauche (par défaut « Langue »). */
+  label?: string;
+  /** Appelé après le changement (ex. enregistrer la langue sur le compte). */
+  onChange?: (language: Language) => void;
+}) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -56,15 +66,17 @@ export default function LanguagePicker({ id = "language-picker" }: { id?: string
   }, [open]);
 
   const choose = (code: Language) => {
+    const changed = code !== current.code;
     setLanguage(code);
     setOpen(false);
+    if (changed) onChange?.(code);
     toggleRef.current?.focus();
   };
 
   return (
     <div className="language-picker" ref={rootRef}>
       <span id={`${id}-label`} className="language-picker__label">
-        {t("Langue")}
+        {label ?? t("Langue")}
       </span>
       <div className="language-picker__anchor">
         <button

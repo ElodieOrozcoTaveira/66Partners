@@ -27,6 +27,15 @@
   box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
   border: 1px solid variables.alpha(variables.$rouge2, 12%);
 
+  &--neutral {
+    margin-bottom: 0.75rem;
+    border-color: variables.$bordure;
+
+    .language-picker {
+      margin-bottom: 0;
+    }
+  }
+
   &__text {
     h3 {
       margin: 0 0 0.3rem;
