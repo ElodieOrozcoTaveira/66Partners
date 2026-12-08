@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect, useRef, useState } from "react";
 import { MapPin } from "lucide-react";
 import {
@@ -16,6 +17,7 @@ interface EtapeLieuDateProps {
 const today = new Date().toISOString().slice(0, 10);
 
 export default function EtapeLieuDate({ form, onChange }: EtapeLieuDateProps) {
+  const { t } = useTranslation();
   const { inseeDepartmentCode, territoryName } = useBranding();
   const [suggestions, setSuggestions] = useState<VilleSuggestion[]>([]);
   const [isOpen, setIsOpen] = useState(false);
@@ -93,7 +95,7 @@ export default function EtapeLieuDate({ form, onChange }: EtapeLieuDateProps) {
     <div className="etape-fields">
       <div className="etape-field">
         <label className="etape-label" htmlFor="ville">
-          Ville
+          {t("Ville")}
         </label>
         <div className="ville-input" ref={wrapperRef}>
           <MapPin size={16} className="ville-input__icon" />
@@ -101,7 +103,7 @@ export default function EtapeLieuDate({ form, onChange }: EtapeLieuDateProps) {
             id="ville"
             type="text"
             className="etape-input etape-input--with-icon"
-            placeholder={`Rechercher une ville (${territoryName})...`}
+            placeholder={t("Rechercher une ville ({{territory}})...", { territory: territoryName })}
             value={form.city}
             autoComplete="off"
             role="combobox"
@@ -134,15 +136,15 @@ export default function EtapeLieuDate({ form, onChange }: EtapeLieuDateProps) {
             </ul>
           )}
           {isOpen && suggestions.length === 0 && form.city.trim().length >= 2 && (
-            <p className="ville-input__empty">Aucune commune trouvée dans ce territoire.</p>
+            <p className="ville-input__empty">{t("Aucune commune trouvée dans ce territoire.")}</p>
           )}
         </div>
-        <p className="etape-hint">Recherche des communes du territoire via l'API officielle INSEE.</p>
+        <p className="etape-hint">{t("Recherche des communes du territoire via l'API officielle INSEE.")}</p>
       </div>
 
       <div className="etape-field">
         <label className="etape-label" htmlFor="date">
-          Date
+          {t("Date")}
         </label>
         <input
           id="date"
@@ -156,7 +158,7 @@ export default function EtapeLieuDate({ form, onChange }: EtapeLieuDateProps) {
 
       <div className="etape-field">
         <label className="etape-label" htmlFor="heure">
-          Heure
+          {t("Heure")}
         </label>
         <input
           id="heure"

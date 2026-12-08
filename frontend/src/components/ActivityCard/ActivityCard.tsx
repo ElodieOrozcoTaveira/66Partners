@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { CalendarDays, MapPin, Navigation } from "lucide-react";
 import { useBranding } from "../../contexts/TerritoryContext";
 import { getIconColor, getSportVisual } from "../../lib/sportVisuals";
@@ -48,6 +49,7 @@ interface ActivityCardProps {
  * photo, sport, quand, où, distance, organisateur, places restantes et jauge.
  */
 export default function ActivityCard({ activity, to, onClick, from, compact = false }: ActivityCardProps) {
+  const { t } = useTranslation();
   const { asset } = useBranding();
   const start = new Date(activity.startDate);
   const { icon: Icon, color } = getSportVisual(activity.sportName);
@@ -56,12 +58,12 @@ export default function ActivityCard({ activity, to, onClick, from, compact = fa
   const isCancelled = activity.status === "CANCELLED";
   const fill = Math.min(1, activity.participantsCount / Math.max(1, activity.maxParticipants));
   const relativeDay = formatRelativeDay(start);
-  const badge = relativeDay === "Aujourd'hui" || relativeDay === "Demain" ? relativeDay : null;
+  const badge = relativeDay === t("Aujourd'hui") || relativeDay === t("Demain") ? relativeDay : null;
   const distance =
     from && activity.latitude != null && activity.longitude != null
       ? distanceKm(from, { latitude: activity.latitude, longitude: activity.longitude })
       : null;
-  const statusLabel = activity.status ? STATUS_LABELS[activity.status] : undefined;
+  const statusLabel = activity.status && STATUS_LABELS[activity.status] ? t(STATUS_LABELS[activity.status]) : undefined;
 
   return (
     <NavLink
@@ -89,9 +91,9 @@ export default function ActivityCard({ activity, to, onClick, from, compact = fa
           <span className="ac-card__sport" style={{ backgroundColor: color }}>
             <Icon size={15} color={getIconColor(color)} />
           </span>
-          <span className="ac-card__sport-name">{activity.sportName}</span>
+          <span className="ac-card__sport-name">{t(activity.sportName)}</span>
           {activity.audience && activity.audience !== "ALL" ? (
-            <span className="ac-card__audience">{AUDIENCE_LABELS[activity.audience]}</span>
+            <span className="ac-card__audience">{t(AUDIENCE_LABELS[activity.audience])}</span>
           ) : null}
         </div>
       </div>
@@ -106,17 +108,17 @@ export default function ActivityCard({ activity, to, onClick, from, compact = fa
           <MapPin size={15} />
           {activity.city}
           {activity.levelRequired && !compact ? (
-            <span className="ac-card__level">{LEVEL_LABELS[activity.levelRequired]}</span>
+            <span className="ac-card__level">{t(LEVEL_LABELS[activity.levelRequired])}</span>
           ) : null}
         </p>
 
         <div className="ac-card__footer">
           <span className="ac-card__organizer">
             <img src={activity.creatorAvatar || asset("avatarDefault")} alt="" />
-            <span>{activity.creatorPseudo ? `Par ${activity.creatorPseudo}` : "Compte supprimé"}</span>
+            <span>{activity.creatorPseudo ? t("Par {{name}}", { name: activity.creatorPseudo }) : t("Compte supprimé")}</span>
           </span>
           <span className={`ac-card__places${isFull ? " ac-card__places--full" : ""}`}>
-            {isFull ? "Complet" : `${placesLeft} place${placesLeft > 1 ? "s" : ""}`}
+            {isFull ? t("Complet") : placesLeft > 1 ? t("{{count}} places", { count: placesLeft }) : t("{{count}} place", { count: placesLeft })}
           </span>
         </div>
         <div className="ac-card__gauge" aria-hidden="true">

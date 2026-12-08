@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { PartyPopper, Share2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useBranding } from "../../../contexts/TerritoryContext";
@@ -8,13 +9,14 @@ interface EtapeSuccesProps {
 }
 
 export default function EtapeSucces({ title }: EtapeSuccesProps) {
+  const { t } = useTranslation();
   const { brandName } = useBranding();
   const navigate = useNavigate();
 
   async function handleShare() {
     const shareData = {
       title: brandName,
-      text: `Rejoins-moi pour "${title}" sur ${brandName} !`,
+      text: t("Rejoins-moi pour « {{title}} » sur {{brand}} !", { title, brand: brandName }),
     };
 
     if (navigator.share) {
@@ -28,9 +30,9 @@ export default function EtapeSucces({ title }: EtapeSuccesProps) {
 
     try {
       await navigator.clipboard.writeText(shareData.text);
-      toast.success("Le message a été copié dans le presse-papiers.");
+      toast.success(t("Le message a été copié dans le presse-papiers."));
     } catch {
-      toast.error("Impossible de partager l'activité pour le moment.");
+      toast.error(t("Impossible de partager l'activité pour le moment."));
     }
   }
 
@@ -40,9 +42,9 @@ export default function EtapeSucces({ title }: EtapeSuccesProps) {
         <PartyPopper size={44} strokeWidth={1.8} />
       </div>
 
-      <h1 className="etape-succes__title">Votre activité est créée avec succès !</h1>
+      <h1 className="etape-succes__title">{t("Ton activité est créée !")}</h1>
       <p className="etape-succes__subtitle">
-        Les participants seront notifiés et pourront te rejoindre.
+        {t("Les participants seront notifiés et pourront te rejoindre.")}
       </p>
 
       <div className="etape-succes__actions">
@@ -51,7 +53,7 @@ export default function EtapeSucces({ title }: EtapeSuccesProps) {
           className="etape-succes__btn etape-succes__btn--primary"
           onClick={() => navigate("/mesactivités", { state: { tab: "CREEES" } })}
         >
-          Voir mon activité
+          {t("Voir mon activité")}
         </button>
         <button
           type="button"
@@ -59,7 +61,7 @@ export default function EtapeSucces({ title }: EtapeSuccesProps) {
           onClick={handleShare}
         >
           <Share2 size={16} />
-          Partager l'activité
+          {t("Partager l'activité")}
         </button>
       </div>
     </div>

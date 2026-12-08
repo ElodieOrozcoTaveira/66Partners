@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Minus, Plus } from "lucide-react";
 import { LEVEL_LABELS, LEVEL_OPTIONS } from "../../../lib/activityLabels";
 import type { CreerActiviteForm } from "../CreerActivite";
@@ -12,6 +13,7 @@ const MIN_PARTICIPANTS = 2;
 const MAX_PARTICIPANTS = 100;
 
 export default function EtapeDetails({ form, onChange }: EtapeDetailsProps) {
+  const { t } = useTranslation();
   function adjustParticipants(delta: number) {
     const next = Math.min(
       MAX_PARTICIPANTS,
@@ -23,7 +25,7 @@ export default function EtapeDetails({ form, onChange }: EtapeDetailsProps) {
   return (
     <div className="etape-fields">
       <div className="etape-field">
-        <span className="etape-label">Niveau</span>
+        <span className="etape-label">{t("Niveau")}</span>
         <div className="niveau-select">
           {LEVEL_OPTIONS.map((level) => (
             <button
@@ -32,21 +34,21 @@ export default function EtapeDetails({ form, onChange }: EtapeDetailsProps) {
               className={`niveau-select__option${form.levelRequired === level ? " niveau-select__option--active" : ""}`}
               onClick={() => onChange({ levelRequired: level })}
             >
-              {LEVEL_LABELS[level]}
+              {t(LEVEL_LABELS[level])}
             </button>
           ))}
         </div>
       </div>
 
       <div className="etape-field">
-        <span className="etape-label">Nombre de participants (max)</span>
+        <span className="etape-label">{t("Nombre de participants (max)")}</span>
         <div className="participants-stepper">
           <button
             type="button"
             className="participants-stepper__btn"
             onClick={() => adjustParticipants(-1)}
             disabled={form.maxParticipants <= MIN_PARTICIPANTS}
-            aria-label="Diminuer le nombre de participants"
+            aria-label={t("Diminuer le nombre de participants")}
           >
             <Minus size={16} />
           </button>
@@ -56,7 +58,7 @@ export default function EtapeDetails({ form, onChange }: EtapeDetailsProps) {
             className="participants-stepper__btn"
             onClick={() => adjustParticipants(1)}
             disabled={form.maxParticipants >= MAX_PARTICIPANTS}
-            aria-label="Augmenter le nombre de participants"
+            aria-label={t("Augmenter le nombre de participants")}
           >
             <Plus size={16} />
           </button>
@@ -64,7 +66,7 @@ export default function EtapeDetails({ form, onChange }: EtapeDetailsProps) {
       </div>
 
       <div className="etape-field">
-        <span className="etape-label">Qui peut participer ?</span>
+        <span className="etape-label">{t("Qui peut participer ?")}</span>
         <div className="niveau-select" role="radiogroup">
           {AUDIENCE_OPTIONS.map((audience) => (
             <button
@@ -75,14 +77,14 @@ export default function EtapeDetails({ form, onChange }: EtapeDetailsProps) {
               className={`niveau-select__option${form.audience === audience ? " niveau-select__option--active" : ""}`}
               onClick={() => onChange({ audience })}
             >
-              {AUDIENCE_LABELS[audience]}
+              {t(AUDIENCE_LABELS[audience])}
             </button>
           ))}
         </div>
         <p className="etape-hint">
           {form.audience === "ALL"
-            ? "Tout le monde peut demander à participer."
-            : "Seules les personnes ayant indiqué ce genre dans leur profil pourront demander à participer. Tu acceptes ensuite chaque demande."}
+            ? t("Tout le monde peut demander à participer.")
+            : t("Seules les personnes ayant indiqué ce genre dans leur profil pourront demander à participer. Tu acceptes ensuite chaque demande.")}
         </p>
       </div>
 
@@ -94,9 +96,9 @@ export default function EtapeDetails({ form, onChange }: EtapeDetailsProps) {
             onChange={(event) => onChange({ carpoolEnabled: event.target.checked })}
           />
           <span className="carpool-toggle__text">
-            <span className="carpool-toggle__title">🚗 Proposer du covoiturage</span>
+            <span className="carpool-toggle__title">🚗 {t("Proposer du covoiturage")}</span>
             <span className="carpool-toggle__hint">
-              Permettre aux participants de te contacter pour organiser un covoiturage.
+              {t("Permettre aux participants de te contacter pour organiser un covoiturage.")}
             </span>
           </span>
         </label>

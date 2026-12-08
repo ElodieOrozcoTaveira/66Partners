@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Check } from "lucide-react";
@@ -18,6 +19,7 @@ const CONFETTI = Array.from({ length: 16 }, (_, index) => index);
  * Animations coupées si l'utilisateur a réduit les animations.
  */
 export default function Celebration({ open, title, message, onClose }: CelebrationProps) {
+  const { t } = useTranslation();
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
@@ -61,7 +63,7 @@ export default function Celebration({ open, title, message, onClose }: Celebrati
         </h2>
         <p className="celebration__message">{message}</p>
         <button type="button" className="btn btn--primary celebration__button" onClick={onClose} autoFocus>
-          Super !
+          {t("Super !")}
         </button>
       </div>
     </div>,

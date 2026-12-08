@@ -11,6 +11,8 @@ import { territoryRegion } from "../../lib/mapPoints";
 import { getIconColor, getSportVisual } from "../../lib/sportVisuals";
 import { preloadVilles, searchVilles, type VilleSuggestion } from "../../lib/villesInsee";
 import { useBranding } from "../../contexts/TerritoryContext";
+import { useTranslation } from "react-i18next";
+import i18n from "../../i18n";
 import "../ActivitiesMap/ActivitiesMap.scss";
 import "./MembersAround.scss";
 
@@ -34,8 +36,9 @@ interface MapMember {
 }
 
 function apiMessage(error: unknown, fallback: string): string {
-  if (isAxiosError<{ message?: string }>(error)) return error.response?.data?.message ?? fallback;
-  return fallback;
+  // Les messages du serveur sont en français : traduits s'ils sont connus.
+  if (isAxiosError<{ message?: string }>(error)) return i18n.t(error.response?.data?.message ?? fallback);
+  return i18n.t(fallback);
 }
 
 /** Écran de consentement, aussi utilisé pour changer de secteur. */
@@ -48,6 +51,7 @@ function VisibilityForm({
   onSaved: (visibility: Visibility) => void;
   onCancel?: () => void;
 }) {
+  const { t } = useTranslation();
   const { inseeDepartmentCode, territoryName } = useBranding();
   const [query, setQuery] = useState(initial?.sectorName ?? "");
   const [commune, setCommune] = useState<{ code: string; nom: string } | null>(
@@ -105,30 +109,29 @@ function VisibilityForm({
         <Users size={24} />
       </span>
       <h2 className="members-optin__title">
-        {initial ? "Modifier mon secteur" : "Découvre les sportifs autour de toi"}
+        {initial ? t("Modifier mon secteur") : t("Découvre les sportifs autour de toi")}
       </h2>
       {!initial && (
         <p className="members-optin__text">
-          Pour voir les autres sportifs, apparais toi aussi sur la carte. C'est toi qui décides, et tu
-          peux te retirer à tout moment.
+          {t("Pour voir les autres sportifs, apparais toi aussi sur la carte. C'est toi qui décides, et tu peux te retirer à tout moment.")}
         </p>
       )}
 
       <ul className="members-optin__rules">
-        <li><ShieldCheck size={16} /> Visible uniquement par les membres connectés qui sont aussi sur la carte</li>
-        <li><ShieldCheck size={16} /> Pin placé sur la mairie de ta commune : jamais ton adresse</li>
-        <li><ShieldCheck size={16} /> Les membres que tu bloques ne te voient pas</li>
+        <li><ShieldCheck size={16} /> {t("Visible uniquement par les membres connectés qui sont aussi sur la carte")}</li>
+        <li><ShieldCheck size={16} /> {t("Pin placé sur la mairie de ta commune : jamais ton adresse")}</li>
+        <li><ShieldCheck size={16} /> {t("Les membres que tu bloques ne te voient pas")}</li>
       </ul>
 
       <label className="members-optin__label" htmlFor="members-sector">
-        Ton secteur {territoryName ? `(${territoryName})` : ""}
+        {t("Ton secteur")} {territoryName ? `(${territoryName})` : ""}
       </label>
       <div className="members-optin__search">
         <input
           id="members-sector"
           type="text"
           autoComplete="off"
-          placeholder="Ex. Perpignan"
+          placeholder={t("Ex. Perpignan")}
           value={query}
           onChange={(event) => {
             setQuery(event.target.value);
@@ -156,19 +159,18 @@ function VisibilityForm({
         )}
       </div>
       <p className="members-optin__hint">
-        Tu habites un petit village ? Choisis plutôt une ville proche : son nom sera affiché sur ta fiche.
+        {t("Tu habites un petit village ? Choisis plutôt une ville proche : son nom sera affiché sur ta fiche.")}
       </p>
 
       <label className="members-optin__check">
         <input type="checkbox" checked={showAge} onChange={(event) => setShowAge(event.target.checked)} />
-        Afficher mon âge (facultatif)
+        {t("Afficher mon âge (facultatif)")}
       </label>
       <label className="members-optin__check">
         <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
         <span>
-          J'accepte d'apparaître sur la carte avec mon pseudo, ma photo, mes sports et niveaux, ce que je
-          recherche et mon secteur.{" "}
-          <NavLink to="/confidentialite" target="_blank">En savoir plus</NavLink>
+          {t("J'accepte d'apparaître sur la carte avec mon pseudo, ma photo, mes sports et niveaux, ce que je recherche et mon secteur.")}{" "}
+          <NavLink to="/confidentialite" target="_blank">{t("En savoir plus")}</NavLink>
         </span>
       </label>
 
@@ -176,11 +178,11 @@ function VisibilityForm({
 
       <div className="members-optin__actions">
         <button type="submit" className="btn btn--primary" disabled={!commune || !consent || saving}>
-          {saving ? "Enregistrement…" : initial ? "Enregistrer" : "Apparaître sur la carte"}
+          {saving ? t("Enregistrement…") : initial ? t("Enregistrer") : t("Apparaître sur la carte")}
         </button>
         {onCancel && (
           <button type="button" className="btn btn--ghost" onClick={onCancel}>
-            Annuler
+            {t("Annuler")}
           </button>
         )}
       </div>
@@ -218,8 +220,8 @@ function groupPin(group: MemberGroup, selected: boolean, fallbackAvatar: string)
   const button = document.createElement("button");
   button.type = "button";
   button.className = `members-pin members-pin--group${selected ? " members-pin--selected" : ""}`;
-  const label = `${group.members.length} sportifs à ${first?.sectorName ?? ""}`;
-  button.setAttribute("aria-label", `Voir les ${label}`);
+  const label = i18n.t("{{count}} sportifs à {{place}}", { count: group.members.length, place: first?.sectorName ?? "" });
+  button.setAttribute("aria-label", i18n.t("Voir les {{label}}", { label }));
   button.title = label;
 
   const image = document.createElement("img");
@@ -243,7 +245,7 @@ function memberPin(member: MapMember, selected: boolean, fallbackAvatar: string)
   const button = document.createElement("button");
   button.type = "button";
   button.className = `members-pin${selected ? " members-pin--selected" : ""}`;
-  button.setAttribute("aria-label", `Voir la fiche de ${member.pseudo}`);
+  button.setAttribute("aria-label", i18n.t("Voir la fiche de {{name}}", { name: member.pseudo }));
   button.title = member.pseudo;
 
   const image = document.createElement("img");
@@ -273,6 +275,7 @@ function memberPin(member: MapMember, selected: boolean, fallbackAvatar: string)
 }
 
 function MembersMap({ members, territoryCode }: { members: MapMember[]; territoryCode: string | undefined }) {
+  const { t } = useTranslation();
   const { asset, brandName } = useBranding();
   const fallbackAvatar = asset("avatarDefault");
   const containerRef = useRef<HTMLDivElement>(null);
@@ -363,10 +366,10 @@ function MembersMap({ members, territoryCode }: { members: MapMember[]; territor
 
   return (
     <div className="activities-map">
-      <div ref={containerRef} className="activities-map__canvas" aria-label={`Carte des sportifs ${brandName}`} />
+      <div ref={containerRef} className="activities-map__canvas" aria-label={t("Carte des sportifs {{brand}}", { brand: brandName })} />
 
       {members.length === 0 && (
-        <p className="activities-map__notice">Personne d'autre n'est encore visible autour de toi.</p>
+        <p className="activities-map__notice">{t("Personne d'autre n'est encore visible autour de toi.")}</p>
       )}
 
       {selectedGroup && !selected && (
@@ -381,9 +384,9 @@ function MembersMap({ members, territoryCode }: { members: MapMember[]; territor
           </button>
           <article className="member-sheet">
             <h3 className="member-sheet__group-title">
-              {selectedGroup.members.length} sportifs
+              {t("{{count}} sportifs", { count: selectedGroup.members.length })}
               <span>
-                <MapPin size={13} /> À proximité de {selectedGroup.members[0]?.sectorName}
+                <MapPin size={13} /> {t("À proximité de {{place}}", { place: selectedGroup.members[0]?.sectorName })}
               </span>
             </h3>
             <ul className="member-sheet__list">
@@ -401,9 +404,9 @@ function MembersMap({ members, territoryCode }: { members: MapMember[]; territor
                     <span>
                       <strong>
                         {member.pseudo}
-                        {member.age !== null ? `, ${member.age} ans` : ""}
+                        {member.age !== null ? `, ${t("{{count}} ans", { count: member.age })}` : ""}
                       </strong>
-                      <small>{member.sports.map((sport) => sport.name).join(" · ") || "Sports non renseignés"}</small>
+                      <small>{member.sports.map((sport) => t(sport.name)).join(" · ") || t("Sports non renseignés")}</small>
                     </span>
                   </button>
                 </li>
@@ -429,7 +432,7 @@ function MembersMap({ members, territoryCode }: { members: MapMember[]; territor
           <article className="member-sheet">
             {selectedGroup && (
               <button type="button" className="member-sheet__back" onClick={() => setSelectedId(null)}>
-                ← Retour à la liste
+                ← {t("Retour à la liste")}
               </button>
             )}
             <header className="member-sheet__head">
@@ -444,10 +447,10 @@ function MembersMap({ members, territoryCode }: { members: MapMember[]; territor
               <div>
                 <h3>
                   {selected.pseudo}
-                  {selected.age !== null ? `, ${selected.age} ans` : ""}
+                  {selected.age !== null ? `, ${t("{{count}} ans", { count: selected.age })}` : ""}
                 </h3>
                 <p>
-                  <MapPin size={13} /> À proximité de {selected.sectorName}
+                  <MapPin size={13} /> {t("À proximité de {{place}}", { place: selected.sectorName })}
                 </p>
               </div>
             </header>
@@ -456,9 +459,9 @@ function MembersMap({ members, territoryCode }: { members: MapMember[]; territor
                 {selected.sports.map((sport) => {
                   const { icon: Icon, color } = getSportVisual(sport.name);
                   return (
-                    <li key={sport.id} title={LEVEL_LABELS[sport.level]}>
-                      <Icon size={13} color={color} /> {sport.name}
-                      <small>{LEVEL_LABELS[sport.level]}</small>
+                    <li key={sport.id} title={t(LEVEL_LABELS[sport.level])}>
+                      <Icon size={13} color={color} /> {t(sport.name)}
+                      <small>{t(LEVEL_LABELS[sport.level])}</small>
                     </li>
                   );
                 })}
@@ -467,10 +470,10 @@ function MembersMap({ members, territoryCode }: { members: MapMember[]; territor
             {selected.lookingFor && <blockquote>« {selected.lookingFor} »</blockquote>}
             <div className="member-sheet__actions">
               <NavLink to={`/profile/${selected.id}`} className="btn btn--primary member-sheet__cta">
-                Voir le profil
+                {t("Voir le profil")}
               </NavLink>
               <NavLink to={`/profile/${selected.id}#activites`} className="btn btn--light member-sheet__cta">
-                Voir ses activités
+                {t("Voir ses activités")}
               </NavLink>
             </div>
           </article>
@@ -482,6 +485,7 @@ function MembersMap({ members, territoryCode }: { members: MapMember[]; territor
 
 /** Onglet « Sportifs » de l'Explorer : consentement, puis carte des membres. */
 export default function MembersAround({ territoryCode }: { territoryCode: string | undefined }) {
+  const { t } = useTranslation();
   // undefined = chargement ; null = le membre n'est pas visible.
   const [visibility, setVisibility] = useState<Visibility | null | undefined>(undefined);
   const [members, setMembers] = useState<MapMember[]>([]);
@@ -532,7 +536,7 @@ export default function MembersAround({ territoryCode }: { territoryCode: string
     }
   }
 
-  if (visibility === undefined) return <p className="explorer-state">Chargement...</p>;
+  if (visibility === undefined) return <p className="explorer-state">{t("Chargement...")}</p>;
 
   if (!visibility || editing) {
     return (
@@ -555,17 +559,17 @@ export default function MembersAround({ territoryCode }: { territoryCode: string
     <>
       <div className="members-bar">
         <span className="members-bar__status">
-          <span className="members-bar__dot" /> Tu es visible · {visibility.sectorName}
+          <span className="members-bar__dot" /> {t("Tu es visible")} · {visibility.sectorName}
         </span>
         <span className="members-bar__count">
-          <Users size={15} /> {members.length} sportif{members.length > 1 ? "s" : ""}
+          <Users size={15} /> {members.length > 1 ? t("{{count}} sportifs", { count: members.length }) : t("{{count}} sportif", { count: members.length })}
         </span>
         <span className="members-bar__actions">
           <button type="button" onClick={() => setEditing(true)}>
-            <Pencil size={14} /> Modifier
+            <Pencil size={14} /> {t("Modifier")}
           </button>
           <button type="button" onClick={() => void leaveMap()} disabled={leaving}>
-            <EyeOff size={14} /> {leaving ? "Retrait…" : "Me retirer"}
+            <EyeOff size={14} /> {leaving ? t("Retrait…") : t("Me retirer")}
           </button>
         </span>
       </div>

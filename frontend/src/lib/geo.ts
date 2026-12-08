@@ -1,3 +1,4 @@
+import i18n from "../i18n";
 /** Rayon de recherche par défaut (même valeur que le serveur, cf. backend nearby.services.ts). */
 export const DEFAULT_SEARCH_RADIUS_KM = 50;
 
@@ -26,6 +27,8 @@ export function formatDistance(km: number): string {
 
 /** Texte de la pastille « sportifs autour de toi ». */
 export function nearbyLabel(count: number, radiusKm: number): string {
-  if (count === 0) return `Aucun sportif dans un rayon de ${radiusKm} km pour l'instant`;
-  return `${count} sportif${count > 1 ? "s" : ""} dans un rayon de ${radiusKm} km`;
+  if (count === 0) return i18n.t("Aucun sportif dans un rayon de {{radius}} km pour l'instant", { radius: radiusKm });
+  return count > 1
+    ? i18n.t("{{count}} sportifs dans un rayon de {{radius}} km", { count, radius: radiusKm })
+    : i18n.t("{{count}} sportif dans un rayon de {{radius}} km", { count, radius: radiusKm });
 }

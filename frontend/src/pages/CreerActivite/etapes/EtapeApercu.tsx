@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Calendar, Car, MapPin, ShieldCheck, Signal, Users } from "lucide-react";
 import { getIconColor, getSportVisual } from "../../../lib/sportVisuals";
 import { getSportPhoto } from "../../../lib/sportPhotos";
@@ -12,6 +13,7 @@ interface EtapeApercuProps {
 }
 
 export default function EtapeApercu({ form, sportName }: EtapeApercuProps) {
+  const { t } = useTranslation();
   const { icon: Icon, color } = getSportVisual(sportName);
   const startDate = form.date && form.time ? new Date(`${form.date}T${form.time}`) : null;
 
@@ -20,7 +22,7 @@ export default function EtapeApercu({ form, sportName }: EtapeApercuProps) {
       <div className="apercu-card__photo-wrap">
         <img
           src={getSportPhoto(sportName)}
-          alt={sportName}
+          alt={t(sportName)}
           className="apercu-card__photo"
           loading="lazy"
         />
@@ -30,37 +32,37 @@ export default function EtapeApercu({ form, sportName }: EtapeApercuProps) {
       </div>
 
       <div className="apercu-card__body">
-        <h2 className="apercu-card__title">{form.title || "Titre de l'activité"}</h2>
+        <h2 className="apercu-card__title">{form.title || t("Titre de l'activité")}</h2>
 
         <ul className="apercu-card__list">
           <li>
             <Calendar size={15} />
             {startDate
-              ? `${formatWeekdayLong(startDate)} ${formatDayMonth(startDate)} à ${formatTime(startDate)}`
-              : "Date à définir"}
+              ? t("{{day}} à {{time}}", { day: `${formatWeekdayLong(startDate)} ${formatDayMonth(startDate)}`, time: formatTime(startDate) })
+              : t("Date à définir")}
           </li>
           <li>
             <MapPin size={15} />
-            {form.city || "Ville à définir"}
+            {form.city || t("Ville à définir")}
           </li>
           <li>
             <Signal size={15} />
-            Niveau {LEVEL_LABELS[form.levelRequired]}
+            {t("Niveau {{level}}", { level: t(LEVEL_LABELS[form.levelRequired]) })}
           </li>
           <li>
             <Users size={15} />
-            {form.maxParticipants} participants max
+            {t("{{count}} participants max", { count: form.maxParticipants })}
           </li>
           {form.audience !== "ALL" && (
             <li>
               <ShieldCheck size={15} />
-              {AUDIENCE_LABELS[form.audience]}
+              {t(AUDIENCE_LABELS[form.audience])}
             </li>
           )}
           {form.carpoolEnabled && (
             <li>
               <Car size={15} />
-              Covoiturage proposé
+              {t("Covoiturage proposé")}
             </li>
           )}
         </ul>
