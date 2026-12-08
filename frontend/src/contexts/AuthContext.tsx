@@ -8,6 +8,7 @@ import {
 } from "react";
 import api from "../lib/axios";
 import type { Gender } from "../lib/audience";
+import { setLanguage } from "../i18n";
 
 export type User = {
   id: string;
@@ -24,6 +25,8 @@ export type User = {
   gender?: Gender | null;
   /** Adresse email confirmée (absent si l'API ne le renvoie pas encore). */
   emailVerified?: boolean;
+  /** Langue de l'interface choisie par le membre (fr, es). */
+  language?: string;
   /** Prévenu des nouvelles activités de ses sports dans son territoire. */
   notifyNewActivities?: boolean;
   createdAt: string;
@@ -83,6 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         console.debug("AuthContext: /api/users/me succeeded");
       }
       setUser(res.data.user);
+      setLanguage(res.data.user.language);
       return true;
     } catch (err) {
       // `err.message` uniquement (jamais l'erreur brute) : une AxiosError

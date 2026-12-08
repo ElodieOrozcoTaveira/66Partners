@@ -24,6 +24,7 @@ import Connexion from "../Connexion/Connexion";
 import Bonjour from "../Bonjour/Bonjour";
 import { useAuth } from "../../../contexts/AuthContext";
 import { useBranding } from "../../../contexts/TerritoryContext";
+import { useTranslation } from "react-i18next";
 
 interface NavItem {
   to: string;
@@ -53,6 +54,7 @@ const APP_NAV_ITEMS: NavItem[] = [
 
 export default function Hamburger() {
   const { brandName, taglineLead, taglineAccent } = useBranding();
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeModal, setActiveModal] = useState<"login" | "register" | null>(
@@ -61,7 +63,7 @@ export default function Hamburger() {
   const navRef = useRef<HTMLElement>(null);
   const navItems = (user ? APP_NAV_ITEMS : PUBLIC_NAV_ITEMS).map((item) => ({
     ...item,
-    label: item.label.replace("{brand}", brandName),
+    label: t(item.label).replace("{brand}", brandName),
   }));
 
   const toggleMenu = () => setIsMenuOpen((prev) => !prev);
@@ -123,7 +125,7 @@ export default function Hamburger() {
           onClick={toggleMenu}
           aria-expanded={isMenuOpen}
           aria-controls="mobile-navigation"
-          aria-label={isMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+          aria-label={isMenuOpen ? t("Fermer le menu") : t("Ouvrir le menu")}
         >
           <Menu />
         </button>
@@ -153,19 +155,19 @@ export default function Hamburger() {
             className={`navbar-panel ${isMenuOpen ? "show" : ""}`}
             role="dialog"
             aria-modal="true"
-            aria-label="Menu"
+            aria-label={t("Menu")}
           >
             <button
               type="button"
               className="navbar-panel__close"
               onClick={toggleMenu}
-              aria-label="Fermer le menu"
+              aria-label={t("Fermer le menu")}
             >
               <X size={20} />
             </button>
             <Bonjour onNavigate={toggleMenu} />
 
-            <p className="navbar-panel__section">Navigation</p>
+            <p className="navbar-panel__section">{t("Navigation")}</p>
             <ul id="mobile-navigation" className="navbar-list">
               {navItems.map((item) => (
                 <li className="navbar-item" key={item.to}>
@@ -191,12 +193,12 @@ export default function Hamburger() {
                 {taglineLead} <span>{taglineAccent}</span>
               </p>
               <div className="navbar-panel__social">
-                <span>Suivez-nous</span>
+                <span>{t("Suivez-nous")}</span>
                 <a
                   href="https://www.instagram.com/66par.tners/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Suivez-nous sur Instagram"
+                  aria-label={t("Suivez-nous sur Instagram")}
                 >
                   <SiInstagram size={17} />
                 </a>
@@ -204,7 +206,7 @@ export default function Hamburger() {
                   href="https://www.facebook.com/66Partners"
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Suivez-nous sur Facebook"
+                  aria-label={t("Suivez-nous sur Facebook")}
                 >
                   <FaFacebook size={18} />
                 </a>

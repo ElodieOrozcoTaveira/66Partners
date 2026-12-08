@@ -40,6 +40,8 @@ export interface UserProfile {
   emailVerified: boolean;
   /** Prévenu des nouvelles activités de ses sports dans son territoire. */
   notifyNewActivities: boolean;
+  /** Langue de l'interface. */
+  language: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -86,6 +88,7 @@ export interface UserUpdateInput {
   coverPhoto?: string | null;
   gender?: Gender | null;
   notifyNewActivities?: boolean;
+  language?: string;
 }
 
 // Erreurs métier personnalisées
@@ -114,6 +117,7 @@ function toProfile(user: typeof users.$inferSelect): UserProfile {
     gender: user.gender,
     emailVerified: user.emailVerifiedAt !== null,
     notifyNewActivities: user.notifyNewActivities,
+    language: user.language,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
   };

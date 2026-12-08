@@ -64,6 +64,8 @@ export const users = pgTable("users", {
   // Être prévenu (in-app et push) des nouvelles activités de ses sports dans
   // son territoire. Activé par défaut, désactivable depuis son profil.
   notifyNewActivities: boolean("notify_new_activities").notNull().default(true),
+  // Langue de l'interface, choisie à l'inscription (cf. utils/languages.ts).
+  language: varchar("language", { length: 5 }).notNull().default("fr"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

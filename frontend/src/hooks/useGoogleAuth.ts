@@ -3,6 +3,7 @@ import { isAxiosError } from "axios";
 import api from "../lib/axios";
 import { useAuth } from "../contexts/AuthContext";
 import { birthDateError } from "../lib/age";
+import { currentLanguage } from "../i18n";
 
 const GOOGLE_SCRIPT_SRC = "https://accounts.google.com/gsi/client";
 
@@ -183,6 +184,7 @@ export function useGoogleAuth({ onSuccess }: UseGoogleAuthOptions) {
           credential: state.credential,
           termsAccepted: true,
           birthDate,
+          language: currentLanguage(),
           ...(territoryCode ? { territoryCode } : {}),
         });
         const ok = await login(res.data.token!);

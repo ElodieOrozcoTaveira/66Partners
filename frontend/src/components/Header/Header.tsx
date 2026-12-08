@@ -8,6 +8,7 @@ import { useHideOnScroll } from "../../hooks/useHideOnScroll";
 import { useAuth } from "../../contexts/AuthContext";
 import { useNotifications } from "../../contexts/NotificationsContext";
 import { useBranding } from "../../contexts/TerritoryContext";
+import { useTranslation } from "react-i18next";
 
 const PUBLIC_NAV_LINKS = [
   { to: "/", label: "Accueil" },
@@ -36,6 +37,7 @@ interface HeaderProps {
 
 export default function Header({ hideOnMobile = false }: HeaderProps) {
   const { brandName, asset } = useBranding();
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { unreadActivitiesCount } = useNotifications();
   const [activeModal, setActiveModal] = useState<"login" | "register" | null>(
@@ -46,7 +48,7 @@ export default function Header({ hideOnMobile = false }: HeaderProps) {
   const isProfilePage = location.pathname === "/profile";
   const navLinks = (user ? APP_NAV_LINKS : PUBLIC_NAV_LINKS).map((link) => ({
     ...link,
-    label: link.label.replace("{brand}", brandName),
+    label: t(link.label).replace("{brand}", brandName),
   }));
 
   return (
@@ -98,8 +100,8 @@ export default function Header({ hideOnMobile = false }: HeaderProps) {
           <NavLink
             to="/profile"
             className="container-header__avatar"
-            aria-label="Mon profil"
-            title="Mon profil"
+            aria-label={t("Mon profil")}
+            title={t("Mon profil")}
           >
             <img src={user.avatar || asset("avatarDefault")} alt="" width={38} height={38} />
           </NavLink>
