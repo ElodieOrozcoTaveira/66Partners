@@ -87,6 +87,8 @@ export function useGoogleButton(onCredential: (credential: string) => void) {
           shape: "pill",
           text: "continue_with",
           width: 240,
+          // Texte du bouton dans la langue de l'interface.
+          locale: currentLanguage(),
         });
       })
       .catch((err) => {
