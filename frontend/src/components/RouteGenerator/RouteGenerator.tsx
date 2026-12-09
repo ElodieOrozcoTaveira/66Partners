@@ -25,6 +25,7 @@ import {
 } from "../../lib/routes";
 import CitySearch, { type CityChoice } from "../CitySearch/CitySearch";
 import ElevationProfile from "../ElevationProfile/ElevationProfile";
+import RouteExport from "../RouteExport/RouteExport";
 import { RouteInstructions, RouteStats, RouteTerrainBar } from "../RouteFacts/RouteFacts";
 import "../RouteCard/RouteCard.scss";
 import "./RouteGenerator.scss";
@@ -503,6 +504,14 @@ export default function RouteGenerator() {
                 <RefreshCw size={16} />
                 {t("Générer un autre")}
               </button>
+            </div>
+
+            <div className="detailparcours-page__card">
+              <h3 className="detailparcours-page__card-title">{t("Emporter ce parcours")}</h3>
+              <RouteExport
+                gpxPath={`/api/routes/generations/${generation.id}/gpx`}
+                gpxParams={name.trim() ? { name: name.trim() } : undefined}
+              />
             </div>
 
             {savedId ? (

@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { importOsmRoutes, OCCITANIE_DEPARTMENTS } from "../services/osmRouteImport.services.js";
+import { importOsmRoutes, OCCITANIE_DEPARTMENTS, recomputeDerivedSports } from "../services/osmRouteImport.services.js";
 
 /**
  * Import des itinéraires balisés OSM (cf. services/osmRouteImport.services.ts).
@@ -11,9 +11,19 @@ import { importOsmRoutes, OCCITANIE_DEPARTMENTS } from "../services/osmRouteImpo
  * --prune       : supprime les parcours OSM de ces départements absents du
  *                 fichier (relation supprimée dans OSM). À n'utiliser qu'avec
  *                 un extrait couvrant tous ces départements.
+ *
+ *   npm run routes:import -- --sports-only
+ *   Recalcule seulement les sports déduits (Trail, Running) des parcours déjà
+ *   importés, sans fichier ni appel réseau (après un changement de règles).
  */
 
 const args = process.argv.slice(2);
+
+if (args.includes("--sports-only")) {
+  const count = await recomputeDerivedSports();
+  console.log(`Sports déduits recalculés : ${count} rattachements.`);
+  process.exit(0);
+}
 const oplPath = args.find((arg) => !arg.startsWith("--"));
 const departmentsArg = args.find((arg) => arg.startsWith("--departments="));
 

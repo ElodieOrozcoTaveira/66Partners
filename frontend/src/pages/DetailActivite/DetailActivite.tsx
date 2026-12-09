@@ -21,6 +21,7 @@ import ModaleGenre from "../../components/ModaleGenre/ModaleGenre";
 import { STRAVA_ENABLED } from "../../lib/features";
 import { compressImage } from "../../lib/compressImage";
 import { toast } from "../../lib/toast";
+import ActivityRoute from "../../components/ActivityRoute/ActivityRoute";
 
 const StravaMeeting = STRAVA_ENABLED
   ? lazy(() => import("../../components/StravaMeeting/StravaMeeting"))
@@ -56,6 +57,7 @@ interface ActivityDetail {
   creatorAvatar: string | null;
   carpoolEnabled: boolean;
   audience: ActivityAudience;
+  routeId: string | null;
 }
 
 interface Photo {
@@ -715,6 +717,8 @@ export default function DetailActivite() {
         {activity.description && (
           <p className="detailactivite-page__description">{activity.description}</p>
         )}
+
+        {activity.routeId && <ActivityRoute routeId={activity.routeId} />}
 
         {canSeePhotos && (
           <section className="detailactivite-page__photos">

@@ -24,7 +24,7 @@ const db = drizzle(process.env.DATABASE_URL!);
  * le client) et une copie du contenu est conservée pour la modération.
  */
 
-export type ReportContext = "PROFILE" | "MESSAGE" | "ACTIVITY" | "PHOTO";
+export type ReportContext = "PROFILE" | "MESSAGE" | "ACTIVITY" | "PHOTO" | "ROUTE";
 export type ReportReason = "HARASSMENT" | "INAPPROPRIATE" | "SPAM" | "DANGEROUS" | "OTHER";
 export type ReportStatus = "OPEN" | "RESOLVED";
 
@@ -140,6 +140,21 @@ async function resolveTarget(
       if (!activity) throw notFound();
       const excerpt = `${activity.title} (${activity.city})${activity.description ? ` — ${activity.description}` : ""}`;
       return { reportedUserId: activity.creatorId, excerpt: clip(excerpt), contentId: targetId };
+    }
+    case "ROUTE": {
+      // Parcours visible du signaleur (public, à lui, ou attaché à une
+      // activité) ; auteur : son créateur, null pour un itinéraire importé.
+      const result = await db.execute<{ creator_id: string | null; name: string; source: string; start_city: string | null }>(sql`
+        SELECT r.creator_id, r.name, r.source, r.start_city
+        FROM routes r
+        WHERE r.id = ${targetId}
+          AND (r.visibility = 'PUBLIC' OR r.creator_id = ${reporterId}
+               OR EXISTS (SELECT 1 FROM activities a WHERE a.route_id = r.id))
+      `);
+      const route = result.rows[0];
+      if (!route) throw notFound();
+      const excerpt = `${route.name}${route.start_city ? ` (${route.start_city})` : ""} — source ${route.source}`;
+      return { reportedUserId: route.creator_id, excerpt: clip(excerpt), contentId: targetId };
     }
     case "PHOTO": {
       const [photo] = await db

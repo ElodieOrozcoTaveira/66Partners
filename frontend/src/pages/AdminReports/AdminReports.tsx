@@ -7,6 +7,7 @@ import {
   type AdminReport,
   type AdminReportStatus,
 } from "../../api/adminUsers";
+import AdminPendingRoutes from "../../components/AdminComponents/AdminPendingRoutes/AdminPendingRoutes";
 import AdminBottomNav from "../../components/AdminComponents/AdminBottomNav/AdminBottomNav";
 import { StatusBadge } from "../../components/AdminComponents/AdminPanel/AdminPanel";
 import ErrorBlock from "../../components/AdminComponents/ErrorBlock/ErrorBlock";
@@ -80,6 +81,8 @@ export default function AdminReports() {
             </p>
           </div>
         </header>
+
+        <AdminPendingRoutes />
 
         <div className="admin-chips" role="group" aria-label="Filtrer par statut">
           {STATUS_OPTIONS.map((option) => (

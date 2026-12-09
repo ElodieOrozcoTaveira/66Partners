@@ -26,7 +26,8 @@ import type { RouteGenerateInput, RouteSaveInput } from "../validations/route.va
 import { CommuneService } from "./commune.services.js";
 import { ElevationService } from "./elevation.services.js";
 import { isOrsConfigured, OrsError, OrsService, type OrsProfile, type OrsRoute } from "./ors.services.js";
-import { RouteError } from "./route.services.js";
+import { GPX_ATTRIBUTION, RouteError } from "./route.services.js";
+import { buildGpx, gpxFileName } from "../utils/gpx.js";
 
 const db = drizzle(process.env.DATABASE_URL!);
 
@@ -390,6 +391,30 @@ export const RouteGenerationService = {
       level,
       { ...quota, used: quota.used + 1 }
     );
+  },
+
+  /**
+   * GPX d'une génération du membre, sans obligation de l'enregistrer d'abord
+   * (pour l'importer dans Strava ou sur une montre). Nom : celui choisi par
+   * le membre, sinon un nom générique.
+   */
+  async gpx(userId: string, generationId: string, name?: string): Promise<{ fileName: string; content: string }> {
+    const [generation] = await db
+      .select({ result: routeGenerations.result })
+      .from(routeGenerations)
+      .where(and(eq(routeGenerations.id, generationId), eq(routeGenerations.userId, userId)));
+    if (!generation?.result) {
+      throw new RouteError("Parcours généré introuvable", "GENERATION_NOT_FOUND", 404);
+    }
+    const title = name?.trim().slice(0, 200) || "Parcours 66Partners";
+    return {
+      fileName: gpxFileName(title),
+      content: buildGpx({
+        name: title,
+        coordinates: generation.result.coordinates,
+        attribution: GPX_ATTRIBUTION.GENERATED,
+      }),
+    };
   },
 
   /**

@@ -309,7 +309,7 @@ describe("Enregistrement et « Mes parcours »", () => {
       distanceM: 4400,
       ascentM: 36,
       elevationSource: "IGN RGE ALTI®",
-      sports: [{ id: hiking, name: "Randonnée" }],
+      sports: [{ id: hiking, name: "Randonnée", derived: false }],
     });
     expect(detail.body.route.instructions).toHaveLength(4);
 
@@ -322,6 +322,24 @@ describe("Enregistrement et « Mes parcours »", () => {
       .query({ lat: PERPIGNAN.lat, lng: PERPIGNAN.lng })
       .set("Authorization", `Bearer ${token}`);
     expect(list.body.routes).toEqual([]);
+  });
+
+  it("exporte en GPX une génération du membre, sans l'enregistrer", async () => {
+    const owner = await createUser();
+    const other = await createUser();
+    const generationId = await generated(owner.token);
+    const res = await request(app)
+      .get(`/api/routes/generations/${generationId}/gpx`)
+      .query({ name: "Ma boucle" })
+      .set("Authorization", `Bearer ${owner.token}`);
+    expect(res.status).toBe(200);
+    expect(res.headers["content-disposition"]).toBe('attachment; filename="ma-boucle.gpx"');
+    expect(res.text.match(/<trkpt /g)).toHaveLength(LOOP.length);
+    expect(res.text).toContain("Not waymarked, not verified on the ground");
+    const forbidden = await request(app)
+      .get(`/api/routes/generations/${generationId}/gpx`)
+      .set("Authorization", `Bearer ${other.token}`);
+    expect(forbidden.status).toBe(404);
   });
 
   it("refuse d'enregistrer la génération d'un autre membre", async () => {

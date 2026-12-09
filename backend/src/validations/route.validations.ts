@@ -84,3 +84,12 @@ export const routeSaveSchema = z.object({
 });
 
 export type RouteSaveInput = z.infer<typeof routeSaveSchema>;
+
+/** PATCH /admin/routes/:routeId */
+export const adminRouteIdParamSchema = z.object({
+  routeId: z.uuid("Identifiant de parcours invalide"),
+});
+
+export const adminRouteDecisionSchema = z.object({
+  decision: z.enum(["APPROVE", "REJECT"]),
+});

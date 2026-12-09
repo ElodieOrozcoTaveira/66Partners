@@ -398,10 +398,11 @@ Création d'une activité.
 | `levelRequired` | `sport_level` | oui | |
 | `maxParticipants` | integer | oui | > 1 |
 | `sportId` | string (uuid) | oui | doit exister |
+| `routeId` | string (uuid) | non | parcours prévu, visible du créateur (public ou à lui) ; `null` en modification pour le retirer |
 
 **Réponse 201** : `{ success, message: "Activité créée", activity }` (`creatorId` = utilisateur authentifié)
 
-**Erreurs** : `400` validation (dont date passée, `maxParticipants` ≤ 1)
+**Erreurs** : `400` validation (dont date passée, `maxParticipants` ≤ 1), `400 ROUTE_NOT_AVAILABLE` (parcours inconnu ou privé d'un autre membre)
 
 ---
 
@@ -498,7 +499,7 @@ Annule une demande de participation — **réservé à l'auteur de la demande**.
 ## Parcours — `/api/routes`
 
 Itinéraires sportifs (cf. `docs/parcours.md`). Réservés aux membres connectés.
-Un parcours `PRIVATE` ou `PENDING` n'est visible que de son créateur.
+Un parcours `PRIVATE` ou `PENDING` n'est visible que de son créateur, et des membres qui voient une activité qui l'utilise.
 Limite : 600 requêtes par heure et par compte.
 
 ### GET /api/routes
@@ -515,19 +516,27 @@ Parcours publics dont le **point de départ** est dans le rayon, du plus proche 
   - `terrain` : `paved` | `unpaved` | `path` (terrain d'au moins 50 % de la distance)
   - `limit` : 1 à 100, défaut 50
 
-**Réponse 200** : `{ success: true, radiusKm, routes: [{ id, name, sports: [{ id, name }], startCity, start: [lng, lat], distanceM, ascentM, descentM, isLoop, difficulty, terrain, source, visibility, distanceFromSearchM, estimatedDurationMin, preview: [[lng, lat], …] }] }`
+**Réponse 200** : `{ success: true, radiusKm, routes: [{ id, name, sports: [{ id, name, derived }], startCity, start: [lng, lat], distanceM, ascentM, descentM, isLoop, difficulty, terrain, source, visibility, distanceFromSearchM, estimatedDurationMin, preview: [[lng, lat], …] }] }`
 
-`estimatedDurationMin` tient compte du niveau du membre dans le sport (profil), intermédiaire à défaut. `preview` est un tracé simplifié (~50 m).
+`sports[].derived` : sport déduit par nos règles (« convient aussi à… », estimation), pas indiqué par la source. `estimatedDurationMin` tient compte du niveau du membre dans le sport (profil), intermédiaire à défaut. `preview` est un tracé simplifié (~50 m).
 
 **Erreurs** : `400` (paramètres invalides), `401`, `429 TOO_MANY_REQUESTS`
 
 ### GET /api/routes/:id
 
-Fiche complète : tracé (`coordinates`), départ et arrivée, D+/D−, altitudes min/max, profil (`elevationProfile` : `[[distance m, altitude m], …]`), terrain, description, source (`source`, `sourceLicense`, `sourceAttribution`, `sourceUrl`, `sourceUpdatedAt`), `verifiedAt`, `visibility`, `isOwner`, `instructions` (parcours générés : `[{ type, name, distanceM, at, exit? }]`, codes openrouteservice, sans texte), durée indicative et niveau utilisé (`durationLevel`).
+Fiche complète : tracé (`coordinates`), départ et arrivée, D+/D−, altitudes min/max, profil (`elevationProfile` : `[[distance m, altitude m], …]`), terrain, description, source (`source`, `sourceLicense`, `sourceAttribution`, `sourceUrl`, `sourceUpdatedAt`), `verifiedAt`, `visibility`, `isOwner`, `isFavorite`, `instructions` (parcours générés : `[{ type, name, distanceM, at, exit? }]`, codes openrouteservice, sans texte), durée indicative et niveau utilisé (`durationLevel`).
 
 - **Authentification** : requise
 
 **Erreurs** : `400` (identifiant invalide), `401`, `404 PARCOURS_NOT_FOUND` (inconnu, ou privé et pas au membre)
+
+### GET /api/routes/:id/gpx
+
+Fichier GPX 1.1 du parcours (`Content-Disposition: attachment`), mêmes règles de visibilité que la fiche. Sert à l'import dans Strava (sur strava.com : l'API Strava ne permet pas de créer un itinéraire) et sur les montres GPS. Mention de source et licence ODbL dans les métadonnées.
+
+### GET /api/routes/generations/:id/gpx?name=
+
+GPX d'une génération **du membre**, sans l'enregistrer. `name` : nom du fichier et de la trace (facultatif). `404 GENERATION_NOT_FOUND` sinon.
 
 ### DELETE /api/routes/:id
 
@@ -538,6 +547,32 @@ Supprime un parcours **du membre** qui n'est pas public (ni importé). Limite : 
 ### GET /api/routes/mine
 
 « Mes parcours » : parcours créés par le membre (tous statuts), du plus récent au plus ancien, même format que `GET /api/routes` (`distanceFromSearchM` à `null`).
+
+### GET /api/routes/favorites
+
+Parcours mis en favori par le membre (encore visibles), du plus récent au plus ancien, même format que `GET /api/routes/mine`.
+
+### PUT /api/routes/:id/favorite — DELETE /api/routes/:id/favorite
+
+Ajoute ou retire un favori (idempotent). `404 PARCOURS_NOT_FOUND` si le parcours n'est pas visible du membre.
+
+### POST /api/routes/:id/propose — POST /api/routes/:id/withdraw
+
+Le créateur propose un de ses parcours générés à la communauté (`PRIVATE` → `PENDING`), ou retire sa proposition (`PENDING` → `PRIVATE`). Publication après relecture par l'admin.
+
+**Réponse 200** : `{ success: true, visibility }`
+
+**Erreurs** : `404 PARCOURS_NOT_FOUND` (pas au membre), `409 ROUTE_NOT_PROPOSABLE` (pas privé ou pas généré), `409 ROUTE_NOT_PENDING`
+
+### GET /api/admin/routes/pending (admin)
+
+Parcours proposés en attente (100 au plus, plus anciens d'abord) : résumé, `coordinates`, `creator: { id, pseudo } | null`, `proposedAt`.
+
+### PATCH /api/admin/routes/:routeId (admin)
+
+- **Body** : `{ decision: "APPROVE" | "REJECT" }` — `APPROVE` → `PUBLIC` (toujours affiché « non vérifié »), `REJECT` → retour en `PRIVATE` chez le créateur.
+
+**Erreurs** : `400`, `401`, `409 ROUTE_NOT_PENDING`
 
 ### GET /api/routes/generations/quota
 

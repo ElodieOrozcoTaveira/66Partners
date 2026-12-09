@@ -30,6 +30,8 @@ export interface RouteTerrain {
 export interface RouteSport {
   id: string;
   name: string;
+  /** Déduit par nos règles (« convient aussi à… »), pas indiqué par la source. */
+  derived?: boolean;
 }
 
 export interface RouteSummary {
@@ -69,6 +71,7 @@ export interface RouteDetail extends Omit<RouteSummary, "distanceFromSearchM" | 
   instructions: RouteInstruction[] | null;
   createdAt: string;
   isOwner: boolean;
+  isFavorite: boolean;
   durationLevel: SportLevel;
 }
 
@@ -156,6 +159,45 @@ export async function fetchRoutes(params: {
 export async function fetchRoute(id: string): Promise<RouteDetail> {
   const res = await api.get<{ route: RouteDetail }>(`/api/routes/${id}`);
   return res.data.route;
+}
+
+/**
+ * Télécharge un GPX (la requête doit porter le jeton : pas de simple lien).
+ * `path` : /api/routes/:id/gpx ou /api/routes/generations/:id/gpx.
+ */
+export async function downloadGpx(path: string, params?: Record<string, string>): Promise<void> {
+  const res = await api.get<Blob>(path, { responseType: "blob", params });
+  const disposition = String(res.headers["content-disposition"] ?? "");
+  const fileName = /filename="([^"]+)"/.exec(disposition)?.[1] ?? "parcours.gpx";
+  const url = URL.createObjectURL(res.data);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+/** Fiche → résumé (carte de parcours), le tracé complet servant d'aperçu. */
+export function toRouteSummary(detail: RouteDetail): RouteSummary {
+  return { ...detail, preview: detail.coordinates, distanceFromSearchM: null };
+}
+
+export async function fetchFavoriteRoutes(): Promise<RouteSummary[]> {
+  const res = await api.get<{ routes: RouteSummary[] }>("/api/routes/favorites");
+  return res.data.routes;
+}
+
+export async function setRouteFavorite(id: string, favorite: boolean): Promise<void> {
+  if (favorite) await api.put(`/api/routes/${id}/favorite`);
+  else await api.delete(`/api/routes/${id}/favorite`);
+}
+
+/** Proposer un parcours généré aux autres membres, ou retirer la proposition. */
+export async function proposeRoute(id: string, propose: boolean): Promise<RouteVisibility> {
+  const res = await api.post<{ visibility: RouteVisibility }>(`/api/routes/${id}/${propose ? "propose" : "withdraw"}`);
+  return res.data.visibility;
 }
 
 export async function fetchMyRoutes(): Promise<RouteSummary[]> {

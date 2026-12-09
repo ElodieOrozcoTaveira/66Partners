@@ -23,6 +23,8 @@ import { TerritoryService } from "./territory.services.js";
 import { checkAudience, requiredGender, type ActivityAudience } from "../utils/audience.js";
 import { deleteUploadedFileIfUnreferenced } from "../utils/uploadedFiles.js";
 
+import { RouteService } from "./route.services.js";
+
 const db = drizzle(process.env.DATABASE_URL!);
 
 /**
@@ -63,6 +65,8 @@ export interface ActivityCreateInput {
   carpoolEnabled?: boolean;
   /** Ouverte à tous (défaut) ou réservée — l'organisateur doit en faire partie. */
   audience?: ActivityAudience;
+  /** Parcours de la sortie, visible du créateur (vérifié). */
+  routeId?: string;
 }
 
 export interface ActivityUpdateInput {
@@ -78,6 +82,7 @@ export interface ActivityUpdateInput {
   sportId?: string;
   carpoolEnabled?: boolean;
   audience?: ActivityAudience;
+  routeId?: string | null;
 }
 
 export interface ActivityFilters {
@@ -110,6 +115,15 @@ export class ActivityError extends Error {
   ) {
     super(message);
     this.name = "ActivityError";
+  }
+}
+
+/** Le créateur ne peut attacher qu'un parcours qu'il voit lui-même. */
+async function assertRouteUsable(userId: string, routeId: string): Promise<void> {
+  try {
+    await RouteService.assertVisible(userId, routeId);
+  } catch {
+    throw new ActivityError("Parcours introuvable", "ROUTE_NOT_AVAILABLE", 400);
   }
 }
 
@@ -246,6 +260,7 @@ export class ActivityService {
     data: ActivityCreateInput
   ): Promise<Activity> {
     await assertSportExists(data.sportId);
+    if (data.routeId) await assertRouteUsable(creatorId, data.routeId);
 
     // Organiser une sortie demande une adresse email confirmée (limite les
     // faux comptes) ; rejoindre une sortie reste possible sans.
@@ -336,6 +351,7 @@ export class ActivityService {
         territoryId: activities.territoryId,
         carpoolEnabled: activities.carpoolEnabled,
         audience: activities.audience,
+        routeId: activities.routeId,
         createdAt: activities.createdAt,
         updatedAt: activities.updatedAt,
         sportName: sports.name,
@@ -412,6 +428,7 @@ export class ActivityService {
         territoryId: activities.territoryId,
         carpoolEnabled: activities.carpoolEnabled,
         audience: activities.audience,
+        routeId: activities.routeId,
         createdAt: activities.createdAt,
         updatedAt: activities.updatedAt,
         sportName: sports.name,
@@ -459,6 +476,7 @@ export class ActivityService {
     if (data.sportId) {
       await assertSportExists(data.sportId);
     }
+    if (data.routeId) await assertRouteUsable(requesterId, data.routeId);
 
     if (data.audience && data.audience !== activity.audience) {
       // Revenir à "ouverte à tous" est toujours possible. Restreindre (ou

@@ -1,11 +1,12 @@
 import { useTranslation } from "react-i18next";
-import { Calendar, Car, MapPin, ShieldCheck, Signal, Users } from "lucide-react";
+import { Calendar, Car, MapPin, Route as RouteIcon, ShieldCheck, Signal, Users } from "lucide-react";
 import { getIconColor, getSportVisual } from "../../../lib/sportVisuals";
 import { getSportPhoto } from "../../../lib/sportPhotos";
 import { LEVEL_LABELS } from "../../../lib/activityLabels";
 import { formatDayMonth, formatTime, formatWeekdayLong } from "../../../lib/dateFormat";
 import type { CreerActiviteForm } from "../CreerActivite";
 import { AUDIENCE_LABELS } from "../../../lib/audience";
+import { formatKm } from "../../../lib/routes";
 
 interface EtapeApercuProps {
   form: CreerActiviteForm;
@@ -45,6 +46,12 @@ export default function EtapeApercu({ form, sportName }: EtapeApercuProps) {
             <MapPin size={15} />
             {form.city || t("Ville à définir")}
           </li>
+          {form.route && (
+            <li>
+              <RouteIcon size={15} />
+              {form.route.name} · {formatKm(form.route.distanceM)}
+            </li>
+          )}
           <li>
             <Signal size={15} />
             {t("Niveau {{level}}", { level: t(LEVEL_LABELS[form.levelRequired]) })}

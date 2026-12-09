@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const createReportSchema = z.object({
-  context: z.enum(["PROFILE", "MESSAGE", "ACTIVITY", "PHOTO"], "Type de contenu invalide"),
+  context: z.enum(["PROFILE", "MESSAGE", "ACTIVITY", "PHOTO", "ROUTE"], "Type de contenu invalide"),
   targetId: z.uuid("Identifiant du contenu invalide"),
   reason: z.enum(["HARASSMENT", "INAPPROPRIATE", "SPAM", "DANGEROUS", "OTHER"], "Motif invalide"),
   details: z.string().trim().max(1000, "1000 caractères maximum").optional(),

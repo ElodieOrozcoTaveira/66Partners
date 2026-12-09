@@ -1,0 +1,23 @@
+.my-routes {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+
+  &__title {
+    margin: 0 0 0.75rem;
+    font-family: "Manrope", sans-serif;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #1f2937;
+  }
+
+  &__empty {
+    margin: 0;
+    color: rgba(31, 41, 55, 0.7);
+  }
+}
+
+.my-routes__empty a {
+  color: #1f2937;
+  font-weight: 700;
+}

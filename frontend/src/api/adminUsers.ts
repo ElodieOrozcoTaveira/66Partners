@@ -88,7 +88,7 @@ export type AdminReportStatus = "OPEN" | "RESOLVED";
 
 export interface AdminReport {
   id: string;
-  context: "PROFILE" | "MESSAGE" | "ACTIVITY" | "PHOTO";
+  context: "PROFILE" | "MESSAGE" | "ACTIVITY" | "PHOTO" | "ROUTE";
   targetId: string | null;
   /** Copie du contenu au moment du signalement (message, activité, profil). */
   targetExcerpt: string | null;
@@ -118,4 +118,27 @@ export async function fetchAdminReports(status?: AdminReportStatus): Promise<Adm
 
 export async function updateAdminReport(reportId: string, status: AdminReportStatus): Promise<void> {
   await adminApi.patch(`/api/admin/reports/${reportId}`, { status });
+}
+
+/** Parcours générés proposés par des membres, en attente de relecture. */
+export interface AdminPendingRoute {
+  id: string;
+  name: string;
+  sports: { id: string; name: string; derived?: boolean }[];
+  startCity: string | null;
+  distanceM: number;
+  ascentM: number | null;
+  isLoop: boolean;
+  coordinates: [number, number][];
+  creator: { id: string; pseudo: string } | null;
+  proposedAt: string;
+}
+
+export async function fetchAdminPendingRoutes(): Promise<AdminPendingRoute[]> {
+  const res = await adminApi.get<{ success: boolean; routes: AdminPendingRoute[] }>("/api/admin/routes/pending");
+  return res.data.routes;
+}
+
+export async function decideAdminRoute(routeId: string, decision: "APPROVE" | "REJECT"): Promise<void> {
+  await adminApi.patch(`/api/admin/routes/${routeId}`, { decision });
 }

@@ -1,0 +1,113 @@
+@use "../../styles/variables/variables.scss";
+
+.route-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    max-height: 18rem;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+    background: #fff;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+
+    &:hover,
+    &:focus-visible {
+      border-color: variables.$encre;
+    }
+
+    &--selected {
+      cursor: default;
+      border-color: variables.$encre;
+    }
+  }
+
+  &__visual {
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    background: #f4f2ee;
+    overflow: hidden;
+
+    .route-silhouette {
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+
+    strong {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: variables.$encre;
+    }
+
+    small {
+      color: rgba(0, 0, 0, 0.55);
+    }
+  }
+
+  &__remove,
+  &__cancel,
+  &__open {
+    font: inherit;
+    cursor: pointer;
+    background: none;
+    border: none;
+    color: variables.$encre;
+  }
+
+  &__remove {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.06);
+    }
+  }
+
+  &__open {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    align-self: flex-start;
+    padding: 0.55rem 0.9rem;
+    border: 1px dashed rgba(0, 0, 0, 0.25);
+    border-radius: 999px;
+    font-weight: 600;
+  }
+
+  &__cancel {
+    align-self: flex-start;
+    text-decoration: underline;
+    font-size: 0.9rem;
+  }
+}

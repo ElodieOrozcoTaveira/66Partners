@@ -34,6 +34,15 @@ déjà actif en prod).
   visibilité (`PRIVATE`, `PENDING`, `PUBLIC`), créateur, date de vérification.
 - `route_sports` : sports pour lesquels un parcours convient.
 
+Migration `backend/drizzle/*_route_favorites_activity_route` (ne fait
+qu'ajouter) :
+
+- `route_favorites` (membre, parcours, date) ;
+- `activities.route_id` (parcours prévu, mis à `NULL` si le parcours est
+  supprimé) ;
+- `route_sports.derived` (sport déduit, voir plus bas) ;
+- valeur `ROUTE` du type `report_context` (signalement d'un parcours).
+
 Migration `backend/drizzle/*_route_generations` (ne fait qu'ajouter) :
 
 - `routes.instructions` (jsonb, null par défaut) : étapes de guidage des
@@ -60,6 +69,12 @@ Tous présentés comme des **estimations**.
   distance / vitesse à plat + D+ / vitesse ascensionnelle du niveau.
 - **Terrain** : surface OSM déclarée, à défaut type de voie (route → revêtu,
   `track` → non revêtu, `path` → sentier).
+
+- **Sports déduits** (« convient aussi à… », affichés comme estimation) :
+  une randonnée balisée est aussi proposée en **Trail** si elle fait 3 à
+  50 km, et en **Running** si elle fait 2 à 21 km avec au plus 20 m de D+ par
+  km, au plus 30 % de sentier et moins de 50 % de terrain inconnu. Recalculés
+  à la fin de chaque import, ou seuls avec `--sports-only`.
 
 ## Import OpenStreetMap
 
@@ -136,14 +151,21 @@ moitié des parcours disparaîtraient (extrait incomplet).
 ## API
 
 Toutes les routes exigent d'être connecté (`requireAuth`). Un parcours
-`PRIVATE` ou `PENDING` n'est visible que de son créateur.
+`PRIVATE` ou `PENDING` n'est visible que de son créateur, et des membres qui
+voient une activité qui l'utilise.
 
 | Méthode | Route | Rôle |
 |---|---|---|
 | GET | `/api/routes?lat&lng&radiusKm&sportId&minKm&maxKm&maxAscent&difficulty&loop&terrain&limit` | Parcours publics dont le départ est dans le rayon (5 à 100 km, 50 par défaut), triés par distance au départ. Résumé sans tracé complet, plus un tracé simplifié pour la carte. |
 | GET | `/api/routes/:id` | Fiche : tracé complet (GeoJSON), profil, métriques, terrain, source et attribution, durée indicative selon le niveau du membre dans ce sport. |
-
+| GET | `/api/routes/:id/gpx` | Fichier GPX (import Strava, montres). |
+| GET | `/api/routes/generations/:id/gpx` | GPX d'une génération non enregistrée. |
 | GET | `/api/routes/mine` | Mes parcours (générés et enregistrés). |
+| GET | `/api/routes/favorites` | Parcours en favori. |
+| PUT / DELETE | `/api/routes/:id/favorite` | Ajouter / retirer un favori. |
+| POST | `/api/routes/:id/propose`, `/withdraw` | Proposer un parcours généré à la communauté / retirer la proposition. |
+| GET | `/api/admin/routes/pending` | Admin : propositions en attente. |
+| PATCH | `/api/admin/routes/:routeId` | Admin : `APPROVE` (public) ou `REJECT` (retour en privé). |
 | DELETE | `/api/routes/:id` | Supprimer un de ses parcours non public. |
 | GET | `/api/routes/generations/quota` | Générations restantes aujourd'hui. |
 | POST | `/api/routes/generate` | Calculer un parcours (boucle ou aller simple), sans l'enregistrer. |
@@ -151,5 +173,12 @@ Toutes les routes exigent d'être connecté (`requireAuth`). Un parcours
 
 Détail des paramètres et erreurs : `backend/docs/api-routes.md`.
 
-Phases suivantes : favoris, export GPX, partage, signalement, lien parcours ↔
-activité, guidage « Suivre ce parcours ».
+Signalement : `POST /api/reports` avec `context: "ROUTE"` (parcours visible du
+membre ; l'auteur signalé est le créateur, aucun pour un parcours importé).
+
+Activités : `activities.route_id` (facultatif) indique le parcours prévu.
+Le créateur ne peut choisir qu'un parcours public ou à lui ; les membres qui
+voient l'activité voient alors ce parcours, même privé.
+
+Phase suivante : guidage « Suivre ce parcours » et envoi de la sortie
+enregistrée vers Strava.

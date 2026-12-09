@@ -206,7 +206,7 @@ export default function Explorer() {
     const subtitles: Record<RouteSection, string> = {
       decouvrir: t("Des itinéraires balisés pour courir, marcher et rouler, avec leur distance et leur dénivelé."),
       generer: t("Une boucle ou un aller simple calculé pour toi, à la distance de ton choix."),
-      "mes-parcours": t("Les parcours que tu as générés et enregistrés."),
+      "mes-parcours": t("Tes parcours favoris et ceux que tu as créés."),
     };
     return (
       <div className="container-explorer">

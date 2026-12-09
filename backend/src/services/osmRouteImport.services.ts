@@ -1,11 +1,12 @@
 import "dotenv/config";
 import { createReadStream } from "node:fs";
 import { createInterface } from "node:readline";
-import { and, eq, inArray, notInArray } from "drizzle-orm";
+import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { routes, routeSports, sports, territories, type LngLat, type RouteTerrain } from "../db/schema.js";
 import {
   classifyTerrain,
+  derivedSportNames,
   estimateDifficulty,
   haversineM,
   lineLengthM,
@@ -77,6 +78,8 @@ export interface ImportStats {
   withoutElevation: number;
   skipped: Partial<Record<SkipReason, number>>;
   pruned: number;
+  /** Rattachements déduits (Trail, Running), toutes zones confondues. */
+  derivedSports: number;
 }
 
 interface OsmWay {
@@ -251,7 +254,7 @@ export async function importOsmRoutes(options: {
   const departments = new Set(options.departments ?? OCCITANIE_DEPARTMENTS);
   const log = options.log ?? (() => undefined);
   const stats: ImportStats = {
-    relations: 0, created: 0, updated: 0, unchanged: 0, withoutElevation: 0, skipped: {}, pruned: 0,
+    relations: 0, created: 0, updated: 0, unchanged: 0, withoutElevation: 0, skipped: {}, pruned: 0, derivedSports: 0,
   };
   const skip = (reason: SkipReason) => {
     stats.skipped[reason] = (stats.skipped[reason] ?? 0) + 1;
@@ -378,6 +381,8 @@ export async function importOsmRoutes(options: {
   };
   await Promise.all(Array.from({ length: IMPORT_CONCURRENCY }, worker));
 
+  stats.derivedSports = await recomputeDerivedSports();
+
   if (options.prune) {
     const departmentList = [...departments];
     const stale = await db
@@ -402,4 +407,51 @@ export async function importOsmRoutes(options: {
   }
 
   return stats;
+}
+
+/**
+ * Recalcule les sports déduits (Trail, Running) de tous les itinéraires OSM à
+ * partir des valeurs enregistrées (aucun appel réseau) : fait à chaque import,
+ * et seul via `routes:import -- --sports-only` quand les règles changent.
+ * Renvoie le nombre de rattachements déduits.
+ */
+export async function recomputeDerivedSports(): Promise<number> {
+  const sportRows = await db.select({ id: sports.id, name: sports.name }).from(sports);
+  const sportIds = new Map(sportRows.map((sport) => [sport.name, sport.id]));
+  const rows = await db.execute<{
+    id: string;
+    distance_m: number;
+    ascent_m: number | null;
+    terrain: RouteTerrain | null;
+    sport_names: string[];
+  }>(sql`
+    SELECT r.id, r.distance_m, r.ascent_m, r.terrain,
+           COALESCE(array_agg(s.name) FILTER (WHERE s.name IS NOT NULL), '{}') AS sport_names
+    FROM routes r
+    LEFT JOIN route_sports rs ON rs.route_id = r.id AND NOT rs.derived
+    LEFT JOIN sports s ON s.id = rs.sport_id
+    WHERE r.source = 'OSM'
+    GROUP BY r.id
+  `);
+  const values: { routeId: string; sportId: string; derived: boolean }[] = [];
+  for (const row of rows.rows) {
+    for (const name of derivedSportNames(row.sport_names, {
+      distanceM: row.distance_m,
+      ascentM: row.ascent_m,
+      terrain: row.terrain,
+    })) {
+      const sportId = sportIds.get(name);
+      if (sportId) values.push({ routeId: row.id, sportId, derived: true });
+    }
+  }
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`
+      DELETE FROM route_sports rs USING routes r
+      WHERE rs.route_id = r.id AND r.source = 'OSM' AND rs.derived
+    `);
+    for (let i = 0; i < values.length; i += 500) {
+      await tx.insert(routeSports).values(values.slice(i, i + 500)).onConflictDoNothing();
+    }
+  });
+  return values.length;
 }

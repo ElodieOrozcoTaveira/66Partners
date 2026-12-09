@@ -17,6 +17,7 @@ const TITLES: Record<ReportTarget["context"], string> = {
   MESSAGE: "Signaler ce message",
   ACTIVITY: "Signaler cette activité",
   PHOTO: "Signaler cette photo",
+  ROUTE: "Signaler ce parcours",
 };
 
 /**

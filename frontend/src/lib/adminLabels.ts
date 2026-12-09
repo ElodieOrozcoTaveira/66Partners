@@ -94,4 +94,5 @@ export const REPORT_CONTEXT_LABELS: Record<string, string> = {
   MESSAGE: "Message",
   ACTIVITY: "Activité",
   PHOTO: "Photo",
+  ROUTE: "Parcours",
 };
