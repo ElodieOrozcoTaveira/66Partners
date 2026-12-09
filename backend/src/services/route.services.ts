@@ -16,6 +16,7 @@ import {
   type SportLevel,
 } from "../utils/routeMetrics.js";
 import type { RouteListQuery } from "../validations/route.validations.js";
+import { buildGpx, gpxFileName } from "../utils/gpx.js";
 
 const db = drizzle(process.env.DATABASE_URL!);
 
@@ -23,7 +24,8 @@ const db = drizzle(process.env.DATABASE_URL!);
  * PARCOURS — lecture (découverte autour de soi, fiche).
  *
  * Visibilité : un parcours PUBLIC est visible de tout membre connecté ; un
- * parcours PRIVATE ou PENDING uniquement de son créateur. Pour les autres il
+ * parcours PRIVATE ou PENDING uniquement de son créateur, sauf s'il est
+ * attaché à une activité (visible alors de ceux qui voient l'activité). Pour les autres il
  * « n'existe pas » (404, jamais 403 : on ne confirme pas son existence).
  */
 
@@ -44,6 +46,8 @@ const PREVIEW_TOLERANCE_DEG = 0.0005;
 export interface RouteSport {
   id: string;
   name: string;
+  /** Déduit par nos règles (« convient aussi à… »), pas indiqué par la source. */
+  derived: boolean;
 }
 
 export interface RouteSummary {
@@ -87,6 +91,7 @@ export interface RouteDetail extends Omit<RouteSummary, "distanceFromSearchM" | 
   instructions: RouteInstruction[] | null;
   createdAt: string;
   isOwner: boolean;
+  isFavorite: boolean;
   /** Niveau utilisé pour la durée indicative. */
   durationLevel: SportLevel;
 }
@@ -123,7 +128,7 @@ function duration(
 
 const sportsJson = sql`
   COALESCE((
-    SELECT json_agg(json_build_object('id', s.id, 'name', s.name) ORDER BY s.name)
+    SELECT json_agg(json_build_object('id', s.id, 'name', s.name, 'derived', rs.derived) ORDER BY rs.derived, s.name)
     FROM route_sports rs JOIN ${sports} s ON s.id = rs.sport_id
     WHERE rs.route_id = r.id
   ), '[]'::json)`;
@@ -145,6 +150,15 @@ interface SummaryRow {
   visibility: RouteSummary["visibility"];
   [key: string]: unknown;
 }
+
+/**
+ * Parcours visible du membre : public, créé par lui, ou attaché à une activité
+ * (les participants doivent voir le parcours de la sortie, même s'il est privé).
+ */
+const visibleTo = (userId: string) => sql`(
+  r.visibility = 'PUBLIC' OR r.creator_id = ${userId}
+  OR EXISTS (SELECT 1 FROM activities a WHERE a.route_id = r.id)
+)`;
 
 const summaryColumns = sql`
   r.id, r.name, ${sportsJson} AS sports, r.start_city, r.start_longitude, r.start_latitude,
@@ -175,6 +189,14 @@ function toSummary(
     preview: (JSON.parse(row.preview) as { coordinates: LngLat[] }).coordinates,
   };
 }
+
+/** Mention de source dans les fichiers GPX (en anglais : lue par des applications tierces). */
+export const GPX_ATTRIBUTION: Record<RouteSummary["source"], string> = {
+  OSM: "Route data © OpenStreetMap contributors (ODbL). Not verified by 66Partners.",
+  GENERATED:
+    "Route calculated by openrouteservice.org by HeiGIT, data © OpenStreetMap contributors (ODbL). Not waymarked, not verified on the ground.",
+  COMMUNITY: "Route shared by a 66Partners member, based on OpenStreetMap data (ODbL).",
+};
 
 export const RouteService = {
   async list(userId: string, query: RouteListQuery): Promise<RouteSummary[]> {
@@ -219,6 +241,99 @@ export const RouteService = {
     return result.rows.map((row) => toSummary(row, levels, null));
   },
 
+  /** Favoris du membre (encore visibles), du plus récent au plus ancien. */
+  async favorites(userId: string): Promise<RouteSummary[]> {
+    const result = await db.execute<SummaryRow & { preview: string }>(sql`
+      SELECT ${summaryColumns}
+      FROM route_favorites f
+      JOIN routes r ON r.id = f.route_id
+      WHERE f.user_id = ${userId} AND ${visibleTo(userId)}
+      ORDER BY f.created_at DESC
+      LIMIT 200
+    `);
+    const levels = await userLevels(userId);
+    return result.rows.map((row) => toSummary(row, levels, null));
+  },
+
+  async setFavorite(userId: string, routeId: string, favorite: boolean): Promise<void> {
+    if (favorite) {
+      const visible = await db.execute(sql`SELECT 1 FROM routes r WHERE r.id = ${routeId} AND ${visibleTo(userId)}`);
+      if (!visible.rowCount) throw new RouteError("Parcours introuvable", "PARCOURS_NOT_FOUND", 404);
+      await db.execute(sql`
+        INSERT INTO route_favorites (user_id, route_id) VALUES (${userId}, ${routeId})
+        ON CONFLICT DO NOTHING
+      `);
+    } else {
+      await db.execute(sql`DELETE FROM route_favorites WHERE user_id = ${userId} AND route_id = ${routeId}`);
+    }
+  },
+
+  /** Vérifie qu'un membre peut attacher ce parcours à une activité (il doit le voir). */
+  async assertVisible(userId: string, routeId: string): Promise<void> {
+    const visible = await db.execute(sql`SELECT 1 FROM routes r WHERE r.id = ${routeId} AND ${visibleTo(userId)}`);
+    if (!visible.rowCount) throw new RouteError("Parcours introuvable", "PARCOURS_NOT_FOUND", 404);
+  },
+
+  /**
+   * Proposer un de ses parcours générés aux autres membres : PRIVATE → PENDING,
+   * en attente de validation par un admin (publication, pas vérification).
+   */
+  async propose(userId: string, routeId: string): Promise<void> {
+    const result = await db.execute(sql`
+      UPDATE routes SET visibility = 'PENDING', updated_at = now()
+      WHERE id = ${routeId} AND creator_id = ${userId} AND visibility = 'PRIVATE' AND source = 'GENERATED'
+    `);
+    if (!result.rowCount) throw new RouteError("Ce parcours ne peut pas être proposé", "ROUTE_NOT_PROPOSABLE", 409);
+  },
+
+  /** Retirer sa proposition tant qu'elle n'est pas validée : PENDING → PRIVATE. */
+  async withdraw(userId: string, routeId: string): Promise<void> {
+    const result = await db.execute(sql`
+      UPDATE routes SET visibility = 'PRIVATE', updated_at = now()
+      WHERE id = ${routeId} AND creator_id = ${userId} AND visibility = 'PENDING'
+    `);
+    if (!result.rowCount) throw new RouteError("Aucune proposition en cours pour ce parcours", "ROUTE_NOT_PENDING", 409);
+  },
+
+  /** Admin : parcours proposés, du plus ancien au plus récent. */
+  async pendingForAdmin(): Promise<
+    (Omit<RouteSummary, "distanceFromSearchM" | "estimatedDurationMin"> & {
+      coordinates: LngLat[];
+      creator: { id: string; pseudo: string } | null;
+      proposedAt: string;
+    })[]
+  > {
+    const result = await db.execute<
+      SummaryRow & { preview: string; geojson: string; creator_id: string | null; pseudo: string | null; updated_at: Date }
+    >(sql`
+      SELECT ${summaryColumns}, ST_AsGeoJSON(r.geom, 6) AS geojson, r.creator_id, u.pseudo, r.updated_at
+      FROM routes r
+      LEFT JOIN users u ON u.id = r.creator_id
+      WHERE r.visibility = 'PENDING'
+      ORDER BY r.updated_at
+      LIMIT 100
+    `);
+    return result.rows.map((row) => {
+      const { distanceFromSearchM: _distance, estimatedDurationMin: _duration, ...summary } = toSummary(row, new Map(), null);
+      return {
+        ...summary,
+        coordinates: (JSON.parse(row.geojson) as { coordinates: LngLat[] }).coordinates,
+        creator: row.creator_id && row.pseudo ? { id: row.creator_id, pseudo: row.pseudo } : null,
+        proposedAt: new Date(row.updated_at).toISOString(),
+      };
+    });
+  },
+
+  /** Admin : publier (PUBLIC) ou refuser (retour en PRIVATE) une proposition. */
+  async decide(routeId: string, decision: "APPROVE" | "REJECT"): Promise<void> {
+    const visibility = decision === "APPROVE" ? "PUBLIC" : "PRIVATE";
+    const result = await db.execute(sql`
+      UPDATE routes SET visibility = ${visibility}::route_visibility, updated_at = now()
+      WHERE id = ${routeId} AND visibility = 'PENDING'
+    `);
+    if (!result.rowCount) throw new RouteError("Aucune proposition en cours pour ce parcours", "ROUTE_NOT_PENDING", 409);
+  },
+
   /**
    * Supprime un parcours du membre. Un parcours public (déjà partagé) ou
    * importé ne se supprime pas ici.
@@ -229,6 +344,22 @@ export const RouteService = {
       WHERE id = ${routeId} AND creator_id = ${userId} AND visibility <> 'PUBLIC' AND source <> 'OSM'
     `);
     if (!result.rowCount) throw new RouteError("Parcours introuvable", "PARCOURS_NOT_FOUND", 404);
+  },
+
+  /** Fichier GPX d'un parcours visible par le membre (mêmes règles que la fiche). */
+  async gpx(userId: string, routeId: string): Promise<{ fileName: string; content: string }> {
+    const route = await RouteService.getById(userId, routeId);
+    const frontend = process.env.FRONTEND_URL;
+    return {
+      fileName: gpxFileName(route.name),
+      content: buildGpx({
+        name: route.name,
+        description: route.description,
+        coordinates: route.coordinates,
+        attribution: GPX_ATTRIBUTION[route.source],
+        link: frontend ? `${frontend.replace(/\/$/, "")}/parcours/${route.id}` : null,
+      }),
+    };
   },
 
   async getById(userId: string, routeId: string): Promise<RouteDetail> {
@@ -249,6 +380,8 @@ export const RouteService = {
         created_at: Date;
         creator_id: string | null;
         instructions: RouteInstruction[] | null;
+        is_visible: boolean;
+        is_favorite: boolean;
       }
     >(sql`
       SELECT r.id, r.name, r.description, ${sportsJson} AS sports, r.start_city, r.start_longitude,
@@ -256,13 +389,15 @@ export const RouteService = {
              r.source, r.min_altitude_m, r.max_altitude_m, r.elevation_profile, r.elevation_source,
              r.department_code, r.source_ref, r.source_license, r.source_attribution, r.source_updated_at,
              r.verified_at, r.created_at, r.creator_id, r.visibility, r.instructions,
-             ST_AsGeoJSON(r.geom, 6) AS geojson
+             ST_AsGeoJSON(r.geom, 6) AS geojson,
+             ${visibleTo(userId)} AS is_visible,
+             EXISTS (SELECT 1 FROM route_favorites f WHERE f.route_id = r.id AND f.user_id = ${userId}) AS is_favorite
       FROM routes r
       WHERE r.id = ${routeId}
     `);
     const row = result.rows[0];
     const isOwner = !!row && row.creator_id === userId;
-    if (!row || (row.visibility !== "PUBLIC" && !isOwner)) {
+    if (!row || !row.is_visible) {
       throw new RouteError("Parcours introuvable", "PARCOURS_NOT_FOUND", 404);
     }
 
@@ -300,6 +435,7 @@ export const RouteService = {
       instructions: row.instructions,
       createdAt: toIso(row.created_at)!,
       isOwner,
+      isFavorite: row.is_favorite,
       estimatedDurationMin: minutes,
       durationLevel: level,
     };

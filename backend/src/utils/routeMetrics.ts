@@ -293,3 +293,39 @@ export function terrainPercentages(lengths: Record<TerrainCategory, number>): Ro
   const path = Math.round((lengths.path / total) * 100);
   return { paved, unpaved, path, unknown: Math.max(0, 100 - paved - unpaved - path) };
 }
+
+/*
+ * Sports DÉDUITS d'un itinéraire de randonnée (OSM n'étiquette presque jamais
+ * les parcours de course) : affichés comme une estimation, « convient aussi
+ * à… ». Règles validées le 2026-12-09.
+ * - Trail : itinéraire de randonnée de 3 à 50 km.
+ * - Running : 2 à 21 km, dénivelé connu ≤ 20 m par km, au plus 30 % de
+ *   sentier et terrain renseigné sur au moins la moitié de la distance.
+ */
+export const DERIVED_TRAIL_KM: [number, number] = [3, 50];
+export const DERIVED_RUNNING_KM: [number, number] = [2, 21];
+export const DERIVED_RUNNING_MAX_ASCENT_PER_KM = 20;
+export const DERIVED_RUNNING_MAX_PATH_PERCENT = 30;
+
+export function derivedSportNames(
+  sportNames: string[],
+  metrics: { distanceM: number; ascentM: number | null; terrain: RouteTerrain | null }
+): string[] {
+  if (!sportNames.includes("Randonnée")) return [];
+  const km = metrics.distanceM / 1000;
+  const derived: string[] = [];
+  if (km >= DERIVED_TRAIL_KM[0] && km <= DERIVED_TRAIL_KM[1]) derived.push("Trail");
+  const terrain = metrics.terrain;
+  if (
+    km >= DERIVED_RUNNING_KM[0] &&
+    km <= DERIVED_RUNNING_KM[1] &&
+    metrics.ascentM !== null &&
+    metrics.ascentM / km <= DERIVED_RUNNING_MAX_ASCENT_PER_KM &&
+    terrain !== null &&
+    terrain.unknown < 50 &&
+    terrain.path <= DERIVED_RUNNING_MAX_PATH_PERCENT
+  ) {
+    derived.push("Running");
+  }
+  return derived.filter((name) => !sportNames.includes(name));
+}

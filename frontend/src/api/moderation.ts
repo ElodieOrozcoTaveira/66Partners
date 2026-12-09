@@ -4,7 +4,7 @@ import i18n from "../i18n";
 
 import api from "../lib/axios";
 
-export type ReportContext = "PROFILE" | "MESSAGE" | "ACTIVITY" | "PHOTO";
+export type ReportContext = "PROFILE" | "MESSAGE" | "ACTIVITY" | "PHOTO" | "ROUTE";
 export type ReportReason = "HARASSMENT" | "INAPPROPRIATE" | "SPAM" | "DANGEROUS" | "OTHER";
 
 export interface ReportTarget {

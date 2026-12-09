@@ -1,0 +1,13 @@
+@use "../../styles/variables/variables.scss";
+
+.activity-route {
+  margin: 1.25rem 0;
+
+  h2 {
+    margin: 0 0 0.6rem;
+    font-family: "Manrope", sans-serif;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: variables.$encre;
+  }
+}

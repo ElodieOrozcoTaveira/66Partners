@@ -17,6 +17,7 @@ import "./CreerActivite.scss";
 import { useTranslation } from "react-i18next";
 import ModaleGenre from "../../components/ModaleGenre/ModaleGenre";
 import { AUDIENCE_LABELS, type ActivityAudience } from "../../lib/audience";
+import { fetchRoute, toRouteSummary, type RouteSummary } from "../../lib/routes";
 
 export interface Sport {
   id: string;
@@ -36,6 +37,8 @@ export interface CreerActiviteForm {
   maxParticipants: number;
   carpoolEnabled: boolean;
   audience: ActivityAudience;
+  /** Parcours prévu (facultatif). */
+  route: RouteSummary | null;
 }
 
 const INITIAL_FORM: CreerActiviteForm = {
@@ -51,6 +54,7 @@ const INITIAL_FORM: CreerActiviteForm = {
   maxParticipants: 8,
   carpoolEnabled: false,
   audience: "ALL",
+  route: null,
 };
 
 const STEP_META = [
@@ -71,6 +75,7 @@ export default function CreerActivite() {
   const [isSuccess, setIsSuccess] = useState(false);
   const [searchParams] = useSearchParams();
   const presetSportId = searchParams.get("sport");
+  const presetRouteId = searchParams.get("parcours");
   const [form, setForm] = useState<CreerActiviteForm>(INITIAL_FORM);
   const [sports, setSports] = useState<Sport[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -89,6 +94,33 @@ export default function CreerActivite() {
       })
       .catch(() => setSports([]));
   }, [presetSportId]);
+
+  // Depuis une fiche parcours : parcours, sport, ville et point de départ préremplis.
+  useEffect(() => {
+    if (!presetRouteId) return;
+    let cancelled = false;
+    fetchRoute(presetRouteId)
+      .then((detail) => {
+        if (cancelled) return;
+        const route = toRouteSummary(detail);
+        const [longitude, latitude] = route.start;
+        const sportId = route.sports.find((sport) => !sport.derived)?.id ?? route.sports[0]?.id ?? "";
+        setForm((prev) => ({
+          ...prev,
+          route,
+          sportId: prev.sportId || sportId,
+          city: prev.city || route.startCity || "",
+          latitude: prev.city ? prev.latitude : latitude,
+          longitude: prev.city ? prev.longitude : longitude,
+        }));
+      })
+      .catch(() => {
+        /* parcours introuvable ou privé : formulaire vierge */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [presetRouteId]);
 
   function updateForm(patch: Partial<CreerActiviteForm>) {
     setForm((prev) => ({ ...prev, ...patch }));
@@ -141,6 +173,7 @@ export default function CreerActivite() {
         maxParticipants: form.maxParticipants,
         carpoolEnabled: form.carpoolEnabled,
         audience: form.audience,
+        routeId: form.route?.id,
         // Absent si aucun territoire actif n'est encore chargé : le backend
         // retombe alors sur le territoire par défaut du créateur (comportement
         // 66 actuel inchangé). L'appartenance est de toute façon toujours

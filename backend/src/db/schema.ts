@@ -1,6 +1,6 @@
 import {
   pgTable, uuid, varchar, text, timestamp, integer, smallint, boolean, pgEnum, unique, primaryKey, doublePrecision, index, uniqueIndex, bigint, date,
-  customType, jsonb,
+  customType, jsonb, type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
@@ -208,10 +208,14 @@ export const activities = pgTable("activities", {
   // côté serveur à la création, à la modification et à chaque demande de
   // participation (cf. utils/audience.ts).
   audience: activityAudienceEnum("audience").notNull().default("ALL"),
+  // Parcours suivi pendant la sortie (facultatif). SET NULL : supprimer le
+  // parcours ne supprime jamais l'activité.
+  routeId: uuid("route_id").references((): AnyPgColumn => routes.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 }, (t) => ({
   territoryIdx: index("activities_territory_id_idx").on(t.territoryId),
+  routeIdx: index("activities_route_id_idx").on(t.routeId),
 }));
 
 export const participations = pgTable("participations", {
@@ -397,8 +401,8 @@ export const reportReasonEnum = pgEnum("report_reason", [
   "DANGEROUS",
   "OTHER",
 ]);
-// Ce qui est signalé : un profil, un message, une activité ou une photo.
-export const reportContextEnum = pgEnum("report_context", ["PROFILE", "MESSAGE", "ACTIVITY", "PHOTO"]);
+// Ce qui est signalé : un profil, un message, une activité, une photo ou un parcours.
+export const reportContextEnum = pgEnum("report_context", ["PROFILE", "MESSAGE", "ACTIVITY", "PHOTO", "ROUTE"]);
 export const reportStatusEnum = pgEnum("report_status", ["OPEN", "RESOLVED"]);
 
 export const userReports = pgTable("user_reports", {
@@ -587,9 +591,22 @@ export const routes = pgTable("routes", {
 export const routeSports = pgTable("route_sports", {
   routeId: uuid("route_id").notNull().references(() => routes.id, { onDelete: "cascade" }),
   sportId: uuid("sport_id").notNull().references(() => sports.id, { onDelete: "cascade" }),
+  // Sport déduit par nos règles (distance, dénivelé, terrain) et non indiqué
+  // par la source : affiché comme une estimation (« convient aussi à… »).
+  derived: boolean("derived").notNull().default(false),
 }, (t) => ({
   pk: primaryKey({ columns: [t.routeId, t.sportId] }),
   sportIdx: index("route_sports_sport_id_idx").on(t.sportId),
+}));
+
+// Parcours mis en favori par un membre (« Mes parcours » › Favoris).
+export const routeFavorites = pgTable("route_favorites", {
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  routeId: uuid("route_id").notNull().references(() => routes.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (t) => ({
+  pk: primaryKey({ columns: [t.userId, t.routeId] }),
+  routeIdx: index("route_favorites_route_id_idx").on(t.routeId),
 }));
 
 /** Tracé calculé par le générateur, avant qu'un membre l'enregistre. */

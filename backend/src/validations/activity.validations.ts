@@ -31,6 +31,8 @@ export const createActivitySchema = z.object({
   territoryId: z.uuid("Identifiant de territoire invalide").optional(),
   carpoolEnabled: z.boolean().optional(),
   audience: audienceSchema.optional(),
+  // Parcours de la sortie (facultatif) : le créateur doit pouvoir le voir.
+  routeId: z.uuid("Identifiant de parcours invalide").optional(),
 });
 
 export type CreateActivityInput = z.infer<typeof createActivitySchema>;
@@ -55,6 +57,7 @@ export const updateActivitySchema = z
     sportId: z.uuid("Identifiant de sport invalide"),
     carpoolEnabled: z.boolean(),
     audience: audienceSchema,
+    routeId: z.uuid("Identifiant de parcours invalide").nullable(),
   })
   .partial()
   .refine((data) => Object.keys(data).length > 0, {

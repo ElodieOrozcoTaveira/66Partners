@@ -86,7 +86,7 @@ describe("GET /api/routes", () => {
     expect(res.body.routes.map((route: { name: string }) => route.name)).toEqual(["Canet", "Prades"]);
 
     const [canet] = res.body.routes;
-    expect(canet.sports).toEqual([{ id: hiking, name: "Randonnée" }]);
+    expect(canet.sports).toEqual([{ id: hiking, name: "Randonnée", derived: false }]);
     expect(canet.distanceFromSearchM).toBeGreaterThan(9000);
     expect(canet.distanceFromSearchM).toBeLessThan(11000);
     expect(canet.start[0]).toBeCloseTo(CANET[0], 4);
@@ -174,7 +174,7 @@ describe("GET /api/routes/:id", () => {
       id,
       name: "Boucle",
       description: "Belle boucle",
-      sports: [{ id: hiking, name: "Randonnée" }],
+      sports: [{ id: hiking, name: "Randonnée", derived: false }],
       distanceM: 10_000,
       ascentM: 300,
       minAltitudeM: 5,
@@ -214,5 +214,31 @@ describe("GET /api/routes/:id", () => {
     expect(unknown.status).toBe(404);
     const invalid = await request(app).get("/api/routes/abc").set("Authorization", `Bearer ${token}`);
     expect(invalid.status).toBe(400);
+  });
+});
+
+describe("GET /api/routes/:id/gpx", () => {
+  it("renvoie un GPX téléchargeable du tracé, avec la mention de source", async () => {
+    const { token } = await createUser();
+    const id = await insertRoute({ name: "Boucle des Étangs & co", start: CANET, sportIds: [hiking] });
+    const res = await request(app).get(`/api/routes/${id}/gpx`).set("Authorization", `Bearer ${token}`);
+    expect(res.status).toBe(200);
+    expect(res.headers["content-type"]).toContain("application/gpx+xml");
+    expect(res.headers["content-disposition"]).toBe('attachment; filename="boucle-des-etangs-co.gpx"');
+    const gpx = res.text;
+    expect(gpx).toContain('<gpx version="1.1"');
+    expect(gpx).toContain("<name>Boucle des Étangs &amp; co</name>");
+    expect(gpx).toContain("© OpenStreetMap contributors (ODbL)");
+    expect(gpx.match(/<trkpt /g)).toHaveLength(3);
+    expect(gpx).toContain(`<trkpt lat="${CANET[1].toFixed(6)}" lon="${CANET[0].toFixed(6)}"/>`);
+  });
+
+  it("applique la même visibilité que la fiche", async () => {
+    const owner = await createUser();
+    const other = await createUser();
+    const id = await insertRoute({ start: CANET, sportIds: [hiking], visibility: "PRIVATE", creatorId: owner.userId });
+    expect((await request(app).get(`/api/routes/${id}/gpx`).set("Authorization", `Bearer ${other.token}`)).status).toBe(404);
+    expect((await request(app).get(`/api/routes/${id}/gpx`).set("Authorization", `Bearer ${owner.token}`)).status).toBe(200);
+    expect((await request(app).get(`/api/routes/${id}/gpx`)).status).toBe(401);
   });
 });

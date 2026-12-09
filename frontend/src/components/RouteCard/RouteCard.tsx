@@ -50,6 +50,8 @@ interface RouteCardProps {
 export default function RouteCard({ route, showDistanceFrom = true, compact = false }: RouteCardProps) {
   const { t } = useTranslation();
   const sport = route.sports[0];
+  const mainSports = route.sports.filter((item) => !item.derived);
+  const derivedSports = mainSports.length ? route.sports.filter((item) => item.derived) : [];
   const { icon: SportIcon, color } = getSportVisual(sport?.name ?? "");
 
   return (
@@ -60,7 +62,7 @@ export default function RouteCard({ route, showDistanceFrom = true, compact = fa
       <span className="route-card__body">
         <span className="route-card__sport" style={{ color }}>
           <SportIcon size={13} strokeWidth={2.6} />
-          {route.sports.map((item) => t(item.name)).join(" · ")}
+          {(mainSports.length ? mainSports : route.sports).map((item) => t(item.name)).join(" · ")}
         </span>
         <span className="route-card__title">{route.name}</span>
         <span className="route-card__place">
@@ -87,15 +89,21 @@ export default function RouteCard({ route, showDistanceFrom = true, compact = fa
             </span>
           )}
         </span>
-        {(route.difficulty || route.source === "GENERATED") && (
+        {(route.difficulty || route.source === "GENERATED" || route.visibility === "PENDING" || derivedSports.length > 0) && (
           <span className="route-card__tags">
             {route.difficulty && (
               <span className={`route-difficulty route-difficulty--${route.difficulty.toLowerCase()}`}>
                 {t(DIFFICULTY_LABELS[route.difficulty])}
               </span>
             )}
+            {derivedSports.length > 0 && (
+              <span className="route-card__tag" title={t("Estimation d'après la distance, le dénivelé et le terrain")}>
+                {t("convient aussi : {{sports}}", { sports: derivedSports.map((item) => t(item.name)).join(", ") })}
+              </span>
+            )}
             {route.source === "GENERATED" && <span className="route-card__tag">{t("Généré")}</span>}
             {route.visibility === "PRIVATE" && <span className="route-card__tag">{t("Privé")}</span>}
+            {route.visibility === "PENDING" && <span className="route-card__tag">{t("En attente de validation")}</span>}
           </span>
         )}
       </span>

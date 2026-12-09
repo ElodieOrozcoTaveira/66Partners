@@ -8,6 +8,7 @@ import {
 } from "../../../lib/villesInsee";
 import { useBranding } from "../../../contexts/TerritoryContext";
 import type { CreerActiviteForm } from "../CreerActivite";
+import RoutePicker from "../../../components/RoutePicker/RoutePicker";
 
 interface EtapeLieuDateProps {
   form: CreerActiviteForm;
@@ -23,6 +24,8 @@ export default function EtapeLieuDate({ form, onChange }: EtapeLieuDateProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [highlighted, setHighlighted] = useState(0);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  // Suggestions seulement après une saisie (pas pour une ville préremplie).
+  const hasTypedRef = useRef(false);
 
   useEffect(() => {
     // La liste des communes du département du territoire actif est chargée
@@ -44,7 +47,7 @@ export default function EtapeLieuDate({ form, onChange }: EtapeLieuDateProps) {
         .then((results) => {
           setSuggestions(results);
           setHighlighted(0);
-          setIsOpen(true);
+          setIsOpen(hasTypedRef.current);
         })
         .catch(() => {
           /* recherche annulée ou API indisponible : on garde la saisie libre */
@@ -109,7 +112,10 @@ export default function EtapeLieuDate({ form, onChange }: EtapeLieuDateProps) {
             role="combobox"
             aria-expanded={isOpen}
             aria-autocomplete="list"
-            onChange={(event) => onChange({ city: event.target.value, latitude: null, longitude: null })}
+            onChange={(event) => {
+              hasTypedRef.current = true;
+              onChange({ city: event.target.value, latitude: null, longitude: null });
+            }}
             onFocus={() => suggestions.length > 0 && setIsOpen(true)}
             onKeyDown={handleKeyDown}
           />
@@ -140,6 +146,23 @@ export default function EtapeLieuDate({ form, onChange }: EtapeLieuDateProps) {
           )}
         </div>
         <p className="etape-hint">{t("Recherche des communes du territoire via l'API officielle INSEE.")}</p>
+      </div>
+
+      <div className="etape-field">
+        <span className="etape-label">{t("Parcours (facultatif)")}</span>
+        <RoutePicker
+          value={form.route}
+          onChange={(route) => {
+            if (!route) return onChange({ route: null });
+            // Ville et point de départ suivent le parcours, sauf ville déjà choisie.
+            const [longitude, latitude] = route.start;
+            onChange(
+              form.city.trim()
+                ? { route }
+                : { route, city: route.startCity ?? "", latitude, longitude }
+            );
+          }}
+        />
       </div>
 
       <div className="etape-field">

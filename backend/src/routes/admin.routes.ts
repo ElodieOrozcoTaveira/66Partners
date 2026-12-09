@@ -3,6 +3,8 @@ import { AdminController } from "../controllers/admin.controller.js";
 import { PushController } from "../controllers/push.controller.js";
 import { pushSubscribeSchema, pushUnsubscribeSchema } from "../validations/push.validations.js";
 import { requireAdminAuth } from "../middlewares/adminAuth.middleware.js";
+import { RouteController } from "../controllers/route.controller.js";
+import { adminRouteDecisionSchema, adminRouteIdParamSchema } from "../validations/route.validations.js";
 import { validateBody, validateParams, validateQuery } from "../middlewares/validation.middleware.js";
 import {
   adminForgotPasswordLimiter,
@@ -124,6 +126,16 @@ router.patch(
   validateParams(adminReportIdParamSchema),
   validateBody(adminReportStatusSchema),
   AdminController.updateReport
+);
+
+// Parcours proposés par les membres (validation avant publication).
+router.get("/routes/pending", requireAdminAuth, RouteController.adminPending);
+router.patch(
+  "/routes/:routeId",
+  requireAdminAuth,
+  validateParams(adminRouteIdParamSchema),
+  validateBody(adminRouteDecisionSchema),
+  RouteController.adminDecide
 );
 
 // Alertes push admin (nouvelle inscription) sur l'appareil de l'admin.

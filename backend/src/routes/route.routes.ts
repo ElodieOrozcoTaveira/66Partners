@@ -14,9 +14,14 @@ import {
 /*
 GET /routes — parcours publics autour d'un point (rayon, filtres)
 GET /routes/mine — parcours créés par le membre
+GET /routes/favorites — parcours mis en favori
+PUT|DELETE /routes/:id/favorite — ajouter / retirer un favori
+POST /routes/:id/propose | /withdraw — proposer un parcours généré aux membres / retirer la proposition
 GET /routes/generations/quota — générations restantes aujourd'hui
 POST /routes/generate — calculer un parcours (openrouteservice)
 POST /routes/generations/:id/save — enregistrer un parcours généré (privé)
+GET /routes/generations/:id/gpx — GPX d'un parcours généré (avant enregistrement)
+GET /routes/:id/gpx — GPX d'un parcours (Strava, montres…)
 GET /routes/:id — fiche d'un parcours
 DELETE /routes/:id — supprimer un de ses parcours (non public)
 */
@@ -51,6 +56,9 @@ const router = Router();
 
 router.get("/", requireAuth, readLimiter, validate({ query: routeListQuerySchema }), RouteController.list);
 router.get("/mine", requireAuth, readLimiter, RouteController.mine);
+router.get("/favorites", requireAuth, readLimiter, RouteController.favorites);
+router.put("/:id/favorite", requireAuth, writeLimiter, validate({ params: routeIdParamSchema }), RouteController.setFavorite);
+router.delete("/:id/favorite", requireAuth, writeLimiter, validate({ params: routeIdParamSchema }), RouteController.setFavorite);
 router.get("/generations/quota", requireAuth, readLimiter, RouteController.quota);
 router.post(
   "/generate",
@@ -66,6 +74,16 @@ router.post(
   validate({ params: generationIdParamSchema, body: routeSaveSchema }),
   RouteController.saveGeneration
 );
+router.get(
+  "/generations/:id/gpx",
+  requireAuth,
+  readLimiter,
+  validate({ params: generationIdParamSchema }),
+  RouteController.generationGpx
+);
+router.get("/:id/gpx", requireAuth, readLimiter, validate({ params: routeIdParamSchema }), RouteController.gpx);
+router.post("/:id/propose", requireAuth, writeLimiter, validate({ params: routeIdParamSchema }), RouteController.propose);
+router.post("/:id/withdraw", requireAuth, writeLimiter, validate({ params: routeIdParamSchema }), RouteController.propose);
 router.delete(
   "/:id",
   requireAuth,

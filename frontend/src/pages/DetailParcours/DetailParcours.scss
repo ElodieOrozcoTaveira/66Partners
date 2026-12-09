@@ -238,3 +238,67 @@
     background: #fde2e2;
   }
 }
+
+.detailparcours-page__tag--pending {
+  background: #fff4d6;
+  color: #7a5200;
+}
+
+.detailparcours-page__also {
+  margin: -0.25rem 0 0;
+  font-size: 0.88rem;
+  color: rgba(31, 41, 55, 0.7);
+}
+
+.detailparcours-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.detailparcours-page__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0 1.05rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(31, 41, 55, 0.18);
+  background: #ffffff;
+  font-family: "Inter", sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #1f2937;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    border-color: #1f2937;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  &--on {
+    color: #c0263f;
+    border-color: rgba(192, 38, 63, 0.4);
+  }
+
+  &--primary {
+    background: #1f2937;
+    border-color: #1f2937;
+    color: #ffffff;
+
+    &:hover {
+      background: #111827;
+    }
+  }
+
+  &--quiet {
+    border-color: transparent;
+    color: rgba(31, 41, 55, 0.65);
+    font-weight: 600;
+  }
+}
