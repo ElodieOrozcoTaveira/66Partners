@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { NavLink, useSearchParams } from "react-router-dom";
-import { CalendarPlus, LayoutGrid, Map as MapIcon, Navigation, UserRound, Users } from "lucide-react";
+import { Bookmark, CalendarDays, CalendarPlus, Compass, LayoutGrid, Map as MapIcon, Navigation, Route as RouteIcon, Sparkles, UserRound, Users } from "lucide-react";
 import api from "../../lib/axios";
 import { useTerritory } from "../../contexts/TerritoryContext";
 import Recherche from "../../components/SportsComponents/Recherche/Recheche";
@@ -21,6 +21,17 @@ import DiscoveryInvite from "../../components/DiscoveryInvite/DiscoveryInvite";
 // Leaflet n'est chargé qu'à l'ouverture de la carte.
 const ActivitiesMap = lazy(() => import("../../components/ActivitiesMap/ActivitiesMap"));
 const MembersAround = lazy(() => import("../../components/MembersAround/MembersAround"));
+const RoutesExplorer = lazy(() => import("../../components/RoutesExplorer/RoutesExplorer"));
+const RouteGenerator = lazy(() => import("../../components/RouteGenerator/RouteGenerator"));
+const MyRoutes = lazy(() => import("../../components/MyRoutes/MyRoutes"));
+
+// Sections de l'onglet Parcours (?section=…) ; « Découvrir » par défaut.
+const ROUTE_SECTIONS = [
+  { key: "decouvrir", label: "Découvrir", icon: Compass },
+  { key: "generer", label: "Générer", icon: Sparkles },
+  { key: "mes-parcours", label: "Mes parcours", icon: Bookmark },
+] as const;
+type RouteSection = (typeof ROUTE_SECTIONS)[number]["key"];
 
 const DATE_PRESETS: DatePreset[] = ["all", "today", "tomorrow", "week", "weekend", "month"];
 
@@ -164,6 +175,72 @@ export default function Explorer() {
   // proposée qu'une fois par arrivée sur l'Explorer.
   const invite = user ? <DiscoveryInvite hidden={view === "members"} onAccept={openMembersView} /> : null;
 
+  // Onglets Activités | Parcours (?onglet=parcours).
+  const tab: "activities" | "routes" = searchParams.get("onglet") === "parcours" ? "routes" : "activities";
+  const tabs = (
+    <div className="explorer-tabs" role="tablist" aria-label={t("Que cherches-tu ?")}>
+      {(["activities", "routes"] as const).map((key) => (
+        <button
+          key={key}
+          type="button"
+          role="tab"
+          aria-selected={tab === key}
+          className={`explorer-tabs__tab${tab === key ? " explorer-tabs__tab--active" : ""}`}
+          onClick={() =>
+            // Chaque onglet a ses propres filtres et sa propre vue.
+            setSearchParams(key === "routes" ? { onglet: "parcours" } : {}, { replace: true })
+          }
+        >
+          {key === "activities" ? <CalendarDays size={17} /> : <RouteIcon size={17} />}
+          {key === "activities" ? t("Activités") : t("Parcours")}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (tab === "routes") {
+    const requested = searchParams.get("section");
+    const section: RouteSection = ROUTE_SECTIONS.some((item) => item.key === requested)
+      ? (requested as RouteSection)
+      : "decouvrir";
+    const subtitles: Record<RouteSection, string> = {
+      decouvrir: t("Des itinéraires balisés pour courir, marcher et rouler, avec leur distance et leur dénivelé."),
+      generer: t("Une boucle ou un aller simple calculé pour toi, à la distance de ton choix."),
+      "mes-parcours": t("Les parcours que tu as générés et enregistrés."),
+    };
+    return (
+      <div className="container-explorer">
+        <span className="eyebrow">{brandName}</span>
+        <h1 className="container-explorer__titre">{t("Les parcours autour de toi")}</h1>
+        <p className="container-explorer__soustitre">{subtitles[section]}</p>
+        {tabs}
+        <div className="routes-sections" role="tablist" aria-label={t("Parcours")}>
+          {ROUTE_SECTIONS.map(({ key, label, icon: Icon }) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={section === key}
+              className={`routes-sections__item${section === key ? " routes-sections__item--active" : ""}`}
+              onClick={() =>
+                setSearchParams(
+                  key === "decouvrir" ? { onglet: "parcours" } : { onglet: "parcours", section: key },
+                  { replace: true },
+                )
+              }
+            >
+              <Icon size={15} strokeWidth={2.4} />
+              {t(label)}
+            </button>
+          ))}
+        </div>
+        <Suspense fallback={<p className="explorer-state">{t("Chargement...")}</p>}>
+          {section === "generer" ? <RouteGenerator /> : section === "mes-parcours" ? <MyRoutes /> : <RoutesExplorer />}
+        </Suspense>
+      </div>
+    );
+  }
+
   if (isLoading)
     return <>{invite}<p className="explorer-state">{t("Chargement des activités...")}</p></>;
   if (error) return <>{invite}<p className="explorer-state">{error}</p></>;
@@ -179,6 +256,7 @@ export default function Explorer() {
       <p className="container-explorer__soustitre">
         {t("Découvre les sorties sportives proposées par la communauté près de chez toi.")}
       </p>
+      {tabs}
 
       {/* Filtres d'activités : sans objet dans l'onglet Sportifs. */}
       {view !== "members" && (

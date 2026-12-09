@@ -1,0 +1,71 @@
+@use "../../styles/variables/variables.scss";
+
+.city-search {
+  position: relative;
+  max-width: 560px;
+  margin-bottom: 1.25rem;
+
+  input {
+    width: 100%;
+    min-height: 46px;
+    padding: 0 1rem 0 2.6rem;
+    border-radius: 999px;
+    border: 1.5px solid rgba(variables.$nuit, 0.12);
+    background: #ffffff;
+    font-family: "Inter", sans-serif;
+    font-size: 0.95rem;
+    color: variables.$encre;
+    box-sizing: border-box;
+
+    &:focus {
+      outline: none;
+      border-color: variables.alpha(variables.$rouge, 60%);
+    }
+  }
+
+  &__icon {
+    position: absolute;
+    left: 0.95rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: variables.$texte3;
+  }
+
+  &__results {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding: 0.35rem;
+    list-style: none;
+    border-radius: variables.$radius-sm;
+    background: #ffffff;
+    box-shadow: variables.$ombre-flottante;
+
+    button {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border: none;
+      border-radius: 10px;
+      background: none;
+      text-align: left;
+      font-family: "Inter", sans-serif;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: variables.$encre;
+      cursor: pointer;
+
+      span {
+        color: variables.$texte3;
+        font-weight: 500;
+      }
+
+      &:hover,
+      &:focus-visible {
+        background: variables.$fond2;
+      }
+    }
+  }
+}

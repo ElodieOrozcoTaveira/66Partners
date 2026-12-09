@@ -2,13 +2,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import type { GeoJSONSource, LngLatBoundsLike } from "maplibre-gl";
+import type { GeoJSONSource } from "maplibre-gl";
 import { CalendarDays, ChevronRight, LocateFixed, MapPin, Users, X } from "lucide-react";
 import { useBranding } from "../../contexts/TerritoryContext";
 import { formatWhen } from "../../lib/dateFormat";
 import { DEFAULT_SEARCH_RADIUS_KM, distanceKm, formatDistance, type Coordinates } from "../../lib/geo";
 import { MAP_STYLE, maplibregl } from "../../lib/mapLibre";
-import { isInRegion, territoryRegion, toMapPoints, type MapRegion } from "../../lib/mapPoints";
+import { brandColor, radiusBounds, radiusPolygon, regionBounds } from "../../lib/mapGeometry";
+import { isInRegion, territoryRegion, toMapPoints } from "../../lib/mapPoints";
 import { getSportPhoto } from "../../lib/sportPhotos";
 import { getIconColor, getSportVisual } from "../../lib/sportVisuals";
 import "./ActivitiesMap.scss";
@@ -35,36 +36,6 @@ interface ActivitiesMapProps {
 }
 
 const USER_SOURCE = "user-radius";
-
-function regionBounds(region: MapRegion): LngLatBoundsLike {
-  return [
-    [region.longitude - region.longitudeDelta / 2, region.latitude - region.latitudeDelta / 2],
-    [region.longitude + region.longitudeDelta / 2, region.latitude + region.latitudeDelta / 2],
-  ];
-}
-
-/** Carré englobant un cercle de `radiusKm` autour d'un point. */
-function radiusBounds(center: Coordinates, radiusKm: number): LngLatBoundsLike {
-  const dLat = radiusKm / 111;
-  const dLng = radiusKm / (111 * Math.cos((center.latitude * Math.PI) / 180));
-  return [
-    [center.longitude - dLng, center.latitude - dLat],
-    [center.longitude + dLng, center.latitude + dLat],
-  ];
-}
-
-/** Cercle (polygone GeoJSON) du rayon de recherche. */
-function radiusPolygon(center: Coordinates, radiusKm: number): GeoJSON.Feature<GeoJSON.Polygon> {
-  const steps = 64;
-  const coordinates: [number, number][] = [];
-  for (let i = 0; i <= steps; i++) {
-    const angle = (2 * Math.PI * i) / steps;
-    const dLat = (radiusKm / 111) * Math.sin(angle);
-    const dLng = (radiusKm / (111 * Math.cos((center.latitude * Math.PI) / 180))) * Math.cos(angle);
-    coordinates.push([center.longitude + dLng, center.latitude + dLat]);
-  }
-  return { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [coordinates] } };
-}
 
 const iconMarkup = new Map<string, string>();
 
@@ -187,22 +158,21 @@ export default function ActivitiesMap({
       source.setData(data);
       return;
     }
-    const brandColor =
-      getComputedStyle(document.documentElement).getPropertyValue("--brand-primary").trim() || "#C4121A";
+    const color = brandColor();
     map.addSource(USER_SOURCE, { type: "geojson", data });
     map.addLayer({
       id: "user-radius-fill",
       type: "fill",
       source: USER_SOURCE,
       filter: ["==", ["geometry-type"], "Polygon"],
-      paint: { "fill-color": brandColor, "fill-opacity": 0.06 },
+      paint: { "fill-color": color, "fill-opacity": 0.06 },
     });
     map.addLayer({
       id: "user-radius-line",
       type: "line",
       source: USER_SOURCE,
       filter: ["==", ["geometry-type"], "Polygon"],
-      paint: { "line-color": brandColor, "line-width": 1.5, "line-opacity": 0.7 },
+      paint: { "line-color": color, "line-width": 1.5, "line-opacity": 0.7 },
     });
     map.addLayer({
       id: "user-position",

@@ -268,3 +268,73 @@
     }
   }
 }
+
+// Onglets Activités | Parcours, au-dessus des filtres.
+.explorer-tabs {
+  display: flex;
+  gap: 0.35rem;
+  align-self: stretch;
+  max-width: 420px;
+  margin: 0 0 1.5rem;
+  padding: 5px;
+  border-radius: 999px;
+  background: variables.$fond2;
+  border: 1px solid variables.$bordure;
+
+  &__tab {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    border: none;
+    border-radius: 999px;
+    background: none;
+    font-family: "Manrope", sans-serif;
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: variables.$texte2;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    &--active {
+      color: #ffffff;
+      @include mixins.gradient;
+    }
+  }
+}
+
+// Sections de l'onglet Parcours : Découvrir | Générer | Mes parcours.
+.routes-sections {
+  display: flex;
+  gap: 0.4rem;
+  margin: -0.5rem 0 1.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &__item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    flex: 1 0 auto;
+    min-height: 40px;
+    padding: 0 0.75rem;
+    white-space: nowrap;
+    border-radius: 999px;
+    border: 1.5px solid rgba(variables.$nuit, 0.12);
+    background: #ffffff;
+    font-family: "Inter", sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: variables.$texte2;
+    cursor: pointer;
+
+    &--active {
+      border-color: variables.$encre;
+      background: variables.$encre;
+      color: #ffffff;
+    }
+  }
+}

@@ -1,0 +1,155 @@
+# Parcours — documentation technique
+
+Module « parcours » : découvrir des itinéraires autour de soi, en générer, les
+enregistrer et en faire des activités. Branche `parcours`. Réservé aux membres
+connectés.
+
+## Sources de données
+
+| Besoin | Service | Conditions | Clé |
+|---|---|---|---|
+| Itinéraires balisés | Extraits OpenStreetMap Geofabrik (`languedoc-roussillon`, `midi-pyrenees`) | Licence ODbL : « © contributeurs OpenStreetMap » affiché sur la carte, la fiche et dans les GPX. Jamais les serveurs Overpass publics. | Non |
+| Altitude, dénivelés, profil | IGN Géoplateforme, `elevationLine` (RGE ALTI®) | 5 000 points par requête, 5 requêtes/s par IP (au-delà : 429 et blocage 5 s). Licence Etalab 2.0. | Non |
+| Commune de départ | geo.api.gouv.fr (Découpage administratif) | 50 requêtes/s par IP, latence parfois de plusieurs secondes. | Non |
+| Génération d'itinéraires | OpenRouteService, `https://api.heigit.org/openrouteservice` | Offre gratuite ≈ 2 000 itinéraires/jour, 40/min ; boucles limitées à 100 km ; attribution « © openrouteservice.org by HeiGIT ». | `ORS_API_KEY`, serveur uniquement |
+
+Les dénivelés des itinéraires balisés viennent toujours de l'IGN. Sans réponse
+de l'IGN (hors de France, service indisponible), dénivelés, profil et
+difficulté restent vides : rien n'est estimé à la place. Pour un parcours
+**généré**, si l'IGN ne répond pas, on garde les altitudes SRTM renvoyées par
+openrouteservice, avec la source affichée « SRTM (openrouteservice) ».
+
+## Base de données
+
+Migration `backend/drizzle/*_add_routes` (ne fait qu'ajouter ; PostGIS 3.5 est
+déjà actif en prod).
+
+- `routes` : tracé `geometry(LineString,4326)`, point de départ
+  `geography(Point)` **calculé par Postgres** (colonne générée, index GiST,
+  recherches `ST_DWithin`), latitude/longitude de départ (générées), commune et
+  département de départ, territoire, distance, D+/D−, altitudes min/max, profil
+  (200 points `[distance m, altitude m]`), boucle, difficulté estimée, terrain
+  (% revêtu / non revêtu / sentier / inconnu), source (`OSM`, `GENERATED`,
+  `COMMUNITY`), référence et licence de la source, date de la source,
+  visibilité (`PRIVATE`, `PENDING`, `PUBLIC`), créateur, date de vérification.
+- `route_sports` : sports pour lesquels un parcours convient.
+
+Migration `backend/drizzle/*_route_generations` (ne fait qu'ajouter) :
+
+- `routes.instructions` (jsonb, null par défaut) : étapes de guidage des
+  parcours générés, **sans texte** (`type` openrouteservice, nom de voie,
+  distance, indice du point) ; le site rédige la phrase dans la langue du membre.
+- `route_generations` : une ligne par demande de génération (membre, sport,
+  paramètres et leur empreinte SHA-256, nombre d'appels ORS faits, résultat ou
+  code d'erreur, parcours enregistré). Sert de cache (7 jours), de quota par
+  membre et de budget global quotidien.
+
+Le tracé n'est jamais relu tel quel par Drizzle (le pilote renvoie du binaire) :
+les requêtes le lisent avec `ST_AsGeoJSON`.
+
+## Calculs (`backend/src/utils/routeMetrics.ts`)
+
+Tous présentés comme des **estimations**.
+
+- **Dénivelés** : points IGN tous les ~25 m, cumul avec un seuil de 3 m pour
+  ignorer le bruit du modèle de terrain.
+- **Difficulté** : kilomètres-effort (distance + D+/100 à pied, D+/40 en VTT,
+  D+/50 à vélo de route), comparés à des seuils par famille de sport.
+- **Durée indicative** : randonnée selon DIN 33466 (4 km/h, 300 m/h en montée,
+  500 m/h en descente) ; course : km-effort × allure du niveau ; vélo :
+  distance / vitesse à plat + D+ / vitesse ascensionnelle du niveau.
+- **Terrain** : surface OSM déclarée, à défaut type de voie (route → revêtu,
+  `track` → non revêtu, `path` → sentier).
+
+## Import OpenStreetMap
+
+Relations `route=hiking|foot|running|mtb|bicycle` gardées si :
+- `type=route` (pas les regroupements `superroute`), nommées (à défaut, leur
+  référence balisée `ref`, ex. « PR12 »), pas `state=proposed` ;
+- toutes leurs voies sont dans l'extrait ;
+- le tracé principal (rôles vides, `main`, `forward`), parcouru dans l'ordre
+  des membres de la relation, forme une ligne continue : chaque voie est
+  retournée si besoin, un écart de 25 m au plus est comblé en ligne droite ;
+- longueur admise : randonnée et pédestre 1–40 km, course 1–50 km, VTT 3–100 km,
+  vélo 5–200 km (écarte les GR de plusieurs centaines de km) ;
+- départ dans un des départements demandés (Occitanie par défaut).
+
+Sports : `hiking`/`foot` → Randonnée, `running` → Running, `mtb` → VTT,
+`bicycle` → Cyclisme. Les tags `distance`/`ascent` saisis à la main sont
+ignorés : tout est recalculé.
+
+### Lancer un import
+
+```bash
+# 1. Extrait (télécharge ~640 Mo, osmium dans un conteneur Debian jetable)
+backend/scripts/osm-routes-extract.sh /chemin/travail
+
+# 2. Import (dev)
+cd backend && npm run routes:import -- /chemin/travail/routes.opl
+#    un seul département :  ... routes.opl --departments=66
+#    prod (image api)    :  node dist/src/db/import-osm-routes.js /data/routes.opl --prune
+```
+
+Premier import complet (9 décembre 2026, données Geofabrik du jour) :
+4 197 relations lues, **1 336 parcours** retenus (1 066 randonnée, 135 VTT,
+96 vélo, 39 course ; 780 boucles), de 13 (82) à 182 (12) par département ;
+8 minutes. Principaux rejets : sans nom ni référence (1 351), tracé non
+continu (828), incomplet dans l'extrait (222), longueur (236). Une dizaine de
+parcours peuvent rester sans dénivelé si l'IGN ne répond pas à temps : ils
+sont recalculés à l'import suivant.
+
+Les relations sont traitées 4 par 4 ; les appels à l'IGN sont espacés de
+250 ms (≤ 4/s, sous la limite de 5/s).
+
+À relancer chaque mois. Une relation dont la date OSM n'a pas changé n'est pas
+recalculée (aucun appel IGN). `--prune` supprime les parcours OSM des
+départements traités qui ont disparu d'OSM ; il est annulé si plus de la
+moitié des parcours disparaîtraient (extrait incomplet).
+
+## Variables d'environnement
+
+| Variable | Rôle | Défaut |
+|---|---|---|
+| `ORS_API_KEY` | Clé OpenRouteService (serveur uniquement) ; sans elle, le générateur est indisponible | — |
+| `ORS_API_URL` | Service openrouteservice | `https://api.heigit.org/openrouteservice` |
+| `ROUTE_GENERATIONS_PER_USER_DAY` | Générations par membre et par jour (hors cache, échecs compris) | `20` |
+| `ROUTE_GENERATIONS_GLOBAL_DAY` | Appels ORS par jour, tous membres confondus | `1500` |
+| `IGN_ELEVATION_URL` | Service altimétrique IGN | `https://data.geopf.fr/altimetrie/1.0/calcul/alti/rest/elevationLine.json` |
+| `GEO_API_URL` | API Découpage administratif | `https://geo.api.gouv.fr` |
+
+## Génération (`backend/src/services/routeGeneration.services.ts`)
+
+- Sport → profil ORS : Randonnée et Trail `foot-hiking`, Marche et Running
+  `foot-walking`, Cyclisme `cycling-road`, Gravel `cycling-regular`, VTT
+  `cycling-mountain`. Évités : bacs et gués (plus les escaliers à vélo).
+- Boucle : `round_trip` (3 points, graine = variante). Aller simple sans
+  arrivée : point visé à distance / 1,3 dans une direction qui change à chaque
+  variante (angle d'or), second essai à 90° si aucun chemin n'y mène.
+- À vélo, le niveau règle `steepness_difficulty` (0 débutant … 3 expert).
+- Altitudes IGN, commune de départ, terrain (surface et type de voie ORS),
+  difficulté et durée comme pour les itinéraires balisés.
+- Un parcours généré n'est jamais présenté comme vérifié : mention « Non
+  vérifié » et avertissement (ni balisé ni vérifié sur le terrain).
+- Enregistrement : en `PRIVATE`, à partir de la génération stockée côté
+  serveur (le site n'envoie jamais de géométrie).
+
+## API
+
+Toutes les routes exigent d'être connecté (`requireAuth`). Un parcours
+`PRIVATE` ou `PENDING` n'est visible que de son créateur.
+
+| Méthode | Route | Rôle |
+|---|---|---|
+| GET | `/api/routes?lat&lng&radiusKm&sportId&minKm&maxKm&maxAscent&difficulty&loop&terrain&limit` | Parcours publics dont le départ est dans le rayon (5 à 100 km, 50 par défaut), triés par distance au départ. Résumé sans tracé complet, plus un tracé simplifié pour la carte. |
+| GET | `/api/routes/:id` | Fiche : tracé complet (GeoJSON), profil, métriques, terrain, source et attribution, durée indicative selon le niveau du membre dans ce sport. |
+
+| GET | `/api/routes/mine` | Mes parcours (générés et enregistrés). |
+| DELETE | `/api/routes/:id` | Supprimer un de ses parcours non public. |
+| GET | `/api/routes/generations/quota` | Générations restantes aujourd'hui. |
+| POST | `/api/routes/generate` | Calculer un parcours (boucle ou aller simple), sans l'enregistrer. |
+| POST | `/api/routes/generations/:id/save` | L'enregistrer dans « Mes parcours » (privé). |
+
+Détail des paramètres et erreurs : `backend/docs/api-routes.md`.
+
+Phases suivantes : favoris, export GPX, partage, signalement, lien parcours ↔
+activité, guidage « Suivre ce parcours ».

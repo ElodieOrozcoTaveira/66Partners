@@ -495,6 +495,84 @@ Annule une demande de participation — **réservé à l'auteur de la demande**.
 
 ---
 
+## Parcours — `/api/routes`
+
+Itinéraires sportifs (cf. `docs/parcours.md`). Réservés aux membres connectés.
+Un parcours `PRIVATE` ou `PENDING` n'est visible que de son créateur.
+Limite : 600 requêtes par heure et par compte.
+
+### GET /api/routes
+
+Parcours publics dont le **point de départ** est dans le rayon, du plus proche au plus loin.
+
+- **Authentification** : requise
+- **Query** :
+  - `lat`, `lng` (obligatoires) : point de recherche
+  - `radiusKm` : 5 à 100, défaut 50
+  - `sportId` (uuid), `minKm`, `maxKm`, `maxAscent` (m ; exclut les parcours sans dénivelé connu)
+  - `difficulty` : `EASY` | `MODERATE` | `HARD` | `VERY_HARD`
+  - `loop` : `true` | `false`
+  - `terrain` : `paved` | `unpaved` | `path` (terrain d'au moins 50 % de la distance)
+  - `limit` : 1 à 100, défaut 50
+
+**Réponse 200** : `{ success: true, radiusKm, routes: [{ id, name, sports: [{ id, name }], startCity, start: [lng, lat], distanceM, ascentM, descentM, isLoop, difficulty, terrain, source, visibility, distanceFromSearchM, estimatedDurationMin, preview: [[lng, lat], …] }] }`
+
+`estimatedDurationMin` tient compte du niveau du membre dans le sport (profil), intermédiaire à défaut. `preview` est un tracé simplifié (~50 m).
+
+**Erreurs** : `400` (paramètres invalides), `401`, `429 TOO_MANY_REQUESTS`
+
+### GET /api/routes/:id
+
+Fiche complète : tracé (`coordinates`), départ et arrivée, D+/D−, altitudes min/max, profil (`elevationProfile` : `[[distance m, altitude m], …]`), terrain, description, source (`source`, `sourceLicense`, `sourceAttribution`, `sourceUrl`, `sourceUpdatedAt`), `verifiedAt`, `visibility`, `isOwner`, `instructions` (parcours générés : `[{ type, name, distanceM, at, exit? }]`, codes openrouteservice, sans texte), durée indicative et niveau utilisé (`durationLevel`).
+
+- **Authentification** : requise
+
+**Erreurs** : `400` (identifiant invalide), `401`, `404 PARCOURS_NOT_FOUND` (inconnu, ou privé et pas au membre)
+
+### DELETE /api/routes/:id
+
+Supprime un parcours **du membre** qui n'est pas public (ni importé). Limite : 60 requêtes par heure.
+
+**Erreurs** : `400`, `401`, `404 PARCOURS_NOT_FOUND`
+
+### GET /api/routes/mine
+
+« Mes parcours » : parcours créés par le membre (tous statuts), du plus récent au plus ancien, même format que `GET /api/routes` (`distanceFromSearchM` à `null`).
+
+### GET /api/routes/generations/quota
+
+**Réponse 200** : `{ success: true, quota: { used, limit, available } }` — générations faites aujourd'hui (hors cache), limite quotidienne du membre, `available` faux si la clé ORS manque ou si le budget global du jour est épuisé.
+
+### POST /api/routes/generate
+
+Calcule un parcours avec openrouteservice, **sans l'enregistrer**. Mêmes paramètres (départ arrondi à ~10 m) dans les 7 derniers jours → résultat du cache, sans appel ni quota consommé.
+
+- **Limites** : 6 requêtes par minute ; quota quotidien par membre (`ROUTE_GENERATIONS_PER_USER_DAY`, 20) ; budget global d'appels ORS (`ROUTE_GENERATIONS_GLOBAL_DAY`, 1 500)
+- **Body** :
+  - `sportId` (uuid) : Randonnée, Marche, Running, Trail, Cyclisme, Gravel ou VTT
+  - `type` : `LOOP` | `ONE_WAY`
+  - `start` : `{ lat, lng }`
+  - `end` : `{ lat, lng }` (aller simple seulement, facultatif : sinon arrivée placée automatiquement)
+  - `distanceKm` : obligatoire sans `end` ; bornes par sport (marche/rando 1–40, course 1–50, VTT 3–80, vélo 5–100)
+  - `level` : `BEGINNER` … `EXPERT` (défaut : niveau du profil) ; à vélo, règle aussi la préférence de pente
+  - `variant` : 0–999, défaut 0 (« Générer un autre » : variante suivante)
+
+**Réponse 200** : `{ success: true, generation: { id, sport, type, requestedDistanceM, variant, coordinates, distanceM, ascentM, descentM, minAltitudeM, maxAltitudeM, elevationProfile, elevationSource, terrain, instructions, isLoop, startCity, startInseeCode, departmentCode, difficulty, estimatedDurationMin, durationLevel, sourceAttribution, savedRouteId, quota } }`
+
+**Erreurs** : `400` (paramètres invalides, `GENERATION_SPORT_UNSUPPORTED`), `401`, `422 GENERATION_DISTANCE_RANGE` / `GENERATION_TOO_LONG` / `GENERATION_NO_ROUTE`, `429 GENERATION_QUOTA_REACHED` (ou limite par minute), `503 GENERATION_BUDGET_REACHED` / `GENERATION_BUSY` / `GENERATION_UNAVAILABLE`
+
+### POST /api/routes/generations/:id/save
+
+Enregistre une génération **du membre** dans « Mes parcours » (`PRIVATE`, source `GENERATED`). Une génération n'est enregistrée qu'une fois (un second appel renvoie le même parcours). Le tracé vient toujours du serveur, jamais du client.
+
+- **Body** : `name` (3 à 200 caractères), `description` (facultative, ≤ 2 000)
+
+**Réponse 201** : `{ success: true, route: { id } }`
+
+**Erreurs** : `400`, `401`, `404 GENERATION_NOT_FOUND` (inconnue, échouée ou d'un autre membre)
+
+---
+
 ## Divers
 
 ### GET /api/health
