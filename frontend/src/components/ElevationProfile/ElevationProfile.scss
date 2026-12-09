@@ -1,0 +1,39 @@
+@use "../../styles/variables/variables.scss";
+
+.elevation-profile {
+  margin: 0;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    touch-action: pan-y;
+    cursor: crosshair;
+  }
+
+  &__grid {
+    stroke: variables.$bordure;
+    stroke-width: 1;
+  }
+
+  &__label {
+    font-family: "Inter", sans-serif;
+    font-size: 11px;
+    fill: variables.$texte3;
+  }
+
+  &__cursor {
+    stroke: variables.$encre;
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+  }
+
+  &__readout {
+    min-height: 1.2em;
+    margin-top: 0.35rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: variables.$texte2;
+    text-align: center;
+  }
+}

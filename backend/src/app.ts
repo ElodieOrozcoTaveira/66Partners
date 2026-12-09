@@ -23,6 +23,7 @@ import reportRoutes from "./routes/report.routes.js";
 import nearbyRoutes from "./routes/nearby.routes.js";
 import discoveryRoutes from "./routes/discovery.routes.js";
 import stravaRoutes from "./routes/strava.routes.js";
+import routeRoutes from "./routes/route.routes.js";
 import { errorHandler, notFoundHandler } from './middlewares/error.middleware.js';
 import { getAllowedOrigins, helmetOptions, verifyOrigin } from './middlewares/security.middleware.js';
 import { FileController } from './controllers/file.controller.js';
@@ -90,6 +91,7 @@ app.use('/api/reports', reportRoutes);
 app.use('/api/nearby', nearbyRoutes);
 app.use('/api/discovery', discoveryRoutes);
 app.use('/api/strava', stravaRoutes);
+app.use('/api/routes', routeRoutes);
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiDocument));
 
 // Route de santé

@@ -1,0 +1,47 @@
+@use "../../styles/variables/variables.scss";
+
+.route-map {
+  position: absolute;
+  inset: 0;
+  font-family: "Inter", sans-serif;
+
+  .maplibregl-ctrl-group {
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(17, 19, 24, 0.12);
+
+    button {
+      width: 36px;
+      height: 36px;
+    }
+  }
+
+  .maplibregl-ctrl-attrib {
+    font-size: 10px;
+  }
+
+  &__marker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 5px;
+    border-radius: 999px;
+    border: 2.5px solid #ffffff;
+    box-sizing: border-box;
+    box-shadow: 0 3px 8px rgba(17, 19, 24, 0.3);
+    font-family: "Manrope", sans-serif;
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: #ffffff;
+
+    &--start {
+      background: #2E7D32;
+    }
+
+    &--end {
+      background: variables.$encre;
+    }
+  }
+}

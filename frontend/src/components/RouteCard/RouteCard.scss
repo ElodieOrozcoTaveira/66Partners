@@ -1,0 +1,159 @@
+@use "../../styles/variables/variables.scss";
+
+.route-card {
+  display: flex;
+  gap: 0.9rem;
+  padding: 0.75rem;
+  border-radius: variables.$radius;
+  background: #ffffff;
+  border: 1px solid variables.$bordure;
+  box-shadow: variables.$ombre-carte;
+  color: variables.$encre;
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: variables.$ombre-flottante;
+  }
+
+  &__visual {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 96px;
+    height: 96px;
+    padding: 0.5rem;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--sport) 10%, variables.$fond2);
+    box-sizing: border-box;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__sport {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  &__title {
+    max-width: 100%;
+    font-family: "Manrope", sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1.25;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  &__place {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    max-width: 100%;
+    font-size: 0.78rem;
+    color: variables.$texte2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    svg {
+      flex-shrink: 0;
+    }
+  }
+
+  &__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.8rem;
+    margin-top: 0.1rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+
+    span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    svg {
+      color: variables.$texte3;
+    }
+  }
+
+  &__tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  &__tag {
+    display: inline-block;
+    margin-top: 0.15rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: variables.$fond2;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: variables.$texte2;
+  }
+
+  &--compact {
+    .route-card__visual {
+      width: 72px;
+      height: 72px;
+    }
+  }
+}
+
+.route-silhouette {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+// Difficulté estimée : pastille colorée (du vert au rouge).
+.route-difficulty {
+  display: inline-block;
+  margin-top: 0.15rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+
+  &--easy {
+    background: #E3F4E4;
+    color: #2E7D32;
+  }
+
+  &--moderate {
+    background: #FFF4D6;
+    color: #8A6100;
+  }
+
+  &--hard {
+    background: #FFE6D5;
+    color: #B4480F;
+  }
+
+  &--very_hard {
+    background: #FDE2E2;
+    color: #B3261E;
+  }
+}

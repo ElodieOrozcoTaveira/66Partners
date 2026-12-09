@@ -1,0 +1,5 @@
+// Cartes parcours dans le carrousel du tableau de bord : largeur fixe, aimantées.
+.dash-carousel--routes .route-card {
+  flex: 0 0 300px;
+  scroll-snap-align: start;
+}

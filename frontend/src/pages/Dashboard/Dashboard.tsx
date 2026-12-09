@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { MapPin, Navigation, Users } from "lucide-react";
 import ActivitesAutourDeToi from "../../components/DashboardComponents/ActivitesAutourDeToi/ActivitesAutourDeToi";
+import ParcoursAutourDeToi from "../../components/DashboardComponents/ParcoursAutourDeToi/ParcoursAutourDeToi";
 import DashboardStats from "../../components/DashboardComponents/DashboardStats/DashboardStats";
 import Hello from "../../components/DashboardComponents/Hello/Hello";
 import MesSportsCard from "../../components/DashboardComponents/MesSportsCard/MesSportsCard";
@@ -157,6 +158,7 @@ export default function Dashboard() {
           isLoading={activitiesLoading}
           from={location.coords}
         />
+        <ParcoursAutourDeToi from={location.coords} />
         <MesSportsCard userId={user.id} upcomingActivities={upcomingActivities} />
       </div>
     </div>

@@ -1,0 +1,240 @@
+@use "../../styles/variables/variables.scss";
+
+// Fiche parcours : reprend la mise en page de la fiche activité
+// (DetailActivite.scss) ; la couverture est la carte du tracé.
+.detailparcours-page {
+  &__cover {
+    height: 300px;
+    background: #EAE6DF;
+    isolation: isolate;
+
+    @media (min-width: variables.$tablet) {
+      height: 380px;
+    }
+
+    // Badge et bouton retour au-dessus de la carte, sans bloquer ses commandes.
+    // Le badge passe en haut, à côté du retour : le bas de la carte reste à
+    // la mention des sources (attribution OpenStreetMap, obligatoire).
+    .detailactivite-page__back,
+    .detailactivite-page__sport-badge {
+      z-index: 3;
+    }
+
+    .detailactivite-page__sport-badge {
+      top: 1rem;
+      bottom: auto;
+      left: 3.75rem;
+      min-height: 36px;
+      box-sizing: border-box;
+    }
+  }
+
+  &__place {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    font-size: 0.92rem;
+    color: variables.$texte2;
+  }
+
+  &__tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    background: variables.$fond2;
+    border: 1px solid variables.$bordure;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: variables.$texte2;
+  }
+
+  &__stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+    margin: 0.25rem 0 0;
+
+    @media (min-width: variables.$tablet) {
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    }
+
+    div {
+      padding: 0.75rem 0.9rem;
+      border-radius: variables.$radius-sm;
+      background: #ffffff;
+      border: 1px solid variables.$bordure;
+    }
+
+    dt {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: variables.$texte3;
+
+      svg {
+        color: variables.$rouge;
+      }
+    }
+
+    dd {
+      margin: 0.2rem 0 0;
+      font-family: "Manrope", sans-serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: variables.$encre;
+    }
+  }
+
+  &__hint,
+  &__muted {
+    margin: 0;
+    font-size: 0.8rem;
+    color: variables.$texte3;
+  }
+
+  &__card {
+    padding: 1rem 1.1rem;
+    border-radius: variables.$radius;
+    background: #ffffff;
+    border: 1px solid variables.$bordure;
+    box-shadow: variables.$ombre-carte;
+
+    p {
+      margin: 0 0 0.5rem;
+    }
+  }
+
+  &__card-title {
+    margin: 0 0 0.75rem;
+    font-family: "Manrope", sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    color: variables.$encre;
+  }
+
+  &__terrain-bar {
+    display: flex;
+    height: 12px;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  &__terrain-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    margin: 0.65rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: variables.$texte2;
+
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+  }
+
+  &__steps {
+    summary {
+      font-family: "Manrope", sans-serif;
+      font-weight: 800;
+      color: variables.$encre;
+      cursor: pointer;
+    }
+
+    ol {
+      margin: 0.75rem 0 0;
+      padding-left: 1.4rem;
+      display: grid;
+      gap: 0.45rem;
+      font-size: 0.9rem;
+      color: variables.$texte;
+    }
+
+    li {
+      padding-left: 0.2rem;
+
+      span:first-child {
+        margin-right: 0.4rem;
+      }
+    }
+  }
+
+  &__steps-distance {
+    color: variables.$texte3;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
+  &__description {
+    white-space: pre-line;
+    line-height: 1.55;
+    color: variables.$texte;
+  }
+
+  &__source {
+    font-size: 0.88rem;
+    color: variables.$texte;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.2rem;
+      color: variables.$rouge;
+      font-weight: 700;
+    }
+  }
+
+  &__warning {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0.75rem 0 0 !important;
+    padding: 0.75rem;
+    border-radius: variables.$radius-sm;
+    background: color-mix(in srgb, var(--brand-accent, #FFCC00) 16%, white);
+    font-size: 0.82rem;
+    line-height: 1.45;
+
+    svg {
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+      color: variables.$jaune2;
+    }
+  }
+}
+
+.detailparcours-page__delete {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(179, 38, 30, 0.35);
+  background: #ffffff;
+  font-family: "Inter", sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #b3261e;
+  cursor: pointer;
+
+  &:hover {
+    background: #fde2e2;
+  }
+}

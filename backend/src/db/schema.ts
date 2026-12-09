@@ -1,7 +1,31 @@
 import {
   pgTable, uuid, varchar, text, timestamp, integer, smallint, boolean, pgEnum, unique, primaryKey, doublePrecision, index, uniqueIndex, bigint, date,
+  customType, jsonb,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
+
+/** [longitude, latitude], dans l'ordre GeoJSON. */
+export type LngLat = [number, number];
+
+// Tracé PostGIS (WGS 84). Écrit à partir d'une liste de points ; jamais relu
+// tel quel (le pilote renvoie du binaire) : les requêtes passent par
+// ST_AsGeoJSON (cf. route.services.ts).
+const lineString = customType<{ data: LngLat[]; driverData: string }>({
+  dataType() {
+    return "geometry(LineString,4326)";
+  },
+  toDriver(coordinates) {
+    return sql`ST_SetSRID(ST_GeomFromGeoJSON(${JSON.stringify({ type: "LineString", coordinates })}), 4326)`;
+  },
+});
+
+// Point de départ calculé par Postgres à partir du tracé (colonne générée),
+// pour les recherches « dans un rayon de X km » (index GiST).
+const geographyPoint = customType<{ data: string; driverData: string }>({
+  dataType() {
+    return "geography(Point,4326)";
+  },
+});
 
 export const sportLevelEnum = pgEnum("sport_level", ["BEGINNER", "INTERMEDIATE", "ADVANCED", "EXPERT"]);
 export const participationStatusEnum = pgEnum("participation_status", ["PENDING", "ACCEPTED", "REFUSED"]);
@@ -470,4 +494,139 @@ export const stravaMeetingValidations = pgTable("strava_meeting_validations", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 }, (t) => ({
   pk: primaryKey({ columns: [t.activityId, t.userId] }),
+}));
+
+// --- Parcours ----------------------------------------------------------------
+
+// Origine d'un parcours : itinéraire balisé importé d'OpenStreetMap, tracé
+// calculé par le générateur, ou proposé par un membre (plus tard).
+export const routeSourceEnum = pgEnum("route_source", ["OSM", "GENERATED", "COMMUNITY"]);
+// PRIVATE : visible de son créateur seulement. PENDING : proposé, en attente
+// de validation. PUBLIC : visible de tous les membres connectés.
+export const routeVisibilityEnum = pgEnum("route_visibility", ["PRIVATE", "PENDING", "PUBLIC"]);
+// Difficulté ESTIMÉE (distance + dénivelé, cf. utils/routeMetrics.ts) : jamais
+// présentée comme une cotation officielle.
+export const routeDifficultyEnum = pgEnum("route_difficulty", ["EASY", "MODERATE", "HARD", "VERY_HARD"]);
+
+/** Répartition du terrain, en pourcentage de la distance (total ≈ 100). */
+export interface RouteTerrain {
+  paved: number;
+  unpaved: number;
+  path: number;
+  unknown: number;
+}
+
+/** Profil altimétrique échantillonné : [distance depuis le départ (m), altitude (m)]. */
+export type ElevationProfile = [number, number][];
+
+/**
+ * Instruction de direction, sans texte : le site rédige la phrase dans la
+ * langue du membre. `type` = code openrouteservice (0 gauche, 1 droite, …,
+ * 10 arrivée, 11 départ) ; `at` = indice du point du tracé où elle s'applique.
+ */
+export interface RouteInstruction {
+  type: number;
+  name: string | null;
+  distanceM: number;
+  at: number;
+  exit?: number;
+}
+
+export const routes = pgTable("routes", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  name: varchar("name", { length: 200 }).notNull(),
+  description: text("description"),
+  geom: lineString("geom").notNull(),
+  startPoint: geographyPoint("start_point")
+    .generatedAlwaysAs(sql`(ST_StartPoint(geom))::geography`),
+  startLatitude: doublePrecision("start_latitude").generatedAlwaysAs(sql`ST_Y(ST_StartPoint(geom))`),
+  startLongitude: doublePrecision("start_longitude").generatedAlwaysAs(sql`ST_X(ST_StartPoint(geom))`),
+  // Commune du point de départ (API Découpage administratif) ; null si inconnue.
+  startCity: varchar("start_city", { length: 100 }),
+  startInseeCode: varchar("start_insee_code", { length: 5 }),
+  departmentCode: varchar("department_code", { length: 3 }),
+  territoryId: uuid("territory_id").references(() => territories.id, { onDelete: "set null" }),
+  distanceM: integer("distance_m").notNull(),
+  // Dénivelés et altitudes : null quand l'altimétrie n'a pas pu être obtenue
+  // (jamais de valeur inventée).
+  ascentM: integer("ascent_m"),
+  descentM: integer("descent_m"),
+  minAltitudeM: integer("min_altitude_m"),
+  maxAltitudeM: integer("max_altitude_m"),
+  elevationProfile: jsonb("elevation_profile").$type<ElevationProfile>(),
+  elevationSource: varchar("elevation_source", { length: 50 }),
+  isLoop: boolean("is_loop").notNull(),
+  difficulty: routeDifficultyEnum("difficulty"),
+  terrain: jsonb("terrain").$type<RouteTerrain>(),
+  // Instructions de guidage (parcours générés) ; null si la source n'en fournit pas.
+  instructions: jsonb("instructions").$type<RouteInstruction[]>(),
+  source: routeSourceEnum("source").notNull(),
+  // Identifiant dans la source (ex. "relation/123456" pour OSM), pour les
+  // mises à jour de l'import ; null pour les parcours créés ici.
+  sourceRef: varchar("source_ref", { length: 100 }),
+  sourceLicense: varchar("source_license", { length: 50 }),
+  sourceAttribution: varchar("source_attribution", { length: 255 }),
+  // Dernière modification connue dans la source (date de la relation OSM).
+  sourceUpdatedAt: timestamp("source_updated_at"),
+  visibility: routeVisibilityEnum("visibility").notNull().default("PRIVATE"),
+  creatorId: uuid("creator_id").references(() => users.id, { onDelete: "set null" }),
+  // Contrôlé par un humain (admin) : null tant que personne ne l'a fait.
+  verifiedAt: timestamp("verified_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (t) => ({
+  sourceRefUnique: uniqueIndex("routes_source_ref_unique").on(t.source, t.sourceRef),
+  startPointIdx: index("routes_start_point_idx").using("gist", t.startPoint),
+  geomIdx: index("routes_geom_idx").using("gist", t.geom),
+  visibilityIdx: index("routes_visibility_idx").on(t.visibility),
+  creatorIdx: index("routes_creator_id_idx").on(t.creatorId),
+}));
+
+// Sports pour lesquels un parcours convient (une boucle balisée peut servir à
+// la randonnée et au trail, par exemple).
+export const routeSports = pgTable("route_sports", {
+  routeId: uuid("route_id").notNull().references(() => routes.id, { onDelete: "cascade" }),
+  sportId: uuid("sport_id").notNull().references(() => sports.id, { onDelete: "cascade" }),
+}, (t) => ({
+  pk: primaryKey({ columns: [t.routeId, t.sportId] }),
+  sportIdx: index("route_sports_sport_id_idx").on(t.sportId),
+}));
+
+/** Tracé calculé par le générateur, avant qu'un membre l'enregistre. */
+export interface GeneratedRouteResult {
+  coordinates: LngLat[];
+  distanceM: number;
+  ascentM: number | null;
+  descentM: number | null;
+  minAltitudeM: number | null;
+  maxAltitudeM: number | null;
+  elevationProfile: ElevationProfile | null;
+  elevationSource: string | null;
+  terrain: RouteTerrain;
+  instructions: RouteInstruction[];
+  isLoop: boolean;
+  startCity: string | null;
+  startInseeCode: string | null;
+  departmentCode: string | null;
+}
+
+// Journal des générations (openrouteservice) : sert de cache (mêmes paramètres
+// → même tracé, sans nouvel appel), de quota par membre et de budget global
+// quotidien. `ors_calls` = appels réellement faits (0 si servi par le cache).
+export const routeGenerations = pgTable("route_generations", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  sportId: uuid("sport_id").references(() => sports.id, { onDelete: "set null" }),
+  params: jsonb("params").$type<Record<string, unknown>>().notNull(),
+  paramsHash: varchar("params_hash", { length: 64 }).notNull(),
+  orsCalls: integer("ors_calls").notNull().default(0),
+  // Null si la génération a échoué (error_code renseigné).
+  result: jsonb("result").$type<GeneratedRouteResult>(),
+  errorCode: varchar("error_code", { length: 50 }),
+  savedRouteId: uuid("saved_route_id").references(() => routes.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (t) => ({
+  userCreatedIdx: index("route_generations_user_created_idx").on(t.userId, t.createdAt),
+  hashCreatedIdx: index("route_generations_hash_created_idx").on(t.paramsHash, t.createdAt),
+  createdIdx: index("route_generations_created_idx").on(t.createdAt),
 }));
