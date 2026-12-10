@@ -1,5 +1,6 @@
 import "dotenv/config";
-import { and, eq } from "drizzle-orm";
+import { createHash } from "node:crypto";
+import { and, eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import {
   activities,
@@ -14,6 +15,9 @@ import { decryptSecret, encryptSecret } from "../utils/secretBox.js";
 import { sendStravaLinkedEmail } from "./mail.services.js";
 import { TerritoryService } from "./territory.services.js";
 import { createStravaState, readStravaState } from "../utils/stravaState.js";
+import { buildRecordingGpx, type RecordedPoint } from "../utils/gpx.js";
+import type { StravaRecordingInput } from "../validations/strava.validations.js";
+import { RouteError, RouteService } from "./route.services.js";
 
 const db = drizzle(process.env.DATABASE_URL!);
 
@@ -37,6 +41,62 @@ const SEARCH_BEFORE_MS = 3 * 60 * 60 * 1000;
 const SEARCH_AFTER_MS = 12 * 60 * 60 * 1000;
 /** Au-delà, la sortie est trop ancienne pour être validée. */
 const MAX_VALIDATION_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+
+/** Sport 66Partners → sport_type Strava (envoi d'une sortie enregistrée). */
+export const STRAVA_SPORT_TYPE: Record<string, string> = {
+  Running: "Run",
+  Trail: "TrailRun",
+  Randonnée: "Hike",
+  Marche: "Walk",
+  Cyclisme: "Ride",
+  VTT: "MountainBikeRide",
+  Gravel: "GravelRide",
+};
+
+/** Sortie enregistrée : au plus 7 jours, au moins une minute, vitesse plausible. */
+const MAX_RECORDING_AGE_S = 7 * 24 * 60 * 60;
+const MIN_RECORDING_DURATION_S = 60;
+const MAX_SPEED_MS = 45;
+/** Strava traite un envoi en ~2 s en moyenne ; interrogé au plus une fois par seconde. */
+const UPLOAD_POLL_ATTEMPTS = 8;
+
+interface StravaUpload {
+  id: number;
+  status: string;
+  error: string | null;
+  activity_id: number | null;
+}
+
+function haversine([lon1, lat1]: RecordedPoint, [lon2, lat2]: RecordedPoint): number {
+  const rad = Math.PI / 180;
+  const h =
+    Math.sin(((lat2 - lat1) * rad) / 2) ** 2 +
+    Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(((lon2 - lon1) * rad) / 2) ** 2;
+  return 2 * 6_371_008.8 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+/** Trace incohérente (horloge, téléportation…) : refusée avant d'aller chez Strava. */
+export function checkRecording(segments: RecordedPoint[][], nowS = Date.now() / 1000): string | null {
+  const points = segments.flat();
+  const first = points[0]![2];
+  const last = points[points.length - 1]![2];
+  if (first < nowS - MAX_RECORDING_AGE_S) return "Cette sortie est trop ancienne pour être envoyée.";
+  if (last > nowS + 300) return "L'heure de la trace enregistrée est incohérente.";
+  for (let i = 1; i < points.length; i++) {
+    if (points[i]![2] < points[i - 1]![2]) return "L'heure de la trace enregistrée est incohérente.";
+  }
+  if (last - first < MIN_RECORDING_DURATION_S) return "La trace enregistrée est trop courte.";
+  // Vitesse entre deux points d'un même segment (pas à travers une pause).
+  for (const segment of segments) {
+    for (let i = 1; i < segment.length; i++) {
+      const elapsed = Math.max(segment[i]![2] - segment[i - 1]![2], 1);
+      if (haversine(segment[i - 1]!, segment[i]!) > MAX_SPEED_MS * elapsed) {
+        return "La trace enregistrée contient des sauts de position impossibles.";
+      }
+    }
+  }
+  return null;
+}
 
 export class StravaError extends Error {
   constructor(
@@ -358,6 +418,69 @@ export const StravaService = {
    * correspondant à la sortie 66Partners et y ajoute ses partenaires et la
    * marque du territoire.
    */
+  /**
+   * Envoie à Strava la sortie enregistrée en suivant un parcours (trace GPS
+   * horodatée du membre, jamais le tracé prévu). La trace n'est pas gardée
+   * sur nos serveurs. Renvoie le lien de l'activité Strava dès qu'elle est
+   * prête, sinon « en cours de traitement ».
+   */
+  async uploadRecording(
+    userId: string,
+    input: StravaRecordingInput,
+  ): Promise<{ status: "ready" | "processing" | "duplicate"; activityUrl: string | null }> {
+    try {
+      await RouteService.assertVisible(userId, input.routeId);
+    } catch (error) {
+      if (error instanceof RouteError) throw new StravaError("PARCOURS_NOT_FOUND", 404, "Parcours introuvable");
+      throw error;
+    }
+    const segments = input.segments as RecordedPoint[][];
+    const problem = checkRecording(segments);
+    if (problem) throw new StravaError("RECORDING_INVALID", 400, problem);
+
+    const result = await db.execute<{ name: string; sport: string | null; brand: string | null }>(sql`
+      SELECT r.name,
+        (SELECT s.name FROM route_sports rs JOIN sports s ON s.id = rs.sport_id
+          WHERE rs.route_id = r.id ORDER BY rs.derived, s.name LIMIT 1) AS sport,
+        t.brand_name AS brand
+      FROM routes r LEFT JOIN territories t ON t.id = r.territory_id
+      WHERE r.id = ${input.routeId}
+    `);
+    const route = result.rows[0]!;
+    const brand = route.brand ?? "66Partners";
+    const link = `${process.env.FRONTEND_URL || "http://localhost:5173"}/parcours/${input.routeId}`;
+    const firstTime = segments[0]![0]![2];
+
+    const form = new FormData();
+    form.set("file", new Blob([buildRecordingGpx({ name: route.name, segments })], { type: "application/gpx+xml" }), "sortie.gpx");
+    form.set("data_type", "gpx");
+    form.set("name", route.name.slice(0, 255));
+    form.set("description", `${brand} · ${link}`);
+    const sportType = route.sport ? STRAVA_SPORT_TYPE[route.sport] : undefined;
+    if (sportType) form.set("sport_type", sportType);
+    // Même sortie envoyée deux fois : même identifiant (Strava signale le doublon).
+    form.set("external_id", `66partners-${createHash("sha256").update(`${userId}:${input.routeId}:${firstTime}`).digest("hex").slice(0, 24)}`);
+
+    const token = await StravaService.getValidStravaToken(userId);
+    const headers = { Authorization: `Bearer ${token}` };
+    let upload = await stravaFetch<StravaUpload>(`${STRAVA_API}/uploads`, { method: "POST", headers, body: form }, "STRAVA_UPLOAD_FAILED");
+
+    const pollMs = Number(process.env.STRAVA_UPLOAD_POLL_MS ?? 1200);
+    for (let attempt = 0; attempt < UPLOAD_POLL_ATTEMPTS && !upload.activity_id && !upload.error; attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, pollMs));
+      upload = await stravaFetch<StravaUpload>(`${STRAVA_API}/uploads/${upload.id}`, { headers }, "STRAVA_UPLOAD_FAILED");
+    }
+
+    if (upload.error) {
+      const duplicate = /duplicate of activity (\d+)/i.exec(upload.error);
+      if (duplicate) return { status: "duplicate", activityUrl: `https://www.strava.com/activities/${duplicate[1]}` };
+      throw new StravaError("STRAVA_UPLOAD_FAILED", 502, "Strava n'a pas pu traiter la sortie. Réessaie plus tard.");
+    }
+    return upload.activity_id
+      ? { status: "ready", activityUrl: `https://www.strava.com/activities/${upload.activity_id}` }
+      : { status: "processing", activityUrl: null };
+  },
+
   async validateMeeting(userId: string, activityId: string) {
     const [activity] = await db
       .select({

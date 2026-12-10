@@ -67,3 +67,18 @@ export const STRAVA_CALLBACK_ERRORS: Record<string, string> = {
   STRAVA_ALREADY_LINKED: "Ce compte Strava est déjà relié à un autre compte.",
   STRAVA_NOT_CONFIGURED: "La connexion à Strava n'est pas encore disponible.",
 };
+
+export interface RecordingUploadResult {
+  /** ready : activité créée ; processing : Strava la traite encore ; duplicate : déjà sur Strava. */
+  status: "ready" | "processing" | "duplicate";
+  activityUrl: string | null;
+}
+
+/** Envoie à Strava la sortie enregistrée en suivant un parcours. */
+export async function uploadRecording(
+  routeId: string,
+  segments: [number, number, number, number | null][][],
+): Promise<RecordingUploadResult> {
+  const { data } = await api.post<RecordingUploadResult>("/api/strava/recordings", { routeId, segments });
+  return { status: data.status, activityUrl: data.activityUrl };
+}

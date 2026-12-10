@@ -608,6 +608,23 @@ Enregistre une génération **du membre** dans « Mes parcours » (`PRIVATE`, so
 
 ---
 
+## Strava — `/api/strava` (extrait)
+
+### POST /api/strava/recordings
+
+Envoie à Strava la sortie **réellement enregistrée** en suivant un parcours (« Suivre ce parcours »), jamais le tracé prévu. La trace n'est pas conservée sur nos serveurs.
+
+- **Authentification** : requise, compte Strava relié (`activity:write`). Limite : 30 requêtes par 15 minutes.
+- **Body** : `routeId` (uuid, parcours visible du membre), `segments` : `[[[longitude, latitude, secondes Unix, altitude | null], …], …]` (un segment par reprise après une pause, 2 à 50 000 points).
+- Contrôles : sortie de moins de 7 jours, d'au moins une minute, heures croissantes, pas de saut de plus de 45 m/s dans un segment.
+- Envoi : GPX horodaté (`POST /uploads`), nom = nom du parcours, `sport_type` d'après le sport du parcours (Run, TrailRun, Hike, Walk, Ride, MountainBikeRide, GravelRide), `external_id` stable (même sortie → doublon signalé par Strava). Traitement suivi jusqu'à ~10 s.
+
+**Réponse 200** : `{ success: true, status: "ready" | "processing" | "duplicate", activityUrl }`
+
+**Erreurs** : `400` (validation, `RECORDING_INVALID`), `401`, `404 PARCOURS_NOT_FOUND` / `STRAVA_NOT_LINKED`, `409 STRAVA_UNAUTHORIZED`, `429`, `502 STRAVA_UPLOAD_FAILED` / `STRAVA_UNAVAILABLE`
+
+---
+
 ## Divers
 
 ### GET /api/health

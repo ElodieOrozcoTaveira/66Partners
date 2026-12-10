@@ -302,3 +302,22 @@
     font-weight: 600;
   }
 }
+
+.detailparcours-page__follow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 52px;
+  border-radius: 999px;
+  background: #1f2937;
+  font-family: "Manrope", sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #ffffff;
+  text-decoration: none;
+
+  &:hover {
+    background: #111827;
+  }
+}

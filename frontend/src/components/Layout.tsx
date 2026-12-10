@@ -28,7 +28,9 @@ export default function Layout() {
   // Sur ces deux écrans, un élément fixe reste ancré en bas de la fenêtre
   // (compositeur de messages, CTA "Publier") : le bandeau d'installation ne
   // doit jamais s'empiler par-dessus (cf. audit PWA — P0).
-  const hideInstallPrompt = isMessagesThread || isCreateActivity;
+  // Suivi d'un parcours : plein écran (carte et commandes).
+  const isFollowingRoute = /^\/parcours\/[^/]+\/suivre$/.test(pathname);
+  const hideInstallPrompt = isMessagesThread || isCreateActivity || isFollowingRoute;
 
   // Le navigateur restaure lui-même sa position de scroll sur back/forward
   // (history.scrollRestoration = "auto" par défaut) : désactivé une seule
@@ -53,14 +55,14 @@ export default function Layout() {
     <div className="app-shell">
       <GoogleAnalytics />
       <CookieBanner />
-      <Header hideOnMobile={hidesHeaderOnMobile} />
+      {!isFollowingRoute && <Header hideOnMobile={hidesHeaderOnMobile} />}
       <main>
         <div className="page-transition" key={location.pathname}>
           <Outlet />
         </div>
       </main>
       {showBottomNav && <BottomNavBar />}
-      <Footer hideOnMobile={isAppRoute} />
+      {!isFollowingRoute && <Footer hideOnMobile={isAppRoute} />}
       {!hideInstallPrompt && <InstallPwaPrompt hasBottomNav={showBottomNav} />}
     </div>
   );

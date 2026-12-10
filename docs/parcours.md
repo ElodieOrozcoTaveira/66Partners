@@ -79,15 +79,24 @@ Tous présentés comme des **estimations**.
 ## Import OpenStreetMap
 
 Relations `route=hiking|foot|running|mtb|bicycle` gardées si :
-- `type=route` (pas les regroupements `superroute`), nommées (à défaut, leur
-  référence balisée `ref`, ex. « PR12 »), pas `state=proposed` ;
+- `type=route` (pas les regroupements `superroute`), pas `state=proposed` ;
 - toutes leurs voies sont dans l'extrait ;
-- le tracé principal (rôles vides, `main`, `forward`), parcouru dans l'ordre
-  des membres de la relation, forme une ligne continue : chaque voie est
-  retournée si besoin, un écart de 25 m au plus est comblé en ligne droite ;
+- le tracé principal (rôles vides, `main`, `forward`) forme une ligne
+  continue, essayé dans cet ordre :
+  1. voies dans l'ordre des membres de la relation, chacune retournée si
+     besoin, écarts de 25 m au plus comblés en ligne droite ;
+  2. sinon voies remises dans l'ordre géographique (on rattache à chaque
+     extrémité la voie la plus proche), écarts de 100 m au plus ;
+  3. sinon le plus long tronçon continu, s'il couvre au moins 80 % de
+     l'itinéraire (la description le signale) ;
 - longueur admise : randonnée et pédestre 1–40 km, course 1–50 km, VTT 3–100 km,
   vélo 5–200 km (écarte les GR de plusieurs centaines de km) ;
 - départ dans un des départements demandés (Occitanie par défaut).
+
+Nom : `name:fr`, `name`, à défaut la référence balisée `ref` (ex. « PR12 »).
+Sans aucun des trois, nom calculé après le départ : « Boucle de 8 km à
+Céret », « De – À » (tags `from`/`to`), sinon « Itinéraire de 12 km depuis
+Prades ».
 
 Sports : `hiking`/`foot` → Randonnée, `running` → Running, `mtb` → VTT,
 `bicycle` → Cyclisme. Les tags `distance`/`ascent` saisis à la main sont
@@ -120,6 +129,30 @@ Les relations sont traitées 4 par 4 ; les appels à l'IGN sont espacés de
 recalculée (aucun appel IGN). `--prune` supprime les parcours OSM des
 départements traités qui ont disparu d'OSM ; il est annulé si plus de la
 moitié des parcours disparaîtraient (extrait incomplet).
+
+## Boucles pré-générées autour des communes
+
+`backend/src/services/townLoops.services.ts`, lancé à la main (ou par cron) :
+
+```bash
+cd backend && npm run routes:town-loops -- --departments=66 --max-calls=400
+#  prod (image api) : node dist/src/db/generate-town-loops.js --departments=66
+```
+
+Au départ du centre de chaque commune (geo.api.gouv.fr), plus peuplées
+d'abord : Running 5 et 10 km dès 2 000 habitants, Cyclisme 40 km dès 5 000.
+Calcul openrouteservice (boucle), altitudes IGN, instructions de guidage.
+
+- Enregistrées publiques, source `GENERATED`, sans créateur, jamais vérifiées
+  (la fiche affiche « tracé calculé automatiquement… non vérifié »).
+- Écartées : distance à plus de 25 % de la demande, boucle non refermée,
+  plus de 40 % du tracé parcouru deux fois (aller-retour), départ recalé
+  hors de la commune.
+- `source_ref` = `town-loop:<insee>:<sport>:<km>` : une boucle déjà calculée
+  n'est pas refaite. Au plus `--max-calls` appels ORS par lancement (400 par
+  défaut, 500 au plus : les 2 000 appels gratuits par jour sont partagés avec
+  les 1 500 réservés aux membres) ; arrêt aussi si ORS répond « quota
+  atteint ». Relancer les jours suivants pour continuer.
 
 ## Variables d'environnement
 
@@ -180,5 +213,25 @@ Activités : `activities.route_id` (facultatif) indique le parcours prévu.
 Le créateur ne peut choisir qu'un parcours public ou à lui ; les membres qui
 voient l'activité voient alors ce parcours, même privé.
 
-Phase suivante : guidage « Suivre ce parcours » et envoi de la sortie
-enregistrée vers Strava.
+## Suivre ce parcours (site, `/parcours/:id/suivre`)
+
+`frontend/src/pages/SuivreParcours`, calculs dans `frontend/src/lib/routeFollow.ts`.
+
+- Position (`watchPosition`, haute précision) placée sur le tracé : recherche
+  d'abord près de la dernière position connue (aller-retour, boucle qui
+  repasse au même endroit), sinon sur tout le tracé.
+- Hors du parcours à plus de 40 m (deux positions de suite, précision
+  ≤ 35 m), de retour sous 25 m : bandeau, vibration, voix.
+- Indications de direction pour les parcours générés (instructions ORS) :
+  annonce à ~120 m puis au carrefour ; parcours OSM : « suis le balisage ».
+  Annonce à chaque kilomètre, et à l'arrivée.
+- Voix : Web Speech, dans la langue du site, coupable. Écran gardé allumé
+  (Wake Lock). **Limite du web** : le suivi s'arrête quand le téléphone se
+  verrouille (dit au membre avant de démarrer) ; l'app mobile le fera plus tard.
+- Enregistrement : un point si précision ≤ 35 m et déplacement ≥ 5 m (ou
+  15 s), un segment par reprise après pause, gardé dans le `localStorage` du
+  téléphone (reprise après fermeture de la page).
+- Fin : résumé, envoi vers Strava (`POST /api/strava/recordings`, rien n'est
+  gardé côté serveur), téléchargement du GPX de la sortie, suppression.
+
+Instructions de direction des parcours OSM (Valhalla) : pas encore.

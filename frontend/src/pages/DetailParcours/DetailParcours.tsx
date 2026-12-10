@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { NavLink, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { isAxiosError } from "axios";
-import { ArrowLeft, CalendarPlus, ExternalLink, Flag, Heart, Info, MapPin, MoveRight, Repeat, Share2, Trash2, Users } from "lucide-react";
+import { ArrowLeft, CalendarPlus, ExternalLink, Flag, Heart, Info, MapPin, MoveRight, Navigation, Repeat, Share2, Trash2, Users } from "lucide-react";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import ReportDialog from "../../components/Moderation/ReportDialog";
 import type { ReportTarget } from "../../api/moderation";
@@ -209,6 +209,11 @@ export default function DetailParcours() {
           </p>
         )}
 
+        <NavLink to={`/parcours/${route.id}/suivre`} className="detailparcours-page__follow">
+          <Navigation size={18} />
+          {t("Suivre ce parcours")}
+        </NavLink>
+
         <div className="detailparcours-page__actions">
           <button
             type="button"
@@ -222,7 +227,7 @@ export default function DetailParcours() {
           </button>
           <NavLink
             to={`/mesactivités/nouvelle?parcours=${route.id}`}
-            className="detailparcours-page__action detailparcours-page__action--primary"
+            className="detailparcours-page__action"
           >
             <CalendarPlus size={16} />
             {t("Créer une activité avec ce parcours")}

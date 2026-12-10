@@ -43,6 +43,7 @@ const MesActivités = lazy(() => import("./pages/MesActivités/MesActivités"));
 const CreerActivite = lazy(() => import("./pages/CreerActivite/CreerActivite"));
 const DetailActivite = lazy(() => import("./pages/DetailActivite/DetailActivite"));
 const DetailParcours = lazy(() => import("./pages/DetailParcours/DetailParcours"));
+const SuivreParcours = lazy(() => import("./pages/SuivreParcours/SuivreParcours"));
 const MotDePasseOublie = lazy(() => import("./pages/MotDePasseOublie/MotDePasseOublie"));
 const VerifierEmail = lazy(() => import("./pages/VerifierEmail/VerifierEmail"));
 const ReinitialiserMotDePasse = lazy(
@@ -107,6 +108,7 @@ export default function App() {
               <Route path="/explorer" element={<Suspense fallback={<RouteFallback />}><Explorer /></Suspense>} />
               <Route path="/activities/:id" element={<Suspense fallback={<RouteFallback />}><DetailActivite/></Suspense>} />
               <Route path="/parcours/:id" element={<Suspense fallback={<RouteFallback />}><DetailParcours/></Suspense>} />
+              <Route path="/parcours/:id/suivre" element={<Suspense fallback={<RouteFallback />}><SuivreParcours/></Suspense>} />
               <Route path="/profile" element={<Suspense fallback={<RouteFallback />}><Profil/></Suspense>} />
               <Route path="/profile/:userId" element={<Suspense fallback={<RouteFallback />}><UserProfil/></Suspense>} />
               <Route path="/dashboard" element={<Suspense fallback={<RouteFallback />}><Dashboard/></Suspense>} />
