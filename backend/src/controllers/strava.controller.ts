@@ -90,4 +90,14 @@ export class StravaController {
       sendError(res, error, "validate");
     }
   }
+
+  /** POST /api/strava/recordings : envoyer une sortie enregistrée. */
+  static async uploadRecording(req: AuthenticatedRequest, res: Response): Promise<void> {
+    try {
+      const result = await StravaService.uploadRecording(req.userId!, req.body);
+      res.status(200).json({ success: true, ...result });
+    } catch (error) {
+      sendError(res, error, "recording");
+    }
+  }
 }
