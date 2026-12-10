@@ -1399,5 +1399,8 @@
   "La trace enregistrée est trop longue": "The recorded track is too long",
   "La trace enregistrée contient des sauts de position impossibles.": "The recorded track contains impossible position jumps.",
   "Strava n'a pas pu traiter la sortie. Réessaie plus tard.": "Strava couldn't process the outing. Try again later.",
-  "Équitation": "Horse riding"
+  "Équitation": "Horse riding",
+  "Les parcours sont arrivés !": "Routes are here!",
+  "Trouve des boucles de running, vélo ou rando près de chez toi, génère la tienne et laisse-toi guider à la voix.": "Find running, cycling or hiking loops near you, generate your own and get voice guidance.",
+  "Découvrir les parcours": "Discover routes"
 }

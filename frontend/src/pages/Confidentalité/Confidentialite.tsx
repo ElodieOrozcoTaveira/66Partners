@@ -140,10 +140,32 @@ export function PolitiqueConfidentialite() {
           son titre (« Sortie … avec » suivi du pseudo de vos partenaires) et
           ajoutons une phrase à sa description. Ces données d'activité ne
           sont pas conservées. Nous n'enregistrons ni vos parcours GPS, ni vos
-          performances, ni vos données de santé, et nous n'utilisons jamais
+          performances, ni vos données de santé sur nos serveurs, et nous n'utilisons jamais
           vos données Strava à d'autres fins (publicité, revente, profilage,
           entraînement d'intelligence artificielle).
         </p>
+
+        <h3 className="legal-subtitle-sm">Parcours et suivi d'un parcours</h3>
+        <ul className="legal-list">
+          <li>
+            Parcours que vous enregistrez, mettez en favori, proposez aux
+            autres membres ou associez à une activité.
+          </li>
+          <li>
+            Demandes de génération de parcours : point de départ (et
+            d'arrivée pour un aller simple), sport, distance et niveau
+            demandés, et le tracé calculé. Le point de départ que vous
+            choisissez peut être proche de votre domicile.
+          </li>
+          <li>
+            « Suivre ce parcours » : votre position est utilisée sur votre
+            appareil pendant le suivi et la trace de votre sortie est gardée
+            uniquement sur votre appareil, jusqu'à ce que vous la supprimiez.
+            Elle n'est envoyée que si vous choisissez « Envoyer vers Strava » :
+            elle transite alors par nos serveurs, qui la transmettent à Strava
+            sans la conserver. Vous pouvez aussi la télécharger (fichier GPX).
+          </li>
+        </ul>
 
         <h3 className="legal-subtitle-sm">
           Lors de l'utilisation de la plateforme
@@ -276,6 +298,8 @@ export function PolitiqueConfidentialite() {
             ['Annonce des nouvelles activités', 'Vous prévenir (dans l\'application et par notification push si vous les avez activées) des nouvelles sorties de vos sports dans votre territoire ; désactivable à tout moment depuis « Modifier mon profil »', 'Intérêt légitime'],
             ['Emails de service', 'Bienvenue, vérification de l\'adresse email, réinitialisation du mot de passe, confirmation de liaison Strava, confirmation de suppression du compte', 'Exécution du contrat'],
             ['Connexion à Strava', 'Relier votre compte Strava et, à votre demande, renommer l\'activité Strava d\'une sortie avec vos partenaires', 'Consentement'],
+            ['Parcours (génération, enregistrement, favoris, proposition aux membres)', 'Vous proposer des itinéraires, les calculer à votre demande et les partager si vous le souhaitez', 'Exécution du contrat'],
+            ['Suivi d\'un parcours et envoi de la sortie à Strava', 'Vous guider pendant la sortie et, à votre demande, publier la trace enregistrée sur votre compte Strava', 'Consentement'],
             ['Genre déclaré', 'Accès aux activités réservées « entre femmes » / « entre hommes »', 'Consentement'],
             ['Position approximative', 'Afficher le nombre de sportifs à proximité', 'Consentement'],
             ['Carte « Sportifs autour de toi »', 'Vous rendre visible des membres proches ayant activé la carte, et vous permettre de les découvrir', 'Consentement'],
@@ -351,6 +375,9 @@ export function PolitiqueConfidentialite() {
             ['Position approximative', '30 jours sans mise à jour au maximum, et supprimée avec le compte.'],
             ['Commune et préférences de la carte « Sportifs autour de toi »', 'Jusqu\'à ce que vous vous retiriez de la carte ou que vous supprimiez votre compte.'],
             ['Données Strava (identifiant, nom, photo, jetons, numéros des activités validées)', 'Jusqu\'à ce que vous déconnectiez Strava, que vous retiriez l\'accès depuis Strava ou que vous supprimiez votre compte. Elles sont alors effacées et l\'accès est révoqué auprès de Strava.'],
+            ['Parcours enregistrés, favoris et propositions', 'Pendant la durée de vie du compte. Un parcours non publié est supprimé avec le compte ; un parcours publié après relecture reste visible, sans lien avec vous.'],
+            ['Demandes de génération de parcours', '30 jours, puis supprimées automatiquement (et avec le compte).'],
+            ['Trace d\'une sortie suivie', 'Sur votre appareil uniquement, jusqu\'à ce que vous la supprimiez. Jamais conservée sur nos serveurs, y compris lors de l\'envoi à Strava.'],
             ['Signalements', 'Le temps nécessaire à leur traitement et à la gestion d\'un éventuel litige. Si un compte concerné est supprimé, le signalement est conservé sans lien avec ce compte.'],
             ['Messages du formulaire de contact', 'Le temps nécessaire au traitement de la demande.'],
             ['Abonnement aux notifications push', 'Jusqu\'à sa désactivation, la suppression du compte ou le retrait de l\'autorisation dans le navigateur ou le téléphone.'],
@@ -420,15 +447,29 @@ export function PolitiqueConfidentialite() {
             <span className="legal-label">Strava, Inc. (États-Unis) :</span>{' '}
             uniquement si vous reliez votre compte Strava. Nous transmettons à
             Strava les demandes d'autorisation, de lecture et de modification
-            décrites ci-dessus, et votre navigateur affiche votre photo de
+            décrites ci-dessus, la trace d'une sortie suivie si vous choisissez
+            de l'envoyer, et votre navigateur affiche votre photo de
             profil Strava depuis les serveurs de Strava. Strava traite vos
             données selon sa propre politique de confidentialité.
           </li>
           <li>
             <span className="legal-label">API Géo de l'État (geo.api.gouv.fr) :</span>{' '}
             suggestion et vérification des communes ; seuls le code du
-            département et, pour la carte « Sportifs autour de toi », le code
-            de la commune choisie sont transmis, sans donnée de compte.
+            département, pour la carte « Sportifs autour de toi » le code de
+            la commune choisie, et pour un parcours généré son point de
+            départ (pour en connaître la commune) sont transmis, sans donnée
+            de compte.
+          </li>
+          <li>
+            <span className="legal-label">openrouteservice (HeiGIT gGmbH, Allemagne) :</span>{' '}
+            calcul des parcours générés. Nos serveurs lui transmettent le
+            point de départ (et d'arrivée), le type de parcours et la
+            distance demandés, sans aucune donnée de compte ni votre adresse IP.
+          </li>
+          <li>
+            <span className="legal-label">IGN — Géoplateforme (France) :</span>{' '}
+            altitudes des parcours. Nos serveurs lui transmettent les points
+            du tracé, sans aucune donnée de compte ni votre adresse IP.
           </li>
           <li>
             <span className="legal-label">Autorités compétentes :</span>{' '}
@@ -627,7 +668,7 @@ export function PolitiqueConfidentialite() {
 
       <hr className="legal-divider" />
 
-      <p className="legal-update">Dernière mise à jour : 6 décembre 2026</p>
+      <p className="legal-update">Dernière mise à jour : 10 décembre 2026</p>
     </div>
   );
 }

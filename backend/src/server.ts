@@ -3,6 +3,7 @@ import app, { httpServer } from "./app.js";
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { initSocket } from './socket/index.js';
 import { startActivityReminderScheduler } from './services/activityReminder.services.js';
+import { startRouteGenerationPurge } from './services/routeGeneration.services.js';
 
 const db = drizzle(process.env.DATABASE_URL!);
 const PORT = process.env.PORT || 3000;
@@ -15,6 +16,7 @@ app.get('/', (req, res) => {
 initSocket(httpServer);
 // Rappels avant les activités (la veille, puis 1 h avant).
 startActivityReminderScheduler();
+startRouteGenerationPurge();
 
 httpServer.listen(PORT, () => {
   console.log(`API 66Partners listening on port ${PORT}`);

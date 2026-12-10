@@ -1399,5 +1399,8 @@
   "La trace enregistrée est trop longue": "La grabación es demasiado larga",
   "La trace enregistrée contient des sauts de position impossibles.": "La grabación contiene saltos de posición imposibles.",
   "Strava n'a pas pu traiter la sortie. Réessaie plus tard.": "Strava no ha podido procesar la salida. Inténtalo más tarde.",
-  "Équitation": "Equitación"
+  "Équitation": "Equitación",
+  "Les parcours sont arrivés !": "¡Llegan los recorridos!",
+  "Trouve des boucles de running, vélo ou rando près de chez toi, génère la tienne et laisse-toi guider à la voix.": "Encuentra circuitos de running, bici o senderismo cerca de ti, genera el tuyo y déjate guiar por voz.",
+  "Découvrir les parcours": "Descubrir los recorridos"
 }

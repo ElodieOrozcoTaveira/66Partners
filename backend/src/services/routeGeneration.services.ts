@@ -288,8 +288,20 @@ function toGeneratedRoute(
   };
 }
 
+/** Demandes de génération gardées 30 jours (cache 7 jours, quotas du jour) : le départ peut être le domicile. */
+export const GENERATION_RETENTION_DAYS = 30;
+
 export const RouteGenerationService = {
   quota: quotaFor,
+
+  /** Supprime les demandes de plus de 30 jours (les parcours enregistrés restent). */
+  async purgeOld(): Promise<number> {
+    const deleted = await db
+      .delete(routeGenerations)
+      .where(sql`${routeGenerations.createdAt} < now() - make_interval(days => ${GENERATION_RETENTION_DAYS})`)
+      .returning({ id: routeGenerations.id });
+    return deleted.length;
+  },
 
   async generate(userId: string, input: RouteGenerateInput): Promise<GeneratedRoute> {
     const { sport, profile, kind } = await loadSport(input.sportId);
@@ -481,3 +493,15 @@ export const RouteGenerationService = {
     });
   },
 };
+
+/** Purge quotidienne des anciennes demandes de génération (jamais en test). */
+export function startRouteGenerationPurge(): void {
+  if (process.env.NODE_ENV === "test") return;
+  const purge = () => {
+    RouteGenerationService.purgeOld().catch((error) =>
+      console.error("Erreur purge des générations de parcours:", error)
+    );
+  };
+  setTimeout(purge, 60 * 1000).unref();
+  setInterval(purge, 24 * 60 * 60 * 1000).unref();
+}

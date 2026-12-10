@@ -378,3 +378,18 @@ describe("Enregistrement et « Mes parcours »", () => {
     ).toBe(404);
   });
 });
+
+describe("purge des demandes de génération", () => {
+  it("supprime les demandes de plus de 30 jours et garde les récentes", async () => {
+    const { userId } = await createUser();
+    const old = new Date(Date.now() - 31 * 24 * 60 * 60 * 1000);
+    await testDb.insert(routeGenerations).values([
+      { userId, params: {}, paramsHash: "a".repeat(64), createdAt: old },
+      { userId, params: {}, paramsHash: "b".repeat(64) },
+    ]);
+    const { RouteGenerationService } = await import("../../src/services/routeGeneration.services.js");
+    expect(await RouteGenerationService.purgeOld()).toBe(1);
+    const left = await testDb.select({ hash: routeGenerations.paramsHash }).from(routeGenerations);
+    expect(left).toEqual([{ hash: "b".repeat(64) }]);
+  });
+});
