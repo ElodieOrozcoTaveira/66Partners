@@ -233,6 +233,14 @@
       color: #ffffff;
     }
 
+    &--lock {
+      flex: none;
+      width: 100%;
+      background: #111318;
+      border-color: #111318;
+      color: #ffffff;
+    }
+
     &--danger {
       color: #b3261e;
       border-color: rgba(179, 38, 30, 0.3);
@@ -272,5 +280,129 @@
     a {
       color: #fc4c02;
     }
+  }
+}
+
+// Écran verrouillé : noir pur (pixels éteints sur OLED), touches ignorées.
+.follow-lock {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: max(1.25rem, env(safe-area-inset-top)) 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+  background: #000000;
+  color: #9ca3af;
+  font-family: "Inter", sans-serif;
+  text-align: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  overscroll-behavior: contain;
+
+  &__status,
+  &__voice {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    font-size: 0.8rem;
+    color: #6b7280;
+  }
+
+  &__instruction {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    max-width: 26rem;
+
+    strong {
+      font-family: "Manrope", sans-serif;
+      font-size: clamp(1.5rem, 7vw, 2.2rem);
+      font-weight: 800;
+      line-height: 1.2;
+      color: #e5e7eb;
+    }
+
+    small {
+      font-size: 1.15rem;
+      color: #9ca3af;
+    }
+  }
+
+  &__icon {
+    color: #9ca3af;
+
+    svg {
+      width: 40px;
+      height: 40px;
+    }
+  }
+
+  &--alert &__instruction strong,
+  &--alert &__icon {
+    color: #f87171;
+  }
+
+  &__stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    width: 100%;
+    max-width: 26rem;
+    margin: 0;
+
+    dt {
+      font-size: 0.75rem;
+      color: #6b7280;
+    }
+
+    dd {
+      margin: 0.15rem 0 0;
+      font-family: "Manrope", sans-serif;
+      font-size: 1.3rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #d1d5db;
+    }
+  }
+
+  &__hold {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    max-width: 22rem;
+    min-height: 60px;
+    border: 1.5px solid #374151;
+    border-radius: 999px;
+    background: #0b0c0f;
+    font: inherit;
+    font-weight: 700;
+    color: #d1d5db;
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  &__fill {
+    position: absolute;
+    inset: 0;
+    background: #374151;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.2s ease-out;
+  }
+
+  &__hold--holding &__fill {
+    transform: scaleX(1);
+    transition: transform 2s linear;
+  }
+
+  &__label {
+    position: relative;
   }
 }
