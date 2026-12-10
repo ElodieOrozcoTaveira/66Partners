@@ -183,6 +183,38 @@ async function loadSport(sportId: string) {
   return { sport, profile, kind };
 }
 
+/** Écart accepté entre la distance demandée et celle du tracé (±15 %). */
+export const DISTANCE_TOLERANCE = 0.15;
+/** Appels ORS au plus pour approcher la distance demandée. */
+const DISTANCE_ATTEMPTS = 3;
+
+/**
+ * ORS ne respecte la longueur demandée qu'approximativement (une boucle de
+ * 6 km peut en faire 12). Tant que l'écart dépasse la tolérance, on redemande
+ * en corrigeant la longueur par le rapport demandé / obtenu, et on garde le
+ * tracé le plus proche de la demande.
+ */
+export async function fitDistance(
+  requestedM: number,
+  attempt: (askedM: number) => Promise<OrsRoute>
+): Promise<OrsRoute> {
+  let askedM = requestedM;
+  let best: OrsRoute | null = null;
+  for (let index = 0; index < DISTANCE_ATTEMPTS; index++) {
+    let route: OrsRoute;
+    try {
+      route = await attempt(Math.round(askedM));
+    } catch (error) {
+      if (best) break; // un tracé existe déjà : on le garde plutôt qu'échouer
+      throw error;
+    }
+    if (!best || Math.abs(route.distanceM - requestedM) < Math.abs(best.distanceM - requestedM)) best = route;
+    if (Math.abs(route.distanceM - requestedM) <= requestedM * DISTANCE_TOLERANCE) break;
+    askedM = askedM * Math.min(1.6, Math.max(0.4, requestedM / Math.max(route.distanceM, 1)));
+  }
+  return best!;
+}
+
 /** Appels ORS pour une demande ; `calls` compte aussi les essais ratés. */
 async function computeRoute(
   params: { profile: OrsProfile; type: "LOOP" | "ONE_WAY"; start: LngLat; end: LngLat | null; distanceM: number | null; steepness: number | undefined; variant: number },
@@ -190,11 +222,13 @@ async function computeRoute(
 ): Promise<OrsRoute> {
   const base = { profile: params.profile, steepnessDifficulty: params.steepness };
   if (params.type === "LOOP") {
-    counter.calls += 1;
-    return OrsService.route({
-      ...base,
-      coordinates: [params.start],
-      roundTrip: { lengthM: params.distanceM!, seed: params.variant },
+    return fitDistance(params.distanceM!, (askedM) => {
+      counter.calls += 1;
+      return OrsService.route({
+        ...base,
+        coordinates: [params.start],
+        roundTrip: { lengthM: askedM, seed: params.variant },
+      });
     });
   }
   if (params.end) {
@@ -203,14 +237,15 @@ async function computeRoute(
   }
   // Aller simple sans arrivée : direction différente à chaque variante (angle
   // d'or), puis un second essai à 90° si aucun chemin n'atteint ce point.
-  const reach = params.distanceM! / ONE_WAY_DETOUR_RATIO;
   const bearing = (params.variant * 137.508) % 360;
   let lastError: unknown;
   for (const offset of [0, 90]) {
-    counter.calls += 1;
     try {
-      const end = destinationPoint(params.start, (bearing + offset) % 360, reach);
-      return await OrsService.route({ ...base, coordinates: [params.start, end] });
+      return await fitDistance(params.distanceM!, (askedM) => {
+        counter.calls += 1;
+        const end = destinationPoint(params.start, (bearing + offset) % 360, askedM / ONE_WAY_DETOUR_RATIO);
+        return OrsService.route({ ...base, coordinates: [params.start, end] });
+      });
     } catch (error) {
       lastError = error;
       if (!(error instanceof OrsError && (error.orsCode === 2009 || error.orsCode === 2010))) throw error;
@@ -332,7 +367,9 @@ export const RouteGenerationService = {
       steepness: profile.startsWith("cycling-") ? STEEPNESS_BY_LEVEL[level] : undefined,
       variant: input.variant,
     };
-    const paramsHash = createHash("sha256").update(JSON.stringify(params)).digest("hex");
+    // « fit » : version du calcul ; les anciens résultats en cache (distance non
+    // corrigée) ne sont plus resservis.
+    const paramsHash = createHash("sha256").update(JSON.stringify({ ...params, fit: 2 })).digest("hex");
 
     // Cache : même demande déjà calculée récemment (par n'importe quel membre).
     const [cached] = await db
