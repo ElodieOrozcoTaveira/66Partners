@@ -47,6 +47,7 @@ const SPORT_VISUALS: Record<string, SportVisual> = {
   Yoga: { icon: "yoga", color: ORANGE },
   Roller: { icon: "roller-skate", color: ROSE },
   Trail: { icon: "run-fast", color: TURQUOISE },
+  "Équitation": { icon: "horse-variant", color: VERT },
 };
 
 export function getSportVisual(sportName: string): SportVisual {

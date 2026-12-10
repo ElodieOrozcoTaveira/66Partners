@@ -34,6 +34,7 @@ const SPORT_PHOTOS: Record<string, LocalImage> = {
   Marche: require("../../assets/images/sports/randonnee.jpg"),
   Roller: require("../../assets/images/sports/roller.jpg"),
   Trail: require("../../assets/images/sports/trail.jpg"),
+  "Équitation": require("../../assets/images/sports/equitation.jpg"),
 };
 
 export function getSportPhoto(sportName: string): LocalImage {

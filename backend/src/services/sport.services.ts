@@ -60,7 +60,8 @@ export class SportService {
       .leftJoin(participations, eq(participations.activityId, activities.id))
       .leftJoin(sportFavorites, eq(sportFavorites.sportId, sports.id))
       .groupBy(sports.id)
-      .orderBy(sports.name);
+      // Collation française : « Équitation » se range avec les E, pas après « Yoga »
+      .orderBy(sql`${sports.name} collate "fr-x-icu"`);
 
     return rows.map((row) => ({
       ...row,

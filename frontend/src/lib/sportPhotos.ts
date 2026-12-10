@@ -27,6 +27,7 @@ const sportPhotos: Record<string, string> = {
   Marche: "/sports/randonnee.webp",
   Roller:"/sports/roller.webp",
   Trail: "/sports/trail.webp",
+  "Équitation": "/sports/equitation.webp",
 };
 
 export function getSportPhoto(sportName: string): string {

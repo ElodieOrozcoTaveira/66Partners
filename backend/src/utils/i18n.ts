@@ -95,6 +95,7 @@ const ES: Record<string, string> = {
   VTT: "BTT",
   Volleyball: "Voleibol",
   Roller: "Patinaje",
+  "Équitation": "Equitación",
 };
 
 const EN: Record<string, string> = {
@@ -174,6 +175,7 @@ const EN: Record<string, string> = {
   "Randonnée": "Hiking",
   VTT: "Mountain biking",
   Roller: "Inline skating",
+  "Équitation": "Horse riding",
 };
 
 const DICTIONARIES: Record<Language, Record<string, string>> = { fr: {}, es: ES, en: EN };
