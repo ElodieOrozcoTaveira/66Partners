@@ -115,6 +115,7 @@
   }
 
   // Pastille « Nouveau » menant à la section NouveauLook.
+  // Bandeau « Nouveau » : étiquette fixe + nouveautés qui défilent (cf. Home.tsx).
   &__new {
     display: inline-flex;
     align-items: center;
@@ -122,7 +123,7 @@
     max-width: 100%;
     // Un peu détachée du titre, au-dessus du bloc de texte.
     margin-bottom: 1rem;
-    padding: 0.3rem 0.85rem 0.3rem 0.3rem;
+    padding: 0.3rem 0.7rem 0.3rem 0.3rem;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.16);
     border: 1px solid rgba(255, 255, 255, 0.35);
@@ -130,7 +131,6 @@
     color: #ffffff;
     font-size: 0.85rem;
     font-weight: 600;
-    text-decoration: none;
     transition: background-color 0.2s ease;
 
     &:hover {
@@ -139,6 +139,92 @@
 
     svg {
       flex-shrink: 0;
+    }
+  }
+
+  // Toutes les nouveautés occupent la même case : la largeur suit la plus longue.
+  &__new-track {
+    display: grid;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  &__new-item {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+    opacity: 0;
+    transform: translateY(110%);
+    visibility: hidden;
+    transition: transform 0.45s ease, opacity 0.45s ease, visibility 0s linear 0.45s;
+
+    &.is-active {
+      opacity: 1;
+      transform: translateY(0);
+      visibility: visible;
+      transition: transform 0.45s ease, opacity 0.45s ease, visibility 0s;
+    }
+
+    // La nouveauté qui s'en va remonte, la suivante arrive par le bas.
+    &:not(.is-active) {
+      transform: translateY(-110%);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &,
+      &:not(.is-active) {
+        transform: none;
+      }
+    }
+  }
+
+  &__new-text {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  &__new-dots {
+    display: inline-flex;
+    gap: 0.3rem;
+    margin-left: 0.15rem;
+
+    button {
+      width: 6px;
+      height: 6px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+      transition: width 0.3s ease, background-color 0.3s ease;
+
+      &.is-active {
+        width: 16px;
+        background: variables.$jaune;
+      }
+    }
+  }
+
+  // Téléphone : le texte passe sur deux lignes plutôt que d'être tronqué.
+  @media (max-width: 540px) {
+    &__new {
+      border-radius: 1.1rem;
+      padding-right: 0.8rem;
+    }
+
+    &__new-item > svg:first-child,
+    &__new-dots {
+      display: none;
+    }
+
+    &__new-text {
+      white-space: normal;
+      line-height: 1.3;
     }
   }
 
