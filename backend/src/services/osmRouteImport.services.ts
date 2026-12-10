@@ -62,7 +62,6 @@ const LOOP_TOLERANCE_M = 200;
 
 export type SkipReason =
   | "not_a_route"
-  | "unnamed"
   | "inactive"
   | "parent_relation"
   | "incomplete"
@@ -80,6 +79,8 @@ export interface ImportStats {
   pruned: number;
   /** Rattachements déduits (Trail, Running), toutes zones confondues. */
   derivedSports: number;
+  /** Itinéraires récupérés : nommés à l'import, voies remises dans l'ordre, tronçon principal. */
+  recovered: { autoNamed: number; reordered: number; partial: number };
 }
 
 interface OsmWay {
@@ -166,7 +167,11 @@ export async function readOpl(path: string) {
 export interface RouteCandidate {
   sourceRef: string;
   sourceUpdatedAt: Date;
-  name: string;
+  /** Null : relation sans nom ni référence, nommée à l'import (« Boucle de 8 km à Céret »). */
+  name: string | null;
+  /** Tags from / to (départ, arrivée) pour nommer un aller simple sans nom. */
+  from: string | null;
+  to: string | null;
   description: string | null;
   sportNames: string[];
   wayLines: LngLat[][];
@@ -180,9 +185,8 @@ export function toCandidate(relation: OsmRelation, ways: Map<number, OsmWay>): R
   const { tags } = relation;
   const routeType = ROUTE_TYPES[tags.route ?? ""];
   if (tags.type !== "route" || !routeType) return "not_a_route";
-  // À défaut de nom, la référence balisée (ex. « PR12 »).
+  // À défaut de nom, la référence balisée (ex. « PR12 ») ; sinon nommée à l'import.
   const name = (tags["name:fr"] ?? tags.name ?? tags.ref ?? "").trim();
-  if (!name) return "unnamed";
   if (INACTIVE_STATES.has(tags.state ?? "")) return "inactive";
   if (relation.members.some((member) => member.type === "r")) return "parent_relation";
 
@@ -201,7 +205,9 @@ export function toCandidate(relation: OsmRelation, ways: Map<number, OsmWay>): R
   return {
     sourceRef: `relation/${relation.id}`,
     sourceUpdatedAt: new Date(relation.timestamp),
-    name: name.slice(0, 200),
+    name: name ? name.slice(0, 200) : null,
+    from: tags.from?.trim() || null,
+    to: tags.to?.trim() || null,
     description: description ? description.slice(0, 2000) : null,
     sportNames: routeType.sports,
     wayLines,
@@ -221,7 +227,7 @@ export const MAX_JOIN_GAP_M = 25;
  * plus de MAX_JOIN_GAP_M (membres dans le désordre, tronçon manquant,
  * variantes) : le tracé ne serait pas un parcours continu.
  */
-export function chainWays(wayLines: LngLat[][]): LngLat[] | null {
+export function chainWays(wayLines: LngLat[][], maxGapM = MAX_JOIN_GAP_M): LngLat[] | null {
   const [first, ...rest] = wayLines;
   if (!first) return null;
   const line = [...first];
@@ -237,12 +243,104 @@ export function chainWays(wayLines: LngLat[][]): LngLat[] | null {
     const tail = line[line.length - 1]!;
     const toStart = haversineM(tail, wayStart);
     const toEnd = haversineM(tail, wayEnd);
-    if (Math.min(toStart, toEnd) > MAX_JOIN_GAP_M) return null;
+    if (Math.min(toStart, toEnd) > maxGapM) return null;
     const oriented = toStart <= toEnd ? way : [...way].reverse();
     // Voies jointives : le nœud commun n'est pas répété.
     line.push(...(Math.min(toStart, toEnd) === 0 ? oriented.slice(1) : oriented));
   }
   return line;
+}
+
+/** Écart maximal (m) comblé quand les voies sont remises dans l'ordre. */
+export const MAX_REORDER_GAP_M = 100;
+/** Plus long tronçon continu gardé s'il couvre au moins 80 % de l'itinéraire. */
+export const MIN_PARTIAL_SHARE = 0.8;
+
+/**
+ * Enchaîne les voies dans l'ordre géographique, quel que soit leur ordre dans
+ * la relation : à partir d'une voie de départ, on rattache à chaque extrémité
+ * la voie la plus proche. Null si une voie reste à plus de maxGapM ou si les
+ * voies se ramifient (variantes) au point qu'aucun départ ne donne une ligne.
+ */
+export function reorderWays(wayLines: LngLat[][], maxGapM: number): LngLat[] | null {
+  // Départs essayés : extrémités « libres » d'abord (voie la plus éloignée des autres).
+  const tries = Math.min(wayLines.length, 8);
+  for (let first = 0; first < tries; first++) {
+    const pool = [...wayLines];
+    const line = [...pool.splice(first, 1)[0]!];
+    let complete = true;
+    while (pool.length > 0) {
+      const head = line[0]!;
+      const tail = line[line.length - 1]!;
+      let best = { index: -1, gap: Infinity, reverse: false, atHead: false };
+      pool.forEach((way, index) => {
+        const options = [
+          { gap: haversineM(tail, way[0]!), reverse: false, atHead: false },
+          { gap: haversineM(tail, way[way.length - 1]!), reverse: true, atHead: false },
+          { gap: haversineM(head, way[way.length - 1]!), reverse: false, atHead: true },
+          { gap: haversineM(head, way[0]!), reverse: true, atHead: true },
+        ];
+        for (const option of options) if (option.gap < best.gap) best = { index, ...option };
+      });
+      if (best.gap > maxGapM) {
+        complete = false;
+        break;
+      }
+      const way = pool.splice(best.index, 1)[0]!;
+      const oriented = best.reverse ? [...way].reverse() : way;
+      if (best.atHead) line.unshift(...(best.gap === 0 ? oriented.slice(0, -1) : oriented));
+      else line.push(...(best.gap === 0 ? oriented.slice(1) : oriented));
+    }
+    if (complete) return line;
+  }
+  return null;
+}
+
+/** Plus long tronçon continu (voies dans l'ordre de la relation, écarts ≤ 25 m). */
+export function longestPiece(wayLines: LngLat[][]): LngLat[] {
+  let best: LngLat[] = [];
+  let start = 0;
+  for (let end = 1; end <= wayLines.length; end++) {
+    const chained = chainWays(wayLines.slice(start, end));
+    if (!chained) {
+      start = end - 1;
+      continue;
+    }
+    if (lineLengthM(chained) > lineLengthM(best)) best = chained;
+  }
+  return best;
+}
+
+export type AssemblyMethod = "ordered" | "reordered" | "partial";
+
+/**
+ * Tracé d'une relation : dans l'ordre des membres, sinon remis dans l'ordre
+ * géographique (écarts ≤ 100 m), sinon son plus long tronçon continu s'il en
+ * couvre au moins 80 %. Null sinon.
+ */
+export function assembleRoute(wayLines: LngLat[][]): { coordinates: LngLat[]; method: AssemblyMethod } | null {
+  const ordered = chainWays(wayLines);
+  if (ordered) return { coordinates: ordered, method: "ordered" };
+  const reordered = reorderWays(wayLines, MAX_REORDER_GAP_M);
+  if (reordered) return { coordinates: reordered, method: "reordered" };
+  const total = wayLines.reduce((sum, way) => sum + lineLengthM(way), 0);
+  const piece = longestPiece(wayLines);
+  if (piece.length > 1 && lineLengthM(piece) >= total * MIN_PARTIAL_SHARE) return { coordinates: piece, method: "partial" };
+  return null;
+}
+
+/** « 7,5 km » sous 10 km, « 12 km » au-delà. */
+function formatKmFr(distanceM: number): string {
+  const km = distanceM / 1000;
+  return km < 10 ? `${km.toFixed(1).replace(".", ",").replace(",0", "")} km` : `${Math.round(km)} km`;
+}
+
+/** Nom d'un itinéraire balisé sans nom dans OSM. */
+export function autoRouteName(options: { isLoop: boolean; distanceM: number; city: string; from: string | null; to: string | null }): string {
+  const distance = formatKmFr(options.distanceM);
+  if (options.isLoop) return `Boucle de ${distance} à ${options.city}`;
+  if (options.from && options.to) return `${options.from} – ${options.to}`.slice(0, 200);
+  return `Itinéraire de ${distance} depuis ${options.city}`;
 }
 
 export async function importOsmRoutes(options: {
@@ -255,6 +353,7 @@ export async function importOsmRoutes(options: {
   const log = options.log ?? (() => undefined);
   const stats: ImportStats = {
     relations: 0, created: 0, updated: 0, unchanged: 0, withoutElevation: 0, skipped: {}, pruned: 0, derivedSports: 0,
+    recovered: { autoNamed: 0, reordered: 0, partial: 0 },
   };
   const skip = (reason: SkipReason) => {
     stats.skipped[reason] = (stats.skipped[reason] ?? 0) + 1;
@@ -302,11 +401,12 @@ export async function importOsmRoutes(options: {
       return;
     }
 
-    const coordinates = chainWays(candidate.wayLines);
-    if (!coordinates) {
+    const assembled = assembleRoute(candidate.wayLines);
+    if (!assembled) {
       skip("not_continuous");
       return;
     }
+    const { coordinates, method } = assembled;
     const distanceM = Math.round(lineLengthM(coordinates));
     if (distanceM < candidate.minKm * 1000 || distanceM > candidate.maxKm * 1000) {
       skip("length");
@@ -330,9 +430,16 @@ export async function importOsmRoutes(options: {
     if (!elevation) stats.withoutElevation += 1;
 
     const kind = SPORT_ACTIVITY_KIND[candidate.sportNames[0]!]!;
+    const isLoop = haversineM(coordinates[0]!, coordinates[coordinates.length - 1]!) <= LOOP_TOLERANCE_M;
+    if (!candidate.name) stats.recovered.autoNamed += 1;
+    if (method !== "ordered") stats.recovered[method] += 1;
+    const partialNote = "Tracé principal de l'itinéraire : une petite partie manque dans OpenStreetMap.";
     const values = {
-      name: candidate.name,
-      description: candidate.description,
+      name: candidate.name ?? autoRouteName({ isLoop, distanceM, city: commune.name, from: candidate.from, to: candidate.to }),
+      description:
+        method === "partial"
+          ? [candidate.description, partialNote].filter(Boolean).join("\n\n")
+          : candidate.description,
       geom: coordinates,
       startCity: commune.name,
       startInseeCode: commune.inseeCode,
@@ -345,7 +452,7 @@ export async function importOsmRoutes(options: {
       maxAltitudeM: elevation?.maxAltitudeM ?? null,
       elevationProfile: elevation?.profile ?? null,
       elevationSource: elevation?.source ?? null,
-      isLoop: haversineM(coordinates[0]!, coordinates[coordinates.length - 1]!) <= LOOP_TOLERANCE_M,
+      isLoop,
       difficulty: estimateDifficulty(kind, distanceM, elevation?.ascentM ?? null),
       terrain: terrainPercentages(candidate.terrainLengths) satisfies RouteTerrain,
       source: "OSM" as const,
