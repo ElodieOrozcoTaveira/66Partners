@@ -18,6 +18,15 @@ const GEO_API_URL = process.env.GEO_API_URL ?? "https://geo.api.gouv.fr";
 const TIMEOUT_MS = 30_000;
 const MAX_ATTEMPTS = 3;
 
+export interface CommuneWithCentre {
+  name: string;
+  inseeCode: string;
+  departmentCode: string;
+  population: number;
+  /** [longitude, latitude] */
+  centre: [number, number];
+}
+
 export interface CommuneAtPoint {
   name: string;
   inseeCode: string;
@@ -110,6 +119,25 @@ export const CommuneService = {
     const [commune] = await getJson<GeoApiCommune[]>(url);
     if (!commune) return null;
     return { name: commune.nom, inseeCode: commune.code, departmentCode: commune.codeDepartement };
+  },
+
+  /** Communes d'un département avec population et centre (boucles pré-générées). */
+  async listWithCentre(departmentCode: string): Promise<CommuneWithCentre[]> {
+    const url = new URL(`/departements/${encodeURIComponent(departmentCode)}/communes`, GEO_API_URL);
+    url.searchParams.set("fields", "nom,code,codeDepartement,population,centre");
+    url.searchParams.set("format", "json");
+    const data = await getJson<
+      { nom: string; code: string; codeDepartement: string; population?: number; centre?: { coordinates: [number, number] } }[]
+    >(url);
+    return data
+      .filter((commune) => commune.centre)
+      .map((commune) => ({
+        name: commune.nom,
+        inseeCode: commune.code,
+        departmentCode: commune.codeDepartement,
+        population: commune.population ?? 0,
+        centre: commune.centre!.coordinates,
+      }));
   },
 
   /** Contours des communes des départements donnés (un appel par département). */
