@@ -7,6 +7,7 @@ import {
   Download,
   ExternalLink,
   Flag,
+  Lock,
   Navigation,
   Pause,
   Play,
@@ -42,6 +43,7 @@ import {
   uploadRecording,
   type RecordingUploadResult,
 } from "../../api/strava";
+import FollowLock from "./FollowLock";
 import "./SuivreParcours.scss";
 
 const FollowMap = lazy(() => import("../../components/FollowMap/FollowMap"));
@@ -88,6 +90,7 @@ export default function SuivreParcours() {
   const [voiceOn, setVoiceOn] = useState(() => localStorage.getItem(VOICE_KEY) !== "off");
   const [now, setNow] = useState(() => Date.now());
   const [arrived, setArrived] = useState(false);
+  const [locked, setLocked] = useState(false);
 
   const recordingRef = useRef<StoredRecording | null>(null);
   const alongRef = useRef<number | null>(null);
@@ -343,6 +346,28 @@ export default function SuivreParcours() {
       : 0);
   const remainingM = track ? Math.max(0, totalM - track.alongM) : totalM;
   const upcoming = track && route.instructions?.length ? nextInstruction(route.instructions, cumulative, track.alongM) : null;
+  const guidance = offRoute
+    ? {
+        icon: <AlertTriangle size={22} />,
+        title: t("Hors du parcours"),
+        detail: track ? t("à {{distance}} du tracé", { distance: roundedMeters(track.offRouteM) }) : undefined,
+        alert: true,
+      }
+    : arrived
+      ? { icon: <Flag size={22} />, title: t("Arrivée !"), detail: undefined, alert: false }
+      : upcoming
+        ? {
+            icon: <Navigation size={22} />,
+            title: instructionText(upcoming.instruction),
+            detail: t("dans {{distance}}", { distance: roundedMeters(upcoming.inM) }),
+            alert: false,
+          }
+        : {
+            icon: <Navigation size={22} />,
+            title: route.source === "OSM" ? t("Suis le balisage") : t("Suis le tracé"),
+            detail: position ? t("Sur le parcours") : t("Recherche de ta position…"),
+            alert: false,
+          };
 
   if (phase === "finished") {
     return (
@@ -374,37 +399,12 @@ export default function SuivreParcours() {
           <X size={20} />
         </button>
         {phase === "active" && (
-          <div className={`follow-page__banner${offRoute ? " follow-page__banner--alert" : ""}`} role="status" aria-live="polite">
-            {offRoute ? (
-              <>
-                <AlertTriangle size={22} />
-                <span>
-                  <strong>{t("Hors du parcours")}</strong>
-                  {track && <small>{t("à {{distance}} du tracé", { distance: roundedMeters(track.offRouteM) })}</small>}
-                </span>
-              </>
-            ) : arrived ? (
-              <>
-                <Flag size={22} />
-                <strong>{t("Arrivée !")}</strong>
-              </>
-            ) : upcoming ? (
-              <>
-                <Navigation size={22} />
-                <span>
-                  <strong>{instructionText(upcoming.instruction)}</strong>
-                  <small>{t("dans {{distance}}", { distance: roundedMeters(upcoming.inM) })}</small>
-                </span>
-              </>
-            ) : (
-              <>
-                <Navigation size={22} />
-                <span>
-                  <strong>{route.source === "OSM" ? t("Suis le balisage") : t("Suis le tracé")}</strong>
-                  <small>{position ? t("Sur le parcours") : t("Recherche de ta position…")}</small>
-                </span>
-              </>
-            )}
+          <div className={`follow-page__banner${guidance.alert ? " follow-page__banner--alert" : ""}`} role="status" aria-live="polite">
+            {guidance.icon}
+            <span>
+              <strong>{guidance.title}</strong>
+              {guidance.detail && <small>{guidance.detail}</small>}
+            </span>
           </div>
         )}
       </header>
@@ -430,7 +430,9 @@ export default function SuivreParcours() {
               </p>
             )}
             <ul className="follow-page__tips">
-              <li>{t("Garde l'écran allumé et la page ouverte : sur un site web, le suivi s'arrête quand le téléphone se verrouille.")}</li>
+              <li>{t("Garde la page ouverte et n'appuie pas sur le bouton de verrouillage du téléphone : sur un site web, le suivi s'arrête quand l'écran s'éteint.")}</li>
+              <li>{t("Pour courir téléphone en poche, touche « Verrouiller l'écran » : il passe au noir, ignore les touches et la voix continue.")}</li>
+              <li>{t("Sur iPhone, désactive le mode Économie d'énergie pendant la sortie : il peut éteindre l'écran quand même.")}</li>
               <li>{t("Ta trace reste sur ton téléphone. À la fin, tu choisis de l'envoyer vers Strava ou de la télécharger.")}</li>
               <li>{t("Tracé et indications sont des estimations : fie-toi toujours au terrain et à la signalisation.")}</li>
             </ul>
@@ -464,6 +466,10 @@ export default function SuivreParcours() {
               </div>
             </dl>
             {recording?.paused && <p className="follow-page__note">{t("En pause : la trace n'est pas enregistrée.")}</p>}
+            <button type="button" className="follow-page__btn follow-page__btn--lock" onClick={() => setLocked(true)}>
+              <Lock size={16} />
+              {t("Verrouiller l'écran")}
+            </button>
             <div className="follow-page__actions">
               <button
                 type="button"
@@ -486,6 +492,23 @@ export default function SuivreParcours() {
           </>
         )}
       </section>
+
+      {phase === "active" && locked && (
+        <FollowLock
+          icon={guidance.icon}
+          title={guidance.title}
+          detail={guidance.detail}
+          alert={guidance.alert}
+          stats={[
+            { label: t("Parcouru"), value: formatKm(doneM) },
+            { label: t("Durée"), value: formatClock(runningS) },
+            { label: t("Reste"), value: formatKm(remainingM) },
+          ]}
+          paused={Boolean(recording?.paused)}
+          voiceOn={voiceOn}
+          onUnlock={() => setLocked(false)}
+        />
+      )}
     </div>
   );
 }
