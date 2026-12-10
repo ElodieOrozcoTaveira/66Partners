@@ -207,6 +207,49 @@ describe("POST /api/routes/generate", () => {
     expect((orsBodies[1]!.options as { round_trip: { seed: number } }).round_trip.seed).toBe(1);
   });
 
+  const replyDistances = (distances: (number | "error")[]) => {
+    let index = 0;
+    orsReply = () => {
+      const distance = distances[Math.min(index++, distances.length - 1)]!;
+      return distance === "error"
+        ? jsonResponse({ error: { code: 2099, message: "Unknown error" } }, 500)
+        : jsonResponse(orsResponse(LOOP, distance));
+    };
+  };
+  const askedLengths = () => orsBodies.map((body) => (body.options as { round_trip: { length: number } }).round_trip.length);
+
+  it("boucle trop longue : redemande avec une longueur corrigée", async () => {
+    const { token } = await createUser();
+    replyDistances([12_000, 6_300]);
+    const res = await generate(token, loopRequest(hiking, { distanceKm: 6 }));
+    expect(res.status).toBe(200);
+    // 6 km demandés, 12 km obtenus : on redemande 3 km, même variante.
+    expect(askedLengths()).toEqual([6000, 3000]);
+    expect((orsBodies[1]!.options as { round_trip: { seed: number } }).round_trip.seed).toBe(0);
+    expect(res.body.generation.distanceM).toBe(6300);
+    const [generation] = await testDb.select().from(routeGenerations);
+    expect(generation!.orsCalls).toBe(2);
+    expect(res.body.generation.quota.used).toBe(1);
+  });
+
+  it("garde le tracé le plus proche après trois essais", async () => {
+    const { token } = await createUser();
+    replyDistances([12_000, 4_000, 7_500]);
+    const res = await generate(token, loopRequest(hiking, { distanceKm: 6 }));
+    expect(res.status).toBe(200);
+    expect(orsBodies).toHaveLength(3);
+    expect(res.body.generation.distanceM).toBe(7500);
+  });
+
+  it("garde le premier tracé si l'essai de correction échoue", async () => {
+    const { token } = await createUser();
+    replyDistances([12_000, "error"]);
+    const res = await generate(token, loopRequest(hiking, { distanceKm: 6 }));
+    expect(res.status).toBe(200);
+    expect(orsBodies).toHaveLength(2);
+    expect(res.body.generation.distanceM).toBe(12_000);
+  });
+
   it("aller simple sans arrivée : vise un point dans la direction de la variante", async () => {
     const { token } = await createUser();
     const res = await generate(token, { sportId: hiking, type: "ONE_WAY", start: PERPIGNAN, distanceKm: 13 });
@@ -227,7 +270,7 @@ describe("POST /api/routes/generate", () => {
       calls += 1;
       return calls === 1
         ? jsonResponse({ error: { code: 2010, message: "Could not find routable point" } }, 404)
-        : jsonResponse(orsResponse());
+        : jsonResponse(orsResponse(LOOP, 13_200));
     };
     const res = await generate(token, { sportId: hiking, type: "ONE_WAY", start: PERPIGNAN, distanceKm: 13 });
     expect(res.status).toBe(200);
