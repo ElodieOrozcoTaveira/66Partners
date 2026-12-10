@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { eq, sql } from "drizzle-orm";
 import { routes, routeSports, sports } from "../../src/db/schema.js";
-import { chainWays, importOsmRoutes } from "../../src/services/osmRouteImport.services.js";
+import { assembleRoute, autoRouteName, chainWays, importOsmRoutes, reorderWays } from "../../src/services/osmRouteImport.services.js";
 import { closeTestDb, resetAll, testDb } from "../helpers/db.js";
 
 /**
@@ -28,8 +28,9 @@ const OPL = [
   "w13 v1 dV c0 t2026-01-01T00:00:00Z i0 u Thighway=track Nn7,n8",
   // Retenue : boucle nommée (nom échappé à la manière d'OPL).
   "r100 v3 dV c0 t2026-05-01T10:00:00Z i0 u Troute=hiking,type=route,name=Boucle%20%des%20%Vignes,description=Petit%20%tour Mw10@,w11@,n1@guidepost",
-  // Rejetées.
+  // Retenue aussi : sans nom dans OSM, nommée à l'import.
   "r101 v1 dV c0 t2026-05-01T10:00:00Z i0 u Troute=hiking,type=route Mw10@",
+  // Rejetées.
   "r102 v1 dV c0 t2026-05-01T10:00:00Z i0 u Troute=hiking,type=superroute,name=GR Mr100@",
   "r103 v1 dV c0 t2026-05-01T10:00:00Z i0 u Troute=mtb,type=route,name=Trous Mw12@,w13@",
   "r104 v1 dV c0 t2026-05-01T10:00:00Z i0 u Troute=bicycle,type=route,name=Incomplet Mw10@,w999@",
@@ -99,9 +100,9 @@ describe("importOsmRoutes", () => {
   it("importe les itinéraires valides et explique les rejets", async () => {
     const stats = await importOsmRoutes({ oplPath, departments: ["66"] });
 
-    expect(stats.created).toBe(1);
+    expect(stats.created).toBe(2);
+    expect(stats.recovered).toEqual({ autoNamed: 1, reordered: 0, partial: 0 });
     expect(stats.skipped).toEqual({
-      unnamed: 1,
       not_a_route: 1,
       not_continuous: 1,
       incomplete: 1,
@@ -126,7 +127,14 @@ describe("importOsmRoutes", () => {
         sourceAttribution: routes.sourceAttribution,
         elevationProfile: routes.elevationProfile,
       })
-      .from(routes);
+      .from(routes)
+      .where(eq(routes.sourceRef, "relation/100"));
+
+    const [unnamed] = await testDb
+      .select({ name: routes.name, isLoop: routes.isLoop })
+      .from(routes)
+      .where(eq(routes.sourceRef, "relation/101"));
+    expect(unnamed).toEqual({ name: "Itinéraire de 2,2 km depuis Perpignan", isLoop: false });
 
     expect(route).toMatchObject({
       name: "Boucle des Vignes",
@@ -159,7 +167,7 @@ describe("importOsmRoutes", () => {
       SELECT count(*)::int AS count FROM routes
       WHERE ST_DWithin(start_point, ST_SetSRID(ST_MakePoint(2.895, 42.70), 4326)::geography, 5000)
     `);
-    expect(nearby.rows[0]!.count).toBe(1);
+    expect(nearby.rows[0]!.count).toBe(2);
   });
 
   it("ne recalcule pas un itinéraire inchangé dans OSM", async () => {
@@ -167,7 +175,7 @@ describe("importOsmRoutes", () => {
     fetchMock.mockClear();
 
     const stats = await importOsmRoutes({ oplPath, departments: ["66"] });
-    expect(stats.unchanged).toBe(1);
+    expect(stats.unchanged).toBe(2);
     expect(stats.created).toBe(0);
     // Seuls les contours des communes sont rechargés : aucun appel à l'IGN.
     const urls = fetchMock.mock.calls.map(([input]) => String(input));
@@ -177,7 +185,7 @@ describe("importOsmRoutes", () => {
   it("écarte un départ hors des départements demandés", async () => {
     const stats = await importOsmRoutes({ oplPath, departments: ["34"] });
     expect(stats.created).toBe(0);
-    expect(stats.skipped.outside_area).toBe(1);
+    expect(stats.skipped.outside_area).toBe(2);
   });
 
   it("enregistre le parcours sans dénivelé quand l'IGN ne couvre pas le tracé", async () => {
@@ -190,7 +198,7 @@ describe("importOsmRoutes", () => {
     });
 
     const stats = await importOsmRoutes({ oplPath, departments: ["66"] });
-    expect(stats.withoutElevation).toBe(1);
+    expect(stats.withoutElevation).toBe(2);
     const [route] = await testDb
       .select({ ascentM: routes.ascentM, difficulty: routes.difficulty, profile: routes.elevationProfile })
       .from(routes);
@@ -220,5 +228,41 @@ describe("chainWays", () => {
     expect(chainWays([[[0, 0], [0, 0.001]], [[0, 0.0011], [0, 0.002]]])).toHaveLength(4);
     // ~111 m d'écart : pas un parcours continu.
     expect(chainWays([[[0, 0], [0, 0.001]], [[0, 0.002], [0, 0.003]]])).toBeNull();
+  });
+});
+
+describe("assembleRoute", () => {
+  it("remet dans l'ordre des voies saisies dans le désordre", () => {
+    const result = assembleRoute([
+      [[0, 0.002], [0, 0.003]],
+      [[0, 0], [0, 0.001]],
+      [[0, 0.001], [0, 0.002]],
+    ]);
+    expect(result?.method).toBe("reordered");
+    expect(result?.coordinates).toHaveLength(4);
+    expect(result?.coordinates[0]![1]).toBeCloseTo(0.003);
+  });
+
+  it("comble un écart de moins de 100 m une fois les voies remises dans l'ordre", () => {
+    // ~67 m entre les deux voies, données dans le désordre.
+    expect(reorderWays([[[0, 0.0016], [0, 0.003]], [[0, 0], [0, 0.001]]], 100)).toHaveLength(4);
+    expect(reorderWays([[[0, 0.0016], [0, 0.003]], [[0, 0], [0, 0.001]]], 25)).toBeNull();
+  });
+
+  it("garde le plus long tronçon continu s'il couvre au moins 80 % de l'itinéraire", () => {
+    const long: [number, number][] = [[0, 0], [0, 0.01]];
+    const short: [number, number][] = [[0, 0.05], [0, 0.051]];
+    expect(assembleRoute([long, short])).toEqual({ coordinates: long, method: "partial" });
+    // Deux moitiés éloignées : rien n'est gardé.
+    expect(assembleRoute([long, [[0, 0.05], [0, 0.06]]])).toBeNull();
+  });
+});
+
+describe("autoRouteName", () => {
+  it("nomme une boucle, un aller simple avec départ et arrivée, ou à défaut d'après la commune", () => {
+    expect(autoRouteName({ isLoop: true, distanceM: 7_530, city: "Céret", from: null, to: null })).toBe("Boucle de 7,5 km à Céret");
+    expect(autoRouteName({ isLoop: true, distanceM: 8_020, city: "Céret", from: null, to: null })).toBe("Boucle de 8 km à Céret");
+    expect(autoRouteName({ isLoop: false, distanceM: 12_400, city: "Prades", from: "Prades", to: "Molitg" })).toBe("Prades – Molitg");
+    expect(autoRouteName({ isLoop: false, distanceM: 12_400, city: "Prades", from: null, to: null })).toBe("Itinéraire de 12 km depuis Prades");
   });
 });
