@@ -177,7 +177,7 @@ async function selectMembers(
       .from(userSports)
       .innerJoin(sports, eq(sports.id, userSports.sportId))
       .where(inArray(userSports.userId, rows.map((row) => row.id)))
-      .orderBy(asc(sports.name));
+      .orderBy(sql`${sports.name} collate "fr-x-icu"`);
     for (const { userId, ...sport } of sportRows) {
       sportsByUser.set(userId, [...(sportsByUser.get(userId) ?? []), sport]);
     }

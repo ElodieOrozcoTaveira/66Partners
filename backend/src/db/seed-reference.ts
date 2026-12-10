@@ -30,6 +30,7 @@ const sportNames = [
   "Marche",
   "Roller",
   "Trail",
+  "Équitation",
 ];
 
 /**
