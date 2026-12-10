@@ -76,7 +76,7 @@ const STEEPNESS_BY_LEVEL: Record<SportLevel, number> = {
 const CACHE_DAYS = 7;
 const SRTM_SOURCE = "SRTM (openrouteservice)";
 /** Tracé dérivé des données OpenStreetMap (via ORS) : même licence. */
-const GENERATED_LICENSE = "ODbL-1.0";
+export const GENERATED_LICENSE = "ODbL-1.0";
 export const GENERATED_ATTRIBUTION = "© openrouteservice.org by HeiGIT · © contributeurs OpenStreetMap";
 /** Aller simple sans arrivée : ratio distance réelle / vol d'oiseau visé. */
 const ONE_WAY_DETOUR_RATIO = 1.3;
@@ -220,7 +220,7 @@ async function computeRoute(
 }
 
 /** Tracé ORS → résultat enregistré (altimétrie IGN, commune, terrain). */
-async function buildResult(route: OrsRoute, type: "LOOP" | "ONE_WAY"): Promise<GeneratedRouteResult> {
+export async function buildResult(route: OrsRoute, type: "LOOP" | "ONE_WAY"): Promise<GeneratedRouteResult> {
   const { coordinates } = route;
   let elevation = null;
   try {
