@@ -15,6 +15,7 @@ import { useUserLocation } from "../../hooks/useUserLocation";
 import { useNearbyCount } from "../../hooks/useNearbyCount";
 import api from "../../lib/axios";
 import { useTranslation } from "react-i18next";
+import NewsParcoursBanner from "../../components/NewsBanner/NewsParcoursBanner";
 import "./Dashboard.scss";
 
 // Superset des champs consommés par DashboardStats / ProchainesActivites /
@@ -145,6 +146,7 @@ export default function Dashboard() {
             isLoading={activitiesLoading}
           />
         </div>
+        <NewsParcoursBanner />
         <EmailVerifyNotice />
         <PushNotificationsPrompt />
         <DashboardStats

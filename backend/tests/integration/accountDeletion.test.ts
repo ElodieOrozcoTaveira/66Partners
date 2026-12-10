@@ -32,7 +32,7 @@ const {
   closeTestDb,
   testDb,
 } = await import("../helpers/db.js");
-const { activities, activityPhotos, conversations, messages, notifications, userTerritories, users } =
+const { activities, activityPhotos, conversations, messages, notifications, routes, userTerritories, users } =
   await import("../../src/db/schema.js");
 const { UPLOAD_DIR } = await import("../../src/middlewares/upload.middleware.js");
 const { signAdminToken } = await import("../../src/utils/adminJwt.js");
@@ -583,5 +583,28 @@ describe("DELETE /api/admin/users/:userId — parcours admin", () => {
       .post("/api/auth/login")
       .send({ email: "admindel@test.com", password: "Password123" });
     expect(login.status).toBe(401);
+  });
+});
+
+describe("DELETE /api/users/me — parcours du membre", () => {
+  it("supprime ses parcours non publiés et garde, sans lien avec lui, ceux déjà publics", async () => {
+    const { userId, token } = await createUser({ email: "parcours@test.com" });
+    const base = {
+      geom: [[3.0, 42.7], [3.0, 42.71]] as [number, number][],
+      distanceM: 1_100,
+      isLoop: false,
+      source: "GENERATED" as const,
+      creatorId: userId,
+    };
+    await testDb.insert(routes).values([
+      { ...base, name: "Privé", visibility: "PRIVATE" },
+      { ...base, name: "En attente", visibility: "PENDING" },
+      { ...base, name: "Public", visibility: "PUBLIC" },
+    ]);
+
+    expect((await request(app).delete("/api/users/me").set("Authorization", `Bearer ${token}`)).status).toBe(200);
+
+    const left = await testDb.select({ name: routes.name, creatorId: routes.creatorId }).from(routes);
+    expect(left).toEqual([{ name: "Public", creatorId: null }]);
   });
 });

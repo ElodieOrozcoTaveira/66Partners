@@ -218,6 +218,35 @@ export function MentionsLegales() {
       <hr className="legal-divider" />
 
       <section className="legal-section">
+        <h2 className="legal-subtitle">Parcours et guidage</h2>
+
+        <p className="legal-text">
+          Les parcours proposés (itinéraires issus d'OpenStreetMap, parcours
+          calculés automatiquement ou proposés par des membres), leurs
+          distances, dénivelés, difficultés, durées et indications de
+          direction sont des estimations fournies à titre indicatif. Ils ne
+          sont pas vérifiés sur le terrain : un passage peut être privé,
+          fermé, dangereux ou impraticable.
+        </p>
+
+        <p className="legal-text">
+          Chaque utilisateur reste seul responsable de sa sécurité, du choix
+          de son itinéraire en fonction de son niveau, de la météo et des
+          conditions sur place, et du respect du code de la route, de la
+          signalisation et des propriétés privées. Pendant le guidage, ne
+          manipulez pas votre téléphone en vous déplaçant.
+        </p>
+
+        <p className="legal-text">
+          Données cartographiques et itinéraires : © contributeurs
+          OpenStreetMap, sous licence ODbL. Calcul des parcours :
+          openrouteservice (HeiGIT). Altitudes : IGN — Géoplateforme.
+        </p>
+      </section>
+
+      <hr className="legal-divider" />
+
+      <section className="legal-section">
         <h2 className="legal-subtitle">Responsabilité</h2>
 
         <p className="legal-text">
@@ -258,7 +287,7 @@ export function MentionsLegales() {
       <hr className="legal-divider" />
 
       <p className="legal-update">
-        Dernière mise à jour : novembre 2026
+        Dernière mise à jour : décembre 2026
       </p>
     </div>
   );

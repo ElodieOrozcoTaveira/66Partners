@@ -1,7 +1,7 @@
 import "dotenv/config";
-import { eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
-import { activityPhotos, users } from "../db/schema.js";
+import { activityPhotos, routes, users } from "../db/schema.js";
 import { deleteUploadedFileIfUnreferenced } from "../utils/uploadedFiles.js";
 import { StravaService } from "./strava.services.js";
 import { sendAccountDeletedEmail } from "./mail.services.js";
@@ -67,6 +67,10 @@ export class AccountDeletionService {
     // Strava : l'accès est révoqué chez Strava avant que les jetons
     // disparaissent en cascade avec le compte (au mieux, jamais bloquant).
     await StravaService.revokeAtStrava(userId);
+
+    // Parcours du membre non publiés (privés ou en attente) : supprimés avec
+    // lui. Un parcours déjà public reste, sans lien avec lui (creator_id → null).
+    await db.delete(routes).where(and(eq(routes.creatorId, userId), ne(routes.visibility, "PUBLIC")));
 
     await db.delete(users).where(eq(users.id, userId));
 
