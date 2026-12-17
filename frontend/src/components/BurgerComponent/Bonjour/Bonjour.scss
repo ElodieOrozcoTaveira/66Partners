@@ -1,102 +1,78 @@
 @use "../../../styles/variables/variables.scss";
-@use "../../../styles/mixins/mixins.scss";
 
-// En-tête du menu : carte au dégradé du territoire posée sur son emblème
-// (comme l'en-tête du tableau de bord et de l'app mobile).
+// En-tête du menu burger : profil à gauche, territoire à droite.
 .container-bonjour {
-  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.9rem;
-  min-height: 150px;
-  padding: 4.25rem 1rem 1.25rem;
-  border-radius: 22px;
-  overflow: hidden;
-  background-image: var(--brand-emblem-image, url("/66partners/emblem.webp"));
-  background-size: cover;
-  background-position: center;
-  color: #ffffff;
-  box-sizing: border-box;
-  isolation: isolate;
+  gap: 0.6rem;
 
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(135deg, variables.$rouge2 0%, variables.$rouge 55%, variables.$marque-clair 100%);
-    opacity: 0.9;
+  &--visitor {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+    padding: 0.3rem;
   }
 
-  &--clickable {
-    cursor: pointer;
-  }
-
-  &__leftside {
-    flex-shrink: 0;
+  &__profile {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 60px;
+    color: variables.$encre;
+    text-decoration: none;
+    border-radius: variables.$radius;
   }
 
   &__img {
+    flex-shrink: 0;
     display: block;
-    width: 64px;
-    height: 64px;
+    width: 52px;
+    height: 52px;
+    box-sizing: border-box;
     border-radius: 50%;
     object-fit: cover;
-    border: 3px solid rgba(255, 255, 255, 0.9);
+    border: 2px solid variables.$rouge;
     background: #ffffff;
   }
 
-  &__rightside {
-    flex: 1;
+  &__texts {
     min-width: 0;
-  }
-
-  &__nameRow {
     display: flex;
-    align-items: center;
+    flex-direction: column;
   }
 
-  &__h3 {
+  &__name {
     margin: 0;
     font-family: "Manrope", sans-serif;
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     font-weight: 800;
     letter-spacing: -0.02em;
     line-height: 1.2;
-    color: #ffffff;
+    color: variables.$encre;
     // Nom complet visible : retour à la ligne plutôt que « … ».
     overflow-wrap: anywhere;
   }
 
+  &--visitor &__name {
+    font-size: 1.5rem;
+  }
+
   &__p {
-    margin: 0.2rem 0 0;
-    font-size: 0.9rem;
+    margin: 0.1rem 0 0;
+    font-size: 0.88rem;
     line-height: 1.35;
     font-weight: 500;
-    color: rgba(255, 255, 255, 0.88);
+    color: variables.$texte2;
   }
 
-  &__chevron {
-    flex-shrink: 0;
-    color: #ffffff;
-  }
-
-  // Changement de territoire, en haut à droite de la carte.
-  &__territoryBadge {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-    z-index: 2;
-  }
-
-  &__territoryTab {
-    display: flex;
-    align-items: center;
+  &__territory {
     flex-shrink: 0;
     max-width: 170px;
-    padding: 0.22rem 0.6rem 0.22rem 0.22rem;
+    padding: 0.3rem 0.7rem 0.3rem 0.3rem;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.96);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    background: #ffffff;
+    border: 1.5px solid variables.$bordure;
   }
 }
