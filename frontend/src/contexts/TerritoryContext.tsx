@@ -42,6 +42,8 @@ export type Territory = {
 };
 
 const ACTIVE_TERRITORY_STORAGE_KEY = "activeTerritoryCode";
+/** Paramètre d'URL qui impose le territoire actif (QR codes, liens partenaires). */
+const TERRITORY_URL_PARAM = "territoire";
 
 // Territoires de test réservés au staging public (VITE_STAGING_TEST_TERRITORIES,
 // injecté uniquement au build du staging — cf. docker-compose.staging.yml —
@@ -92,9 +94,26 @@ export function TerritoryProvider({ children }: { children: ReactNode }) {
   const [territories, setTerritories] = useState<Territory[]>([]);
   const [publicTerritories, setPublicTerritories] = useState<Territory[]>([]);
   const [testTerritories, setTestTerritories] = useState<Territory[]>([]);
-  const [activeCode, setActiveCode] = useState<string | null>(() =>
-    localStorage.getItem(ACTIVE_TERRITORY_STORAGE_KEY),
-  );
+  const [activeCode, setActiveCode] = useState<string | null>(() => {
+    // Lien avec territoire imposé (ex. QR code d'un partenaire :
+    // 66partners.fr/?territoire=66) : prime sur un choix mémorisé et devient
+    // le nouveau choix. Le paramètre est retiré de l'adresse ensuite. Un code
+    // inconnu suit le repli habituel (cf. activeTerritory ci-dessous).
+    const params = new URLSearchParams(window.location.search);
+    const fromUrl = params.get(TERRITORY_URL_PARAM)?.trim().toUpperCase();
+    if (fromUrl && /^[0-9][0-9AB][0-9]?$/.test(fromUrl)) {
+      localStorage.setItem(ACTIVE_TERRITORY_STORAGE_KEY, fromUrl);
+      params.delete(TERRITORY_URL_PARAM);
+      const query = params.toString();
+      window.history.replaceState(
+        window.history.state,
+        "",
+        `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`,
+      );
+      return fromUrl;
+    }
+    return localStorage.getItem(ACTIVE_TERRITORY_STORAGE_KEY);
+  });
   // Détecte une CONNEXION (token absent → présent) pendant la vie de cet
   // onglet — jamais un simple rechargement de page avec un token déjà
   // présent (initialisé directement à la valeur courante, donc pas de faux
