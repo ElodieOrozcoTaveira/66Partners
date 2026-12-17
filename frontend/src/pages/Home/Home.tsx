@@ -14,6 +14,7 @@ const ModaleContent = lazy(
 const ModaleRegisterContent = lazy(
   () => import("../../components/ModaleRegister/ModaleRegisteContent/ModaleRegisterContent"),
 );
+import HeroVideo from "../../components/HomeComponents/HeroVideo/HeroVideo";
 import SportsMarquee from "../../components/HomeComponents/SportsMarquee/SportsMarquee";
 import Bento from "../../components/HomeComponents/Bento/Bento";
 import ActivitésProche from "../../components/HomeComponents/ActivitésProche/AcitivtésProche";
@@ -27,8 +28,8 @@ import { useBranding } from "../../contexts/TerritoryContext";
 import { useTranslation } from "react-i18next";
 export default function Home() {
   const { t } = useTranslation();
-  const { taglineLeadLines, taglineAccent, asset, brandName, territoryIn, territoryName } = useBranding();
-  const { user } = useAuth();
+  const { code, taglineLeadLines, taglineAccent, asset, brandName, territoryIn, territoryName } = useBranding();
+  const { user, token } = useAuth();
   const navigate = useNavigate();
   const [activeModal, setActiveModal] = useState<"login" | "register" | null>(null);
 
@@ -98,6 +99,8 @@ export default function Home() {
         <section className="home-hero">
           <div className="home-hero__banner page-container">
             <img className="home-hero__bg" src={asset("hero")} alt="" />
+            {/* Visiteurs seulement : les membres connaissent déjà le site. */}
+            {!token && <HeroVideo territoryCode={code} />}
             <div className="home-hero__overlay" />
             <div className="home-hero__intro">
               <div
