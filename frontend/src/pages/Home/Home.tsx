@@ -99,8 +99,7 @@ export default function Home() {
         <section className="home-hero">
           <div className="home-hero__banner page-container">
             <img className="home-hero__bg" src={asset("hero")} alt="" />
-            {/* Visiteurs seulement : les membres connaissent déjà le site. */}
-            {!token && <HeroVideo territoryCode={code} />}
+            <HeroVideo territoryCode={code} isMember={Boolean(token)} />
             <div className="home-hero__overlay" />
             <div className="home-hero__intro">
               <div

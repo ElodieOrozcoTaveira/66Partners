@@ -16,12 +16,17 @@ type NavigatorExtras = Navigator & {
   connection?: { saveData?: boolean; effectiveType?: string };
 };
 
-/** App installée, économie de données ou réseau lent : la photo suffit. */
-function shouldSkipVideo(): boolean {
-  const nav = window.navigator as NavigatorExtras;
+function isInstalledApp(): boolean {
   return (
     window.matchMedia("(display-mode: standalone)").matches ||
-    nav.standalone === true ||
+    (window.navigator as NavigatorExtras).standalone === true
+  );
+}
+
+/** Économie de données ou réseau lent : la photo suffit. */
+function isConnectionLimited(): boolean {
+  const nav = window.navigator as NavigatorExtras;
+  return (
     nav.connection?.saveData === true ||
     /2g|3g/.test(nav.connection?.effectiveType ?? "")
   );
@@ -31,14 +36,18 @@ function shouldSkipVideo(): boolean {
  * Vidéo d'ambiance du hero, posée sur la photo. Elle n'est téléchargée qu'une
  * fois la page chargée et n'apparaît qu'en lecture : si elle est bloquée ou
  * trop lente, la photo reste simplement affichée.
+ *
+ * Dans le navigateur, elle est réservée aux visiteurs (les membres connaissent
+ * déjà le site) ; dans l'app installée, tout le monde la voit.
  */
-export default function HeroVideo({ territoryCode }: { territoryCode: string }) {
+export default function HeroVideo({ territoryCode, isMember }: { territoryCode: string; isMember: boolean }) {
   const { t } = useTranslation();
   const isPhone = useMediaQuery(PHONE_QUERY);
   const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const videoRef = useRef<HTMLVideoElement>(null);
   const [pageLoaded, setPageLoaded] = useState(document.readyState === "complete");
-  const [skip] = useState(shouldSkipVideo);
+  const [installed] = useState(isInstalledApp);
+  const [limited] = useState(isConnectionLimited);
   const [visible, setVisible] = useState(false);
   const [paused, setPaused] = useState(false);
 
@@ -51,7 +60,7 @@ export default function HeroVideo({ territoryCode }: { territoryCode: string }) 
 
   const sources = HERO_VIDEOS[territoryCode];
   const src = sources && (isPhone ? sources.phone : sources.desktop);
-  const enabled = Boolean(src) && pageLoaded && !skip && !reducedMotion;
+  const enabled = Boolean(src) && pageLoaded && !limited && !reducedMotion && (installed || !isMember);
 
   // Lecture seulement quand le hero est à l'écran (batterie).
   useEffect(() => {
