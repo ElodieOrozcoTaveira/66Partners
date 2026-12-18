@@ -240,7 +240,9 @@ export function MentionsLegales() {
         <p className="legal-text">
           Données cartographiques et itinéraires : © contributeurs
           OpenStreetMap, sous licence ODbL. Calcul des parcours :
-          openrouteservice (HeiGIT). Altitudes : IGN — Géoplateforme.
+          openrouteservice (HeiGIT). Altitudes et fond de carte des
+          aperçus de parcours (Plan IGN) : © IGN — Géoplateforme, Licence
+          Ouverte Etalab 2.0.
         </p>
       </section>
 

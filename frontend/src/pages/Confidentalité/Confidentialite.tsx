@@ -469,7 +469,11 @@ export function PolitiqueConfidentialite() {
           <li>
             <span className="legal-label">IGN — Géoplateforme (France) :</span>{' '}
             altitudes des parcours. Nos serveurs lui transmettent les points
-            du tracé, sans aucune donnée de compte ni votre adresse IP.
+            du tracé, sans aucune donnée de compte ni votre adresse IP. Le
+            fond de carte des aperçus de parcours (Plan IGN) est chargé par
+            votre navigateur depuis ses serveurs, qui reçoivent donc votre
+            adresse IP ; aucun cookie n'est déposé et aucune information de
+            compte n'est transmise.
           </li>
           <li>
             <span className="legal-label">Autorités compétentes :</span>{' '}
@@ -668,7 +672,7 @@ export function PolitiqueConfidentialite() {
 
       <hr className="legal-divider" />
 
-      <p className="legal-update">Dernière mise à jour : 10 décembre 2026</p>
+      <p className="legal-update">Dernière mise à jour : 18 décembre 2026</p>
     </div>
   );
 }

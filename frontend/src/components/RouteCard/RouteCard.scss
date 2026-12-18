@@ -18,16 +18,30 @@
   }
 
   &__visual {
+    position: relative;
     flex-shrink: 0;
     display: flex;
-    align-items: center;
-    justify-content: center;
     width: 96px;
     height: 96px;
-    padding: 0.5rem;
     border-radius: 14px;
+    overflow: hidden;
     background: color-mix(in srgb, var(--sport) 10%, variables.$fond2);
     box-sizing: border-box;
+  }
+
+  // Mention exigée par la licence du Plan IGN.
+  &__credit {
+    position: absolute;
+    right: 3px;
+    bottom: 2px;
+    padding: 0 3px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.75);
+    font-size: 0.5rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: variables.$texte2;
+    pointer-events: none;
   }
 
   &__body {
@@ -120,6 +134,12 @@
       height: 72px;
     }
   }
+}
+
+.route-map-preview {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .route-silhouette {

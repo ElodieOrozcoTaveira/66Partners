@@ -10,6 +10,7 @@ import {
   type LngLat,
   type RouteSummary,
 } from "../../lib/routes";
+import RouteMapPreview from "./RouteMapPreview";
 import "./RouteCard.scss";
 
 /** Silhouette du tracé (SVG), à l'échelle, sans fond de carte. */
@@ -57,7 +58,8 @@ export default function RouteCard({ route, showDistanceFrom = true, compact = fa
   return (
     <NavLink to={`/parcours/${route.id}`} className={`route-card${compact ? " route-card--compact" : ""}`}>
       <span className="route-card__visual" style={{ "--sport": color } as React.CSSProperties}>
-        <RouteSilhouette coordinates={route.preview} color={color} />
+        <RouteMapPreview coordinates={route.preview} color={color} />
+        <span className="route-card__credit">© IGN</span>
       </span>
       <span className="route-card__body">
         <span className="route-card__sport" style={{ color }}>
