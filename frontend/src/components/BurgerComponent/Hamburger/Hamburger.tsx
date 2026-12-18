@@ -238,6 +238,7 @@ export default function Hamburger() {
             aria-modal="true"
             aria-label={t("Menu")}
           >
+            <div className="navbar-panel__hero">
             <div className="navbar-panel__top">
               <div className="navbar-langs" role="group" aria-label={t("Langue")}>
                 {LANGUAGES.map((language) => (
@@ -265,9 +266,10 @@ export default function Hamburger() {
               </button>
             </div>
 
-            <div className="navbar-panel__body">
-              <Bonjour onNavigate={toggleMenu} />
+            <Bonjour onNavigate={toggleMenu} />
+            </div>
 
+            <div className="navbar-panel__body">
               {user && (
                 <>
                   <Link to="/mesactivités/nouvelle" className="navbar-create" onClick={toggleMenu}>

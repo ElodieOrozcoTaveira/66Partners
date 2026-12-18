@@ -1,6 +1,7 @@
 @use "../../../styles/variables/variables.scss";
 
-// En-tête du menu burger : profil à gauche, territoire à droite.
+// En-tête du menu burger, sur le bandeau couleur : profil à gauche,
+// territoire à droite.
 .container-bonjour {
   display: flex;
   align-items: center;
@@ -20,7 +21,7 @@
     align-items: center;
     gap: 0.75rem;
     min-height: 60px;
-    color: variables.$encre;
+    color: #ffffff;
     text-decoration: none;
     border-radius: variables.$radius;
   }
@@ -33,7 +34,7 @@
     box-sizing: border-box;
     border-radius: 50%;
     object-fit: cover;
-    border: 2px solid variables.$rouge;
+    border: 2px solid #ffffff;
     background: #ffffff;
   }
 
@@ -50,7 +51,7 @@
     font-weight: 800;
     letter-spacing: -0.02em;
     line-height: 1.2;
-    color: variables.$encre;
+    color: #ffffff;
     // Nom complet visible : retour à la ligne plutôt que « … ».
     overflow-wrap: anywhere;
   }
@@ -64,7 +65,7 @@
     font-size: 0.88rem;
     line-height: 1.35;
     font-weight: 500;
-    color: variables.$texte2;
+    color: rgba(255, 255, 255, 0.85);
   }
 
   &__territory {
@@ -73,6 +74,7 @@
     padding: 0.3rem 0.7rem 0.3rem 0.3rem;
     border-radius: 999px;
     background: #ffffff;
-    border: 1.5px solid variables.$bordure;
+    border: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
   }
 }
